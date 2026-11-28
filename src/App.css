@@ -9027,8 +9027,17 @@ body {
 .home-fit .home-tiles {
   gap: 10px;
 }
+/* The room under the tiles is part of the page's content, not the page's
+   bottom padding: a scrolling page drops its bottom padding once the
+   content runs past the screen, which left the last row of tiles flush
+   against the bottom edge (and the iPhone's home bar). Same as MathPop. */
 .page-fit.page-home {
-  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  padding-bottom: 0;
+}
+.page-home .app-fit::after {
+  content: '';
+  flex: none;
+  height: calc(24px + env(safe-area-inset-bottom));
 }
 
 /* Settings tabs (like MathPop's): a row of pills under the title, stuck to
