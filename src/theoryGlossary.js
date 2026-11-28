@@ -370,7 +370,7 @@ export const GLOSSARY = [
     id: 'mezzo-forte',
     category: 'dynamics',
     term: 'Mezzo forte (mf)',
-    text: '"Medium loud": a little softer than forte.',
+    text: 'Italian for "medium loud". Play a little softer than forte.',
     picture: {
       width: 4,
       glyphs: [
