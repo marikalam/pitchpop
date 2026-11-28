@@ -4,12 +4,14 @@ import { addSticker, bookPage, pendingStickers, playerStickers } from './sticker
 import Sticker from './Sticker.jsx';
 import { playStickerPick, playStickerStick } from './piano.js';
 import Icon from './Icon.jsx';
+import { t } from './i18n.js';
 
 // The sticker book: every sticker has its own spot on the page. The ones
 // collected are there in color; the rest wait as faded shadows. A new
 // sticker is peeled up, flown over and pressed onto its spot, then does
-// its little move. (Stickers earned but not picked yet wait here: tapping
-// a shadow picks one.)
+// its little move. (Stickers earned but not picked yet wait here: the
+// faded stickers that can be picked gently wiggle, and one tap on one
+// sticks it in.)
 export default function StickerBook({ player, signedIn, onSignIn, placing, onPlaced, next = null }) {
   const [stickers, setStickers] = useState(() => (signedIn ? playerStickers(player.id) : []));
   const [pending, setPending] = useState(() => (signedIn ? pendingStickers(player.id) : 0));
@@ -63,11 +65,17 @@ export default function StickerBook({ player, signedIn, onSignIn, placing, onPla
     return () => clearTimeout(t);
   }, [phase, stick]);
 
-  function stickChosen() {
-    addSticker(player.id, chosen, 'book');
-    setStick(chosen);
-    setChosen(null);
-    setPhase('wait');
+  // One tap: it lights up for a moment, then goes in.
+  function pick(i) {
+    if (chosen !== null) return;
+    playStickerPick();
+    setChosen(i);
+    setTimeout(() => {
+      addSticker(player.id, i, 'book');
+      setStick(i);
+      setChosen(null);
+      setPhase('wait');
+    }, 450);
   }
 
   return (
@@ -86,9 +94,16 @@ export default function StickerBook({ player, signedIn, onSignIn, placing, onPla
               : 'Make an account to keep every sticker you earn in your own sticker book'}
           </p>
           {choosing && (
-            <p className="sbook-hint">
-              <Icon name="gift" /> {pending > 1 ? `${pending} stickers are waiting!` : 'A sticker is waiting!'} Tap the one you want.
-            </p>
+            <div className="sbook-hint" role="status">
+              <span className="sbook-hint-gift" aria-hidden="true">
+                <Icon name="gift" />
+              </span>
+              <span>
+                <strong>{pending > 1 ? t('You have {n} new stickers!', { n: pending }) : t('You have a new sticker!')}</strong>
+                <br />
+                {t('Tap a wiggling sticker to stick it in your book.')}
+              </span>
+            </div>
           )}
           <div className="sbook-grid">
             {STICKERS.map(([name], i) => {
@@ -136,11 +151,9 @@ export default function StickerBook({ player, signedIn, onSignIn, placing, onPla
                   ) : choosing ? (
                     <button
                       type="button"
-                      className={`sbook-shadow sbook-shadow-btn${chosen === i ? ' is-chosen' : ''}`}
-                      onClick={() => {
-                        playStickerPick();
-                        setChosen(i);
-                      }}
+                      className={`sbook-shadow sbook-shadow-btn sbook-pickable${chosen === i ? ' is-chosen' : ''}`}
+                      style={{ '--d': `${(i % 7) * 0.12}s` }}
+                      onClick={() => pick(i)}
                       aria-label={name}
                       aria-pressed={chosen === i}
                     >
@@ -157,7 +170,7 @@ export default function StickerBook({ player, signedIn, onSignIn, placing, onPla
           </div>
           {phase === 'landed' && (
             <p className="sbook-done">
-              <Icon name="star" /> In your sticker book! <Icon name="star" />
+              <Icon name="star" /> {t('In your sticker book!')} <Icon name="star" />
             </p>
           )}
           {/* Just stuck one in after an activity: what's left in today's
@@ -170,13 +183,7 @@ export default function StickerBook({ player, signedIn, onSignIn, placing, onPla
           )}
         </div>
       </div>
-      {choosing && (
-        <div className="sbook-stickbar">
-          <button className="pill-btn-primary" disabled={chosen === null} onClick={stickChosen}>
-            {chosen === null ? 'Tap a sticker to pick it' : <>Stick it in! <Icon name="star" /></>}
-          </button>
-        </div>
-      )}
+
     </div>
   );
 }

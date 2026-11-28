@@ -34,6 +34,15 @@ function shuffle(list) {
 // A choice the way it's said and shown: "Piano (p)" is "Piano", "Sharp ♯"
 // is "Sharp" (the sign in the name would give the answer away), "Bar line
 // & measure" is "Bar line and measure".
+// A sign written as letters, like mf in "Mezzo forte (mf)": the letters
+// themselves, so the answer can say "mf is mezzo forte". null if none.
+const symbolOf = (term) => {
+  const m = term.match(/\(([a-z]{1,3})\)/);
+  return m ? m[1] : null;
+};
+// The letters read one by one ("M F"), so the voice spells them.
+const spell = (symbol) => symbol.toUpperCase().split('').join(' ');
+
 const spoken = (term) =>
   term
     .replace(/\(.*?\)/g, '')
@@ -93,7 +102,9 @@ export default function TheoryQuiz({ level = 3, onComplete, stickerSlot }) {
 
   // The answer out loud: right or not, its name, then what it means.
   async function readAnswer(correct, soundId = newSound()) {
-    await sayAtMost(correct ? `Yes! ${spoken(entry.term)}.` : `That's ${spoken(entry.term)}.`, 4000);
+    const symbol = symbolOf(entry.term);
+    const name = symbol ? `${spell(symbol)} is ${spoken(entry.term).toLowerCase()}` : spoken(entry.term);
+    await sayAtMost(correct ? `Yes! ${name}.` : symbol ? `Not quite. ${name}.` : `That's ${name}.`, 4500);
     if (!isCurrent(soundId)) return;
     await pause(300);
     if (isCurrent(soundId)) await speakWords(entry.text);
@@ -203,13 +214,24 @@ export default function TheoryQuiz({ level = 3, onComplete, stickerSlot }) {
           <p className={`note-feedback-text${answered.correct ? ' note-feedback-correct' : ''}`}>
             {answered.correct ? (
               <>
-                <Icon name="party" /> Yes! {spoken(entry.term)}
+                <Icon name="party" /> Yes!{' '}
+              </>
+            ) : symbolOf(entry.term) ? (
+              'Not quite: '
+            ) : (
+              "That's "
+            )}
+            {symbolOf(entry.term) ? (
+              <>
+                <b className="tq-symbol">{symbolOf(entry.term)}</b> is {spoken(entry.term).toLowerCase()}
               </>
             ) : (
-              `That's ${spoken(entry.term)}`
+              spoken(entry.term)
             )}
           </p>
-          <p className="tq-meaning">{entry.text}</p>
+          <p className="tq-meaning">
+            <b>It means:</b> {entry.text}
+          </p>
         </div>
       ) : null}
       <div className={`tq-choices${answered?.correct ? ' tq-choices-one' : ''}`}>
