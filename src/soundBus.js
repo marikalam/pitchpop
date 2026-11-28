@@ -193,8 +193,10 @@ function announceState() {
 }
 
 export function audioContext() {
+  // Every sound makes sure it plays out loud (silent switch or not): iOS
+  // can put the setting back (a call, another app) while PitchPop waits.
+  playOutLoud();
   if (!shared || shared.state === 'closed') {
-    playOutLoud();
     shared = new (window.AudioContext || window.webkitAudioContext)();
     shared.addEventListener?.('statechange', announceState);
     if (muted) shared.suspend().catch(() => {});
