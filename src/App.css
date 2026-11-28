@@ -9030,3 +9030,41 @@ body {
 .page-fit.page-home {
   padding-bottom: calc(22px + env(safe-area-inset-bottom));
 }
+
+/* Settings tabs (like MathPop's): a row of pills under the title, stuck to
+   the top while the page scrolls. */
+.settings-tabs {
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) - max(20px, env(safe-area-inset-top, 0px)));
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg, #f6f7fb);
+}
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+.settings-tabs .home-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #dbe4f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #173a66;
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.settings-tabs .home-tab-on {
+  border-color: #173a66;
+  background: #173a66;
+  color: #fff;
+}

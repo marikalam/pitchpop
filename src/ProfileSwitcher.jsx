@@ -62,7 +62,7 @@ export default function ProfileSwitcher({ profile, profiles, colors, onChange, o
                 setOpen(false);
               }}
             >
-              <Icon name="gear" /> <span>Players &amp; colors</span>
+              <Icon name="gear" /> <span>Settings</span>
             </button>
           </div>
         </div>

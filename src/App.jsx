@@ -608,6 +608,13 @@ function RoundSummary({ playerId, playerName, colorNames = [], correct, wrong, s
   );
 }
 
+// The settings page's tabs: [id, name, owner only].
+const SETTINGS_TABS = [
+  ['players', 'Players', false],
+  ['help', 'Help & Sound', false],
+  ['owner', 'Owner', true],
+];
+
 export default function App() {
   const engineRef = useRef(null);
   if (!engineRef.current) {
@@ -665,6 +672,24 @@ export default function App() {
   // the app comes back or the internet does: a check made with no
   // internet (in the car, say) used to hide the stats until a restart.
   const [statsViewer, setStatsViewer] = useState(false);
+  // The settings page's tab, remembered on this device; an owner-only tab
+  // when this isn't the owner shows Players.
+  const [settingsTab, setSettingsTab] = useState(() => {
+    try {
+      return localStorage.getItem('pitchpop-settings-tab-v1') || 'players';
+    } catch {
+      return 'players';
+    }
+  });
+  const activeSettingsTab = SETTINGS_TABS.some(([id, , ownerOnly]) => id === settingsTab && (statsViewer || !ownerOnly)) ? settingsTab : 'players';
+  function pickSettingsTab(id) {
+    setSettingsTab(id);
+    try {
+      localStorage.setItem('pitchpop-settings-tab-v1', id);
+    } catch {
+      /* private mode */
+    }
+  }
   useEffect(() => {
     const id = cloudUser?.id;
     if (!id) {
@@ -2030,14 +2055,20 @@ export default function App() {
             showBack
             onBack={goHome}
           />
-          <h2 className="screen-title">Players &amp; colors</h2>
-          <p className="screen-sub">Each player starts with Red, Yellow and Blue, then adds one color at a time.</p>
+          <h2 className="screen-title">{t('Settings')}</h2>
+          {/* Tabs, so each part is easy to find: Players, Help & Sound, and
+              Owner (only for the owner). */}
+          <div className="home-tabs settings-tabs" role="tablist" aria-label="Settings">
+            {SETTINGS_TABS.filter((x) => statsViewer || !x[2]).map(([id, name]) => (
+              <button key={id} type="button" role="tab" aria-selected={activeSettingsTab === id} className={`home-tab${activeSettingsTab === id ? ' home-tab-on' : ''}`} onClick={() => pickSettingsTab(id)}>
+                {t(name)}
+              </button>
+            ))}
+          </div>
+          {activeSettingsTab === 'players' && (
+            <>
+              <p className="screen-sub">Each player starts with Red, Yellow and Blue, then adds one color at a time.</p>
           <SyncStatus user={cloudUser} onOpenAccount={openAccount} />
-          {/* Only for the accounts that can see PitchPop's stats (the owner). */}
-          {statsViewer && <DownloadsCard onOpenStats={() => setView('stats')} />}
-          {statsViewer && <AppleCard />}
-          {statsViewer && <MoneyCard app="pitchpop" />}
-          {statsViewer && <GiftsCard />}
           <div className="settings-list">
             {draftProfiles.map((p) => (
               <PlayerSettingsCard
@@ -2072,10 +2103,25 @@ export default function App() {
           <button className="back-link back-link-center" onClick={goHome}>
             Cancel
           </button>
-          {/* Less used: the step-by-step guide and the sound test. */}
+            </>
+          )}
+          {activeSettingsTab === 'help' && (
+            <>
+              <p className="screen-sub">How PitchPop teaches, a sound check, and the voices on this phone.</p>
           <LearningGuide />
           <SoundTest />
           <VoiceTry />
+            </>
+          )}
+          {activeSettingsTab === 'owner' && statsViewer && (
+            <>
+              <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
+          {statsViewer && <DownloadsCard onOpenStats={() => setView('stats')} />}
+          {statsViewer && <AppleCard />}
+          {statsViewer && <MoneyCard app="pitchpop" />}
+          {statsViewer && <GiftsCard />}
+            </>
+          )}
         </div>
       </div>
     );
