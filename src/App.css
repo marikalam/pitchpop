@@ -9068,3 +9068,56 @@ body {
   background: #173a66;
   color: #fff;
 }
+
+/* NoteSpeller: move the keyboard an octave lower or higher. */
+.ns-octave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: -2px;
+}
+.ns-octave-btn {
+  appearance: none;
+  border: none;
+  width: 40px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b4fcf;
+  font-size: 15px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.ns-octave-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ns-octave-label {
+  min-width: 96px;
+  text-align: center;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: #5b4fcf;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.ns-octave-label small {
+  font: 600 11px 'IBM Plex Sans', sans-serif;
+  color: #8b88a0;
+}
+.ns-piano {
+  touch-action: pan-y;
+}
+/* Middle C: a small dot under its letter. */
+.ns-middle-c {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}

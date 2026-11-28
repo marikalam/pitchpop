@@ -23,6 +23,15 @@ const SESSION_ROUNDS = 20;
 // player isn't reading yet are dimmed; the black keys are only there to
 // look like a piano.
 const KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+// The keyboard shows one window of real keys, C up to the G above the next
+// C, starting at octave `base` (4: middle C). The arrows, or a swipe
+// sideways on the keys, move it an octave lower or higher, so a high note
+// (the C above the staff, say) can be answered on its own key. Any key
+// with the right letter still counts; the note's own key lights up.
+const MIN_BASE = 1;
+const MAX_BASE = 5;
+const defaultBase = (clef, level) => (clef === 'bass' ? (level === 'easy' ? 3 : 2) : 4);
+const SWIPE_PX = 50;
 const BLACK_AFTER = ['C', 'D', 'F', 'G', 'A'];
 // Melo's Climb: bonus points for winning the crown (10 in a row).
 const CROWN_BONUS = 100;
@@ -96,6 +105,19 @@ export default function NoteSpeller({ engine, playerId, onComplete, stickerSlot 
   }, [crownShow]);
 
   const target = queue[roundIndex];
+  // The keyboard's octave; back to the clef's usual place when the clef
+  // changes (treble and bass mixed).
+  const [base, setBase] = useState(() => defaultBase(queue[0]?.clef, level));
+  const baseClef = useRef(queue[0]?.clef);
+  useEffect(() => {
+    if (target && target.clef !== baseClef.current) {
+      baseClef.current = target.clef;
+      setBase(defaultBase(target.clef, level));
+    }
+  }, [target, level]);
+  const shiftOctave = (by) => setBase((b) => Math.min(MAX_BASE, Math.max(MIN_BASE, b + by)));
+  const swipe = useRef(null);
+  const swiped = useRef(false);
 
   // Render this round's pitches ahead of time (offline rendering needs no
   // tap), so the reveal plays instantly.
@@ -347,20 +369,75 @@ export default function NoteSpeller({ engine, playerId, onComplete, stickerSlot 
             t('Tap the key')
           )}
         </p>
-        <div className="tn-piano ns-piano">
+        <div className="ns-octave" aria-label={t('Keyboard octave')}>
+          <button
+            type="button"
+            className="ns-octave-btn"
+            onClick={() => shiftOctave(-1)}
+            disabled={base <= MIN_BASE}
+            aria-label={t('Octave lower')}
+          >
+            {'◀\uFE0E'}
+          </button>
+          <span className="ns-octave-label">
+            C{base} – G{base + 1}
+            <small>{base === 4 ? t('from middle C') : base < 4 ? t('lower') : t('higher')}</small>
+          </span>
+          <button
+            type="button"
+            className="ns-octave-btn"
+            onClick={() => shiftOctave(1)}
+            disabled={base >= MAX_BASE}
+            aria-label={t('Octave higher')}
+          >
+            {'▶\uFE0E'}
+          </button>
+        </div>
+        <div
+          className="tn-piano ns-piano"
+          onPointerDown={(e) => {
+            swipe.current = e.clientX;
+            swiped.current = false;
+          }}
+          onPointerUp={(e) => {
+            if (swipe.current == null) return;
+            const dx = e.clientX - swipe.current;
+            swipe.current = null;
+            if (Math.abs(dx) >= SWIPE_PX) {
+              swiped.current = true;
+              // Swipe left for higher notes, right for lower (like
+              // sliding the keyboard along).
+              shiftOctave(dx < 0 ? 1 : -1);
+            }
+          }}
+          onPointerCancel={() => {
+            swipe.current = null;
+          }}
+        >
           {KEYS.map((letter, k) => {
+            const octave = base + (k >= 7 ? 1 : 0);
             const offered = lettersFor(clefMode, level, myLetters).includes(letter);
-            const right = answered && letter === target.letter;
+            // The note's own key lights up; if it's off this octave, every
+            // key with its letter does.
+            const exactShown = target.octave >= base && target.octave <= base + 1 && !(target.octave === base + 1 && 'AB'.includes(target.letter));
+            const right = answered && letter === target.letter && (!exactShown || octave === target.octave);
             const wrong = answered && !answered.correct && k === answered.key;
             return (
               <button
                 key={k}
                 className={`tn-key ns-key-${letter}${offered ? '' : ' ns-key-off'}${right ? ' ns-key-right' : ''}${wrong ? ' tn-key-wrong' : ''}`}
-                onClick={() => answer(letter, k)}
+                onClick={() => {
+                  if (swiped.current) {
+                    swiped.current = false;
+                    return;
+                  }
+                  answer(letter, k);
+                }}
                 disabled={!!answered || !offered}
-                aria-label={letter}
+                aria-label={`${letter}${octave}`}
               >
                 <span className="tn-key-letter">{letter}</span>
+                {letter === 'C' && octave === 4 && <span className="ns-middle-c" aria-hidden="true" />}
               </button>
             );
           })}

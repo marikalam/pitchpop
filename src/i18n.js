@@ -243,6 +243,12 @@ const JA = {
   'Every note right!': 'ぜんぶ せいかい！',
   'Your notes': 'よんだ おんぷ',
   'Keep practicing: {notes}': 'つぎも れんしゅう: {notes}',
+  'Keyboard octave': 'けんばんの たかさ',
+  'Octave lower': '1オクターブ ひくく',
+  'Octave higher': '1オクターブ たかく',
+  'from middle C': 'まんなかの ドから',
+  lower: 'ひくい',
+  higher: 'たかい',
 };
 
 // The text in the screens' language, with {name}-style blanks filled in.
