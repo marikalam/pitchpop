@@ -12,6 +12,7 @@ import ProfileSwitcher from './ProfileSwitcher.jsx';
 import MainMenu, { setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
 import NoteSpeller from './NoteSpeller.jsx';
+import NoteRush from './NoteRush.jsx';
 import TinyTots from './TinyTots.jsx';
 import Progress from './Progress.jsx';
 import StickerPicker from './StickerPicker.jsx';
@@ -100,7 +101,7 @@ const SESSION_ROUNDS = 20;
 // Part of PitchPop Family (when payments are on): these, every color after
 // the first FREE_COLORS, more than one player, and Theory quiz levels 2-3.
 // ('single-notes' is Today's practice's name for the singlenotes view.)
-const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'singlenotes', 'single-notes'];
+const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'noterush', 'singlenotes', 'single-notes'];
 // This phone's PitchPop-before-the-plan check happens on first run.
 notePhone();
 
@@ -1868,6 +1869,38 @@ export default function App() {
     );
   }
 
+  if (view === 'noterush') {
+    return (
+      <div className="page page-fit page-neon">
+        <div className="app app-fit">
+          <AppHeader
+            profile={profile}
+            profiles={profiles}
+            onChangeProfile={pickProfile}
+            onOpenSettings={openSettings}
+            user={cloudUser}
+            onOpenAccount={openAccount}
+            onOpenTool={openTool}
+            onOpenPractice={openPracticeFromBadge}
+            showBack
+            onBack={goHome}
+          />
+          <NoteRush
+            key={profile}
+            engine={engineRef.current}
+            playerId={profile}
+            onComplete={(correct, total) => {
+              setStreakDays(recordStreakDay(streakDays, profile));
+              earnSticker(profile);
+              statRoundDone({ activity: 'noterush', lang: speechLanguage(), correct, total });
+            }}
+            stickerSlot={stickerPicker('noterush')}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (view === 'notespeller') {
     return (
       <div className="page page-fit">
@@ -2350,6 +2383,10 @@ export default function App() {
                 </button>
               ))}
             </div>
+            {/* Note Rush: note reading as a neon rhythm game. */}
+            <button className="home-rush" onClick={() => openTool('noterush')}>
+              Note Rush <small>{t('neon note-reading game')}</small>
+            </button>
           </>
         )}
 
