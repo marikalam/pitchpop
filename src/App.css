@@ -9529,3 +9529,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rush-frets, .rush-start-melo, .rush-mult-4 { animation: none; }
 }
+
+/* Account: the owner-only card's small label (as in MathPop). */
+.account-section-title {
+  margin: 0 0 6px;
+  color: #7c3aed;
+  font: 700 12px 'IBM Plex Sans', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
