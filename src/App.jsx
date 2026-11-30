@@ -112,8 +112,10 @@ const HOME_CARDS = [
   { id: 'scales', icon: 'scales', title: 'Scales', from: '#2fb3c4', to: '#1f8fa0' },
   { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#5b6ee8', to: '#3f4fc4' },
   { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#3fbf7f', to: '#2a9d63' },
+  // Note Rush, the neon note-reading game, beside Notes. (How it works
+  // is in the menu, as The Eguchi method.)
+  { id: 'noterush', icon: 'staff', title: 'Note Rush', neon: true },
   { id: 'theory', icon: 'book', title: 'Theory', from: '#f06f9a', to: '#d94f7e' },
-  { id: 'method', icon: 'cap', title: 'How it works', from: '#8a94a8', to: '#6b7488' },
 ];
 const MELODY_SESSION_TAPS = 20;
 // The screen PitchPop was on when it last went into the background, to
@@ -2367,8 +2369,8 @@ export default function App() {
               {HOME_CARDS.map((card) => (
                 <button
                   key={card.id}
-                  className="home-tile"
-                  style={{ '--card-from': card.from, '--card-to': card.to }}
+                  className={`home-tile${card.neon ? ' home-tile-neon' : ''}`}
+                  style={card.neon ? undefined : { '--card-from': card.from, '--card-to': card.to }}
                   onClick={() => openTool(card.id)}
                 >
                   {!planOK && PAID_VIEWS.includes(card.id) && (
@@ -2383,10 +2385,6 @@ export default function App() {
                 </button>
               ))}
             </div>
-            {/* Note Rush: note reading as a neon rhythm game. */}
-            <button className="home-rush" onClick={() => openTool('noterush')}>
-              Note Rush <small>{t('neon note-reading game')}</small>
-            </button>
           </>
         )}
 
