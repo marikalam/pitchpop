@@ -169,7 +169,18 @@ if (SCREENSHOTS === 'yes') {
 // Added to the notes already there (once), and old lines saying there are
 // no purchases are corrected. The demo account stays as it is.
 const PURCHASES_NOTE = `PitchPop Family (in-app purchases): a monthly or yearly subscription (each with a free week) or a one-time Lifetime purchase, through Apple. To see them: open the menu (top left) -> PitchPop Family -> See plans; a grown-up check (a simple question) comes first. Families who used PitchPop before purchases were added keep everything free, so with an older account (like the demo account) that screen says everything is free, and the plans are still there under "See plans" for anyone who wants to support PitchPop. With a new account, opening NoteSpeller or adding a 4th color also shows the plans.`;
+// Payments off in this build (src/plan.js: PAID_SINCE = null): the notes
+// say PitchPop is free, with no purchases to review.
+const FREE = /export const PAID_SINCE = null/.test(readFileSync(new URL('../../src/plan.js', import.meta.url), 'utf8'));
+const FREE_NOTE = 'PitchPop is completely free in this version: there are no in-app purchases to review, and nothing is locked.';
 function withPurchasesNote(notes = '') {
+  if (FREE) {
+    const kept = notes
+      .replace('There are no ads, analytics, tracking or AI services; purchases go through Apple.', 'There are no ads, analytics, tracking, payments or AI services.')
+      .split(/\n\s*\n/)
+      .filter((p) => !p.startsWith('PitchPop Family (in-app purchases)') && !p.startsWith(FREE_NOTE));
+    return [...kept, FREE_NOTE].join('\n\n').trim().slice(0, 4000);
+  }
   let text = notes
     .replace(/PitchPop has no\s+user-generated content shared with other users and no paid content or\s+in-app purchases\./, 'PitchPop has no user-generated content shared with other users.')
     .replace(/There are no ads, analytics, tracking, payments\s+or AI services\./, 'There are no ads, analytics, tracking or AI services; purchases go through Apple.');
@@ -181,8 +192,8 @@ if (detail) {
   const notes = withPurchasesNote(detail.attributes.notes || '');
   if (notes !== detail.attributes.notes) {
     await api('PATCH', `/v1/appStoreReviewDetails/${detail.id}`, { type: 'appStoreReviewDetails', id: detail.id, attributes: { notes } });
-    console.log('App Review notes: PitchPop Family added');
-  } else console.log('App Review notes: already mention PitchPop Family');
+    console.log(FREE ? 'App Review notes: say PitchPop is free (no purchases)' : 'App Review notes: PitchPop Family added');
+  } else console.log(FREE ? 'App Review notes: already say PitchPop is free' : 'App Review notes: already mention PitchPop Family');
 } else {
   // A new version: the review details (contact, demo account, notes) of
   // the last version, copied over (never printed).
