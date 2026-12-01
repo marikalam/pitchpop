@@ -9,7 +9,7 @@ import Rainbow from './Rainbow.jsx';
 import NewColor, { markColorMet, newColorFor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
-import MainMenu, { setStatsInMenu } from './MainMenu.jsx';
+import MainMenu, { setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
 import NoteSpeller from './NoteSpeller.jsx';
 import NoteRush from './NoteRush.jsx';
@@ -730,6 +730,7 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem(WELCOME_KEY) !== '1');
 
   const [profile, setProfile] = useState(profiles[0].id);
+  setSingleNotesInMenu(!inTinyTots(profile) && inSingleNotes(profile));
   const [lastActiveProfile, setLastActiveProfile] = useState(initialSession.lastActiveProfile || profiles[0].id);
   const [progress, setProgress] = useState(loadProgress);
   const [streakDays, setStreakDays] = useState(loadStreakDays);
@@ -1520,6 +1521,8 @@ export default function App() {
   }, [opening, widgetOpen]);
 
   function openTool(id) {
+    // Single Notes (from the menu) opens as from Today's practice.
+    if (id === 'single-notes') return openPlanItem(id);
     newSound();
     // Already in a color test: keep the round going rather than restart it.
     if (id === 'home') return goHome();
