@@ -29,6 +29,20 @@ export function appHandoffFromEmail() {
   return { link: `${APP_SCHEME}${hash}`, recovery: params.type === 'recovery' };
 }
 
+// Website side: true once, when this page was opened from an email link
+// (reset your password, confirm your account) that had already expired or
+// been used. Supabase sends those back here with an error instead of a
+// sign-in; the account screen then says so and offers a new link.
+let expiredLinkSeen = false;
+export function takeExpiredEmailLink() {
+  if (expiredLinkSeen) return false;
+  const params = parseHash(window.__pitchpopLaunchHash || '');
+  if (!params.error_code && !params.error) return false;
+  expiredLinkSeen = true;
+  if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  return true;
+}
+
 // App side: calls onLink({ accessToken, refreshToken, recovery }) for each
 // pitchpop:// link the app is opened with (including the one that
 // launched it). Returns a function that stops listening.
