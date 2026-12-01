@@ -54,6 +54,8 @@ import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statRoundDone } from './stats.js';
 import StatsScreen, { AppleCard, DownloadsCard } from './StatsScreen.jsx';
+import MathPopStats from './other/MathPopStats.jsx';
+import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
 import GiftsCard from './GiftsCard.jsx';
 import TwinPractice from './TwinPractice.jsx';
@@ -674,6 +676,7 @@ export default function App() {
   const [statsViewer, setStatsViewer] = useState(false);
   // The settings page's tab, remembered on this device; an owner-only tab
   // when this isn't the owner shows Players.
+  const [statsApp, setStatsApp] = useState('pitchpop');
   const [settingsTab, setSettingsTab] = useState(() => {
     try {
       return localStorage.getItem('pitchpop-settings-tab-v1') || 'players';
@@ -1815,8 +1818,16 @@ export default function App() {
             showBack
             onBack={openAccount}
           />
-          <h2 className="screen-title">PitchPop stats</h2>
-          <StatsScreen />
+          {/* The owner's stats for both apps (the server shows them only to the owner). */}
+          <h2 className="screen-title">Stats</h2>
+          <div className="settings-tabs stats-apps" role="tablist" aria-label="Which app">
+            {[['pitchpop', 'PitchPop'], ['mathpop', 'MathPop']].map(([id, name]) => (
+              <button key={id} type="button" role="tab" aria-selected={statsApp === id} className={`home-tab${statsApp === id ? ' home-tab-on' : ''}`} onClick={() => setStatsApp(id)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          {statsApp === 'mathpop' ? <MathPopStats topicName={mathpopTopic} gradeName={mathpopGrade} /> : <StatsScreen />}
           {Capacitor.isNativePlatform() && (
             // Only the owner sees this page: try the paywall on this iPhone.
             <div className="try-pay">
