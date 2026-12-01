@@ -6,6 +6,7 @@ import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
 import { setTypesNotes, typesNotes } from './typeNotes.js';
 import { inSingleNotes, inTinyTots, setSingleNotes, setSingleNotesStyle, setTinyTots } from './tinyTots.js';
 import { setVoiceLang, voiceLang } from './voiceLang.js';
+import { takeExpiredEmailLink } from './appLink.js';
 import {
   CLEF_MODES,
   LETTERS,
@@ -598,8 +599,12 @@ export function AccountScreen({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [mode, setMode] = useState(startMode);
-  const [error, setError] = useState('');
+  // Opened from an expired email link: straight to "send a new link".
+  const [expiredLink] = useState(() => !user && !recoveryMode && takeExpiredEmailLink());
+  const [mode, setMode] = useState(expiredLink ? 'reset-request' : startMode);
+  const [error, setError] = useState(
+    expiredLink ? 'That email link has expired (links work for 1 hour). Enter your email to get a new one.' : '',
+  );
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
