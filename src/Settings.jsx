@@ -6,7 +6,6 @@ import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
 import { setTypesNotes, typesNotes } from './typeNotes.js';
 import { inSingleNotes, inTinyTots, setSingleNotes, setSingleNotesStyle, setTinyTots } from './tinyTots.js';
 import { setVoiceLang, voiceLang } from './voiceLang.js';
-import { colorLabel } from './i18n.js';
 import { takeExpiredEmailLink } from './appLink.js';
 import {
   CLEF_MODES,
@@ -322,7 +321,8 @@ export function PlayerSettingsCard({
                             onClick={() => toggleColor(color.name)}
                             aria-pressed={profile.colors.includes(color.name)}
                           >
-                            {colorLabel(color.name)}
+                            {/* The color's own name here (lavender, not E G♯ B). */}
+                            {color.name}
                           </button>
                         ))}
                     </div>
@@ -330,7 +330,7 @@ export function PlayerSettingsCard({
                 ))}
               <p className="ps-hint">
                 {/* In the flags' order. */}
-                Colors: {colors.filter((c) => profile.colors.includes(c.name)).map((c) => colorLabel(c.name)).join(', ')}
+                Colors: {colors.filter((c) => profile.colors.includes(c.name)).map((c) => c.name[0].toUpperCase() + c.name.slice(1)).join(', ')}
               </p>
             </div>
           </div>
