@@ -35,10 +35,12 @@ const BLACK_AFTER = { 0: 1, 2: 3, 5: 6, 7: 8, 9: 10 }; // white pc -> black pc t
 // played right now.
 // When a note is below middle C (a low key's cadence puts the V chord's
 // leading note just under the tonic, like the B under C), the keyboard
-// starts an octave lower so it's on the keys; `range` ([lowest, highest]
-// MIDI notes) keeps it the same for every chord of a cadence.
+// starts on that note's white key - one extra key, not a whole octave, so
+// the keys stay big; `range` ([lowest, highest] MIDI notes) keeps it the
+// same for every chord of a cadence.
 export function keyboardStart(lowest) {
-  return Math.min(60, Math.floor(lowest / 12) * 12);
+  if (lowest >= 60) return 60;
+  return WHITE_PCS.includes(((lowest % 12) + 12) % 12) ? lowest : lowest - 1;
 }
 
 export function Keyboard({ notes, rh, lh, active, range }) {
@@ -48,9 +50,11 @@ export function Keyboard({ notes, rh, lh, active, range }) {
   const midis = notes.map((n) => n.midi);
   const [low, high] = range ?? [Math.min(...midis), Math.max(...midis)];
   const start = keyboardStart(low);
-  const octaves = Math.max(2, Math.ceil((high + 1 - start) / 12));
+  // Up to the end of the octave holding the highest note: two octaves from
+  // middle C at least.
+  const end = 60 + Math.max(2, Math.ceil((high + 1 - 60) / 12)) * 12;
   const whites = [];
-  for (let o = 0; o < octaves; o++) WHITE_PCS.forEach((pc) => whites.push(start + o * 12 + pc));
+  for (let m = start; m < end; m++) if (WHITE_PCS.includes(m % 12)) whites.push(m);
   const lit = new Map(notes.map((n, i) => [n.midi, i]));
   const x0 = (midi) => whites.indexOf(midi) * W;
   const blackX = (midi) => {
