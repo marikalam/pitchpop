@@ -2328,6 +2328,7 @@ export default function App() {
                   </button>
                 )}
                 <EndPracticeButton
+                  nameOf={(playerId) => profiles.find((p) => p.id === playerId)?.name || ''}
                   onEnd={(playerId) => {
                     if (playerId && playerId !== profile && profiles.some((p) => p.id === playerId)) {
                       changeProfile(playerId, true);

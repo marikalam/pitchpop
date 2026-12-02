@@ -5758,6 +5758,28 @@ body {
   background: linear-gradient(135deg, #ff8787, #e8590c);
   box-shadow: 0 10px 20px -12px #e8590c;
 }
+/* On a smaller iPhone, "End · 12 min", so Pause, End and Stickers fit. */
+@media (max-width: 385px) {
+  .home-end-word {
+    display: none;
+  }
+}
+/* Pause / Resume, a round button beside End practice. */
+.home-practice.home-practice-pause,
+.home-fit .home-hero-actions .home-practice.home-practice-pause {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: linear-gradient(135deg, #74c0fc, #4c6ef5);
+  box-shadow: 0 10px 20px -12px #4c6ef5;
+  font-size: 15px;
+}
+.home-practice.home-practice-paused,
+.home-fit .home-hero-actions .home-practice.home-practice-paused {
+  background: linear-gradient(135deg, #8ce99a, #2f9e44);
+  box-shadow: 0 10px 20px -12px #2f9e44;
+}
 
 /* A practice going on another phone (livePractice.js). */
 .home-practice-away {
