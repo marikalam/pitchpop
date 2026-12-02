@@ -176,6 +176,33 @@ export function startPracticeNow(profileId) {
   window.dispatchEvent(new Event('pitchpop-practice-changed'));
 }
 
+// The home page's Pause / Resume button: puts the practice that's on on a
+// break, or starts it counting again, without opening Practice Mode.
+export function pausePracticeNow(playerName = '') {
+  const p = loadPractice();
+  if (p.status !== 'running') return;
+  const t = Date.now();
+  savePracticeNow({ ...p, status: 'paused', elapsedBefore: elapsedMs(p, t), startedAt: null, autoStopped: false }, t, playerName);
+}
+
+export function resumePracticeNow(playerName = '') {
+  const p = loadPractice();
+  if (p.status !== 'paused') return;
+  const t = Date.now();
+  savePracticeNow({ ...p, status: 'running', startedAt: t, autoStopped: false }, t, playerName);
+}
+
+function savePracticeNow(next, t, playerName) {
+  try {
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  reflectOnLockScreen(next, t, playerName);
+  // livePractice.js tells the family's other phones.
+  window.dispatchEvent(new Event('pitchpop-practice-changed'));
+}
+
 export function showTimerTab() {
   try {
     localStorage.setItem(TAB_KEY, 'timer');
