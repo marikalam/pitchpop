@@ -9546,3 +9546,10 @@ body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* The player menu and the ☰ menu open over everything below the header,
+   the Settings tabs (sticky, z-index 5) included. */
+.profile-switcher .profile-menu,
+.main-menu .main-menu-panel {
+  z-index: 40;
+}
