@@ -308,9 +308,8 @@ export function PlayerSettingsCard({
                   <div key={label} className="color-settings-group">
                     <div className="color-settings-group-label">{label}</div>
                     <div className="color-settings-grid">
-                      {[...group]
-                        .sort((a, b) => LEARNING_ORDER.indexOf(a.name) - LEARNING_ORDER.indexOf(b.name))
-                        .map((color) => (
+                      {/* In the flags' order: black, blue, red, yellow... */}
+                      {group.map((color) => (
                           <button
                             key={color.name}
                             className={`color-setting${profile.colors.includes(color.name) ? ' color-setting-active' : ''}${

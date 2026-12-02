@@ -32,7 +32,7 @@ const STICKER_ITEMS = [
 ].map(([id, kind, name, need]) => ({ id, kind, name, need }));
 
 // A ribbon for each chord color, in the order they're learned.
-const COLOR_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige'];
+const COLOR_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige', 'lavender'];
 const COLOR_ITEMS = COLOR_ORDER.map((c) => ({ id: c, kind: 'ribbon', name: `${c} ribbon`, color: c }));
 
 export const CLOSET_ITEMS = [...STICKER_ITEMS, ...COLOR_ITEMS];

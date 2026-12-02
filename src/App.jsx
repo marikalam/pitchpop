@@ -64,7 +64,7 @@ import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
 import { usesBlackKeys } from './blackKeys.js';
-import { colorLabel, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
+import { colorLabel, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
 import { loadPracticeLog } from './practiceLog.js';
 import Icon from './Icon.jsx';
 
@@ -81,6 +81,9 @@ const COLORS = [
   // The first chord with a black key (A major).
   { name: 'light green', hex: '#9CCC65', text: '#1E3510', notes: ['A', 'C#', 'E'] },
   { name: 'beige', hex: '#E4CFA6', text: '#3D2E17', notes: ['D', 'F#', 'A'] },
+  // E major. Named by its notes ("E G♯ B", see colorLabel) rather than a
+  // color word, as Ms. Renee tests it.
+  { name: 'lavender', hex: '#B9A3E3', text: '#2A1845', notes: ['E', 'G#', 'B'] },
 ];
 
 // Players come from one of two lists. Signed in, it's the family account's
@@ -167,13 +170,14 @@ function buildQueue(names, total) {
 }
 
 // The order colors are usually learned in (red first).
-const LEARNING_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige'];
+const LEARNING_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige', 'lavender'];
 
 // Every color the player is learning is an answer, like a full set of
 // flags, always in learning order, so each color stays in the same spot
 // round after round.
 function buildOptions(colorNames) {
-  return LEARNING_ORDER.filter((n) => colorNames.includes(n)).map((n) => COLORS.find((c) => c.name === n));
+  // In the flags' order: black, blue, red, yellow...
+  return COLORS.filter((c) => colorNames.includes(c.name));
 }
 
 // null when that list was never saved on this device.
@@ -767,8 +771,8 @@ export default function App() {
   }, [cloudUser, profiles, streakDays]);
 
 
-  // Tiny Tots shows the player's colors, in the order they learned them.
-  const totsColors = (currentProfile.colors || []).map((n) => COLORS.find((c) => c.name === n)).filter(Boolean);
+  // Tiny Tots shows the player's colors, in the flags' order.
+  const totsColors = COLORS.filter((c) => (currentProfile.colors || []).includes(c.name));
   const lastProfile = profiles.find((p) => p.id === lastActiveProfile) || profiles[0];
   // Without PitchPop Family, Pitch Practice plays the first few colors.
   const planOK = hasPlan(cloudUser);
@@ -1762,7 +1766,7 @@ export default function App() {
     }
   }
 
-  const profileColors = profileColorNames.map((name) => COLORS.find((c) => c.name === name)).filter(Boolean);
+  const profileColors = COLORS.filter((c) => profileColorNames.includes(c.name));
   const roundCorrect = Object.values(roundOutcomes).filter(Boolean).length;
   const roundWrong = Object.values(roundOutcomes).filter((v) => v === false).length;
 
@@ -2563,8 +2567,9 @@ export default function App() {
                     aria-label={out ? `${color.name} (not this one)` : color.name}
                   >
                     {colorLabel(color.name)}
-                    {/* The chord's notes under its name (blue: B D G). */}
-                    <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>
+                    {/* The chord's notes under its name (blue: B D G) -
+                        unless its name is its notes (lavender: E G♯ B). */}
+                    {!namedByNotes(color.name) && <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>}
                   </button>
                 );
               })}
