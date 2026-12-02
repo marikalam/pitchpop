@@ -188,7 +188,14 @@ async function speakJapanese(text, minMs = 0) {
   });
 }
 
+// Chords named by their notes (lavender), said as their notes.
+const SAID_AS_NOTES = { lavender: { en: 'E, G sharp, B.', ja: 'ミ、ソのシャープ、シ' } };
+
 export async function speakColorName(name) {
+  if (SAID_AS_NOTES[name]) {
+    if (lang === 'ja') return speakJapanese(SAID_AS_NOTES[name].ja);
+    return speak(SAID_AS_NOTES[name].en);
+  }
   if (lang === 'ja') return speakJapanese(JA_COLORS[name] || name);
   await speak(name.charAt(0).toUpperCase() + name.slice(1));
 }

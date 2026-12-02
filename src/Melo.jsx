@@ -21,6 +21,7 @@ export const RIBBON_COLORS = {
   brown: '#7A5238',
   'light green': '#9CCC65',
   beige: '#E4CFA6',
+  lavender: '#B9A3E3',
   gold: '#FFC83D',
 };
 
