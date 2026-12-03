@@ -1391,6 +1391,13 @@ export default function App() {
         correct: Object.values(roundOutcomes).filter(Boolean).length,
         total: SESSION_ROUNDS,
       });
+      // Part 2 for a player on Color Chords + Single Notes: single keys to
+      // tap, right after the chords. The results come after it.
+      if (inSingleNotes(profile) && !inTinyTots(profile)) {
+        setPart2(null);
+        setView('play-singles');
+        return;
+      }
       // Part 2: Twin practice with this week's most mixed-up pair, right
       // away (when there is one). The results come after it.
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
@@ -2673,6 +2680,38 @@ export default function App() {
               )}
             </div>
             )}
+          </>
+        )}
+
+        {view === 'play-singles' && (
+          <>
+            <AppHeader
+              profile={profile}
+              profiles={profiles}
+              onChangeProfile={pickProfile}
+              onOpenSettings={openSettings}
+              user={cloudUser}
+              onOpenAccount={openAccount}
+              onOpenTool={openTool}
+              onOpenPractice={openPracticeFromBadge}
+              showBack
+              onBack={goHome}
+            />
+            <SingleNotes
+              key={`${profile}-part2-singles`}
+              engine={engineRef.current}
+              rounds={10}
+              part="Part 2: Single Notes"
+              rainbowColors={COLORS}
+              onComplete={(correct, total) => {
+                countToday(profile, 'single-notes');
+                statRoundDone({ activity: 'single-notes', lang: speechLanguage(), correct, total });
+              }}
+              onFinish={() => setView('play-complete')}
+            />
+            <button className="part2-skip" onClick={() => setView('play-complete')}>
+              Skip Part 2: see my results
+            </button>
           </>
         )}
 
