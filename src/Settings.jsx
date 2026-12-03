@@ -35,7 +35,7 @@ const LEVEL_OPTIONS = [
     id: 'parts',
     icon: 'keys',
     title: 'Color Chords + Single Notes',
-    text: "Color Chords: 20 chords to name by color (black keys too). Single Notes, right below it in Today's practice: 20 single notes to tap on a keyboard (middle C to high C).",
+    text: 'Part 1: 20 chords to name by color (black keys too). Part 2, right after: 10 single notes to tap on a keyboard (middle C to high C).',
   },
 ];
 
@@ -291,9 +291,7 @@ export function PlayerSettingsCard({
         'rainbow',
         'Pitch Practice',
         `${profile.colors.length} ${profile.colors.length === 1 ? 'color' : 'colors'} · ${
-          notesOn && level === 'colors'
-            ? 'Chord colors · Type the notes'
-            : LEVEL_OPTIONS.find((o) => o.id === level).title
+          `${LEVEL_OPTIONS.find((o) => o.id === level).title}${notesOn && level !== 'tots' ? ' · Type the notes' : ''}`
         }`,
         <>
           <div className="ps-row ps-row-top">
@@ -355,7 +353,8 @@ export function PlayerSettingsCard({
               </button>
             ))}
           </div>
-          {level === 'colors' && (
+          {/* With chord colors, or with Single Notes as Part 2. */}
+          {level !== 'tots' && (
             <label className="ps-switch-row">
               <span className="ps-switch-text">
                 <b>
