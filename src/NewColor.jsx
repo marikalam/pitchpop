@@ -33,7 +33,13 @@ export function newColorFor(playerId, colorNames) {
     saveMet(playerId, colorNames);
     return null;
   }
-  return colorNames.find((name) => !met.includes(name)) || null;
+  return colorNames.find((name) => !met.includes(name) && !later.has(`${playerId}|${name}`)) || null;
+}
+
+// "Not now": the card waits until PitchPop is next opened (kept in memory).
+const later = new Set();
+export function putOffNewColor(playerId, name) {
+  later.add(`${playerId}|${name}`);
 }
 
 export function markColorMet(playerId, name) {
@@ -44,7 +50,9 @@ export function markColorMet(playerId, name) {
 const CONFETTI = ['#ff6b6b', '#ffd43b', '#4dabf7', '#51cf66', '#9775fa', '#f783ac', '#ffa94d'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export default function NewColor({ playerName, color, engine, noteLabel, onDone }) {
+// hideNotes: a player who types the notes finds them by ear, so the card
+// doesn't show them. onLater: "Not now" (a grown-up switching players).
+export default function NewColor({ playerName, color, engine, noteLabel, onDone, onLater, hideNotes = false }) {
   const [heard, setHeard] = useState(false);
 
   function hear() {
@@ -53,7 +61,7 @@ export default function NewColor({ playerName, color, engine, noteLabel, onDone 
     if (!heard) {
       setHeard(true);
       // The name once the chord has rung, never on top of it.
-      setTimeout(() => speakColorName(color.name), 1100);
+      setTimeout(() => speakColorName(color.name, { asColor: true }), 1100);
     }
   }
 
@@ -89,11 +97,13 @@ export default function NewColor({ playerName, color, engine, noteLabel, onDone 
             <h2 className="newcolor-title" id="newcolor-title">
               This chord is {cap(color.name)}!
             </h2>
-            <div className="newcolor-notes">
-              {color.notes.map((n) => (
-                <span key={n}>{noteLabel(n)}</span>
-              ))}
-            </div>
+            {!hideNotes && (
+              <div className="newcolor-notes">
+                {color.notes.map((n) => (
+                  <span key={n}>{noteLabel(n)}</span>
+                ))}
+              </div>
+            )}
             <div className="newcolor-actions">
               <button className="pill-btn-secondary" onClick={hear}>
                 <Icon name="speaker" /> Hear it again
@@ -113,6 +123,11 @@ export default function NewColor({ playerName, color, engine, noteLabel, onDone 
             </h2>
             <p className="newcolor-sub">Tap to hear the new chord. Then find out its color!</p>
           </>
+        )}
+        {onLater && (
+          <button className="newcolor-later" onClick={onLater}>
+            Not now
+          </button>
         )}
       </div>
     </div>

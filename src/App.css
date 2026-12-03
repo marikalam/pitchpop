@@ -9553,3 +9553,22 @@ body {
 .main-menu .main-menu-panel {
   z-index: 40;
 }
+
+/* The new-color card leaves the header (the player menu) above it, so a
+   grown-up can switch players; "Not now" puts it off until next time. */
+body:has(.newcolor) .brand-row {
+  position: relative;
+  z-index: 31;
+}
+.newcolor {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 90px);
+}
+.newcolor-later {
+  appearance: none;
+  border: none;
+  background: none;
+  margin-top: 6px;
+  color: var(--ink-dim);
+  font: 600 15px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+}
