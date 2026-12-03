@@ -9523,17 +9523,6 @@ body {
   opacity: 0.25;
   box-shadow: none;
 }
-/* Its home tile: neon, like the game. */
-.home-tile.home-tile-neon {
-  border: 2px solid #ff2e88;
-  background: linear-gradient(145deg, #12082b, #2a0f57);
-  text-shadow: 0 0 6px #ff2e88, 0 0 12px #c04dff;
-  box-shadow: 0 0 10px rgba(255, 46, 136, 0.5), inset 0 0 10px rgba(192, 77, 255, 0.35);
-}
-.home-tile-neon .home-tile-icon {
-  color: #7df9ff;
-  filter: drop-shadow(0 0 4px #00e5ff);
-}
 @media (prefers-reduced-motion: reduce) {
   .rush-frets, .rush-start-melo, .rush-mult-4 { animation: none; }
 }

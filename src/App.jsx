@@ -119,7 +119,7 @@ const HOME_CARDS = [
   { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#3fbf7f', to: '#2a9d63' },
   // Note Rush, the neon note-reading game, beside Notes. (How it works
   // is in the menu, as The Eguchi method.)
-  { id: 'noterush', icon: 'staff', title: 'Note Rush', neon: true },
+  { id: 'noterush', icon: 'flame', title: 'Note Rush', from: '#4a5a8c', to: '#2f3b66' },
   { id: 'theory', icon: 'book', title: 'Theory', from: '#f06f9a', to: '#d94f7e' },
 ];
 const MELODY_SESSION_TAPS = 20;
@@ -2400,8 +2400,8 @@ export default function App() {
               {HOME_CARDS.map((card) => (
                 <button
                   key={card.id}
-                  className={`home-tile${card.neon ? ' home-tile-neon' : ''}`}
-                  style={card.neon ? undefined : { '--card-from': card.from, '--card-to': card.to }}
+                  className="home-tile"
+                  style={{ '--card-from': card.from, '--card-to': card.to }}
                   onClick={() => openTool(card.id)}
                 >
                   {!planOK && PAID_VIEWS.includes(card.id) && (
