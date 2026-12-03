@@ -39,7 +39,7 @@ const MENU_SECTIONS = [
     title: 'Learn',
     items: [
       { id: 'notespeller', icon: 'staff', label: 'NoteSpeller' },
-      { id: 'noterush', icon: 'staff', label: 'Note Rush' },
+      { id: 'noterush', icon: 'flame', label: 'Note Rush' },
       { id: 'theory', icon: 'book', label: 'Music Theory' },
     ],
   },
