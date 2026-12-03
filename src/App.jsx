@@ -6,7 +6,7 @@ import { prewarmVoices, setSpeechLanguage, speakColorName, speakHello, speakResu
 import { setVoiceLang, voiceLang } from './voiceLang.js';
 import { isCurrent, later, newSound } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
-import NewColor, { markColorMet, newColorFor } from './NewColor.jsx';
+import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
 import MainMenu, { setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
@@ -2369,9 +2369,15 @@ export default function App() {
                 color={COLORS.find((c) => c.name === newColorName)}
                 engine={engineRef.current}
                 noteLabel={noteLabel}
+                hideNotes={typesNotes(profile)}
                 onDone={() => {
                   newSound();
                   markColorMet(profile, newColorName);
+                  setNewColorName(newColorFor(profile, profileColorNames));
+                }}
+                onLater={() => {
+                  newSound();
+                  putOffNewColor(profile, newColorName);
                   setNewColorName(newColorFor(profile, profileColorNames));
                 }}
               />
