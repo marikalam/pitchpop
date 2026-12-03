@@ -53,6 +53,7 @@ const COLORS = {
   brown: 'ちゃいろ',
   'light green': 'きみどり',
   beige: 'ベージュ',
+  lavender: 'ラベンダー',
 };
 // Chords named by their notes, not a color word (lavender: E G♯ B).
 const NOTE_NAMED = { lavender: ['E', 'G♯', 'B'] };
@@ -60,6 +61,13 @@ export const namedByNotes = (name) => name in NOTE_NAMED;
 const SOLFEGE = { C: 'ド', D: 'レ', E: 'ミ', F: 'ファ', G: 'ソ', A: 'ラ', B: 'シ' };
 
 // A color's name to show: "Red", or あか.
+// The color's own name, even for a chord named by its notes (lavender):
+// for players who type the notes, so the name doesn't give them away.
+export function colorWord(name = '') {
+  if (current === 'ja' && COLORS[name]) return COLORS[name];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function colorLabel(name = '') {
   if (NOTE_NAMED[name]) return NOTE_NAMED[name].map((n) => noteText(n)).join(' ');
   if (current === 'ja' && COLORS[name]) return COLORS[name];
