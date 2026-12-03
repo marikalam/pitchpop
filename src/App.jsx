@@ -64,7 +64,7 @@ import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
 import { usesBlackKeys } from './blackKeys.js';
-import { colorLabel, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
+import { colorLabel, colorWord, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
 import { loadPracticeLog } from './practiceLog.js';
 import Icon from './Icon.jsx';
 
@@ -1131,6 +1131,12 @@ export default function App() {
   // `soundId` ties the steps together: if anything else starts playing
   // meanwhile, the notes don't follow.
   async function announceColor(color, soundId) {
+    // A player who types the notes next: just the color's name - no notes
+    // said or played, so they find them by ear.
+    if (typesNotes(profile)) {
+      await speakColorName(color.name, { asColor: true });
+      return;
+    }
     // Get the notes ready while the name is said, so they follow at once.
     engineRef.current.getNoteSequenceBuffer(color.notes);
     await speakColorName(color.name);
@@ -2566,10 +2572,15 @@ export default function App() {
                     disabled={out}
                     aria-label={out ? `${color.name} (not this one)` : color.name}
                   >
-                    {colorLabel(color.name)}
-                    {/* The chord's notes under its name (blue: B D G) -
-                        unless its name is its notes (lavender: E G♯ B). */}
-                    {!namedByNotes(color.name) && <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>}
+                    {/* A player who types the notes next sees only the
+                        color's name (lavender, not E G♯ B): nothing gives
+                        the notes away. Otherwise the chord's notes are
+                        under its name (blue: B D G), unless its name is its
+                        notes (lavender: E G♯ B). */}
+                    {typesNotes(profile) ? colorWord(color.name) : colorLabel(color.name)}
+                    {!typesNotes(profile) && !namedByNotes(color.name) && (
+                      <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>
+                    )}
                   </button>
                 );
               })}
@@ -2610,7 +2621,7 @@ export default function App() {
               <span className="feedback-icon">{answerCorrect ? <CheckIcon /> : <XIcon />}</span>
             </div>
             <h2 className="screen-title">
-              {!answerCorrect ? t('Almost!') : tries.out.length ? t("That's {color}!", { color: capName(currentColor.name) }) : t('Great job!')}
+              {!answerCorrect ? t('Almost!') : tries.out.length ? t("That's {color}!", { color: typesNotes(profile) ? colorWord(currentColor.name) : capName(currentColor.name) }) : t('Great job!')}
             </h2>
             {answerCorrect && !typesNotes(profile) && (
               <p className="screen-sub">{tries.out.length ? t('Listen to it once more.') : t("That's right!")}</p>
@@ -2620,7 +2631,7 @@ export default function App() {
             {answerCorrect && typesNotes(profile) ? (
               <>
                 <div className="answer-card answer-card-compact" style={{ background: currentColor.hex, color: currentColor.text }}>
-                  <div className="answer-name">{colorLabel(currentColor.name)}</div>
+                  <div className="answer-name">{colorWord(currentColor.name)}</div>
                 </div>
                 <TypeNotes
                   key={roundIndex}
