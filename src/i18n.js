@@ -123,6 +123,8 @@ const JA = {
   'Twin practice': 'ふたごれんしゅう',
   'Color Chords': 'いろの わおん',
   'Single Notes': 'ひとつの おと',
+  'Part 2: Single Notes': 'パート2: ひとつの おと',
+  'See my results': 'けっかを みる',
   '{count} of {target} today': 'きょう {count}/{target}',
   'Read 20 notes on the staff': 'ごせんの おんぷを 20こ よもう',
   '20 music signs': 'がくふの きごう 20こ',
