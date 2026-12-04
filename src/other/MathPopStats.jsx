@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadAppleSales, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
 import './mathpopStats.css';
-import StockTicker from './MathPopTicker.jsx';
 
 // MathPop stats (Account -> MathPop stats, for the accounts listed in
 // supabase/mathpop_stats.sql): how much the app is used, added up from
@@ -186,6 +185,87 @@ function sortedRows(obj, names = {}) {
 // and the last DAYS days as bars (tap one for its number). Below it, this
 // week's path: new players (devices opening MathPop for the first time) -> family sign-ups -> paying families.
 const DAYS = 30;
+
+// The most important number first: everyone who has used MathPop (each
+// phone, tablet or computer that played), with how many are new this
+// week, and a graph of that total over time (growing, or staying the
+// same) with the devices playing each day under it.
+export function UsersCard({ onOpenStats }) {
+  const [days, setDays] = useState(30);
+  const [stats, setStats] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    setStats(undefined);
+    loadStats(days).then((s) => live && setStats(s));
+    return () => {
+      live = false;
+    };
+  }, [days]);
+  if (stats === null) return null;
+  const daily = stats ? untilToday(stats.daily) : [];
+  const total = stats?.allTimeInstalls;
+  const newInRange = daily.reduce((a, d) => a + (d.newInstalls || 0), 0);
+  // The total at the end of each day: what it was before the range, plus each day's new users.
+  let run = (total || 0) - newInRange;
+  const line = daily.map((d) => (run += d.newInstalls || 0));
+  const week = daily.slice(-7).reduce((a, d) => a + (d.newInstalls || 0), 0);
+  const lastWeek = daily.slice(-14, -7).reduce((a, d) => a + (d.newInstalls || 0), 0);
+  const trend = week > lastWeek ? 'up' : week < lastWeek ? 'down' : 'same';
+  const W = 320;
+  const H = 110;
+  const lo = Math.min(...line, total || 0);
+  const hi = Math.max(...line, lo + 1);
+  const x = (i) => (line.length > 1 ? (i / (line.length - 1)) * W : W / 2);
+  const y = (v) => H - 8 - ((v - lo) / (hi - lo || 1)) * (H - 20);
+  const path = line.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const maxDev = Math.max(1, ...daily.map((d) => d.devices || 0));
+  return (
+    <section className="stats-card users-card">
+      <div className="users-top">
+        <div>
+          <span className="users-label">Users</span>
+          <span className="users-num">{total ?? (stats === undefined ? '…' : '–')}</span>
+        </div>
+        <span className={`users-trend users-${trend}`}>
+          {trend === 'up' ? '▲' : trend === 'down' ? '▼' : '●'} +{week} this week
+          <small>{lastWeek} the week before</small>
+        </span>
+      </div>
+      <div className="stats-range" role="radiogroup" aria-label="How far back">
+        {[30, 90].map((r) => (
+          <button key={r} type="button" role="radio" aria-checked={days === r} className={`stats-range-btn${days === r ? ' stats-range-btn-active' : ''}`} onClick={() => setDays(r)}>
+            {r} days
+          </button>
+        ))}
+      </div>
+      {line.length > 1 && (
+        <svg className="users-graph" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Users went from ${line[0]} to ${line[line.length - 1]} in ${days} days`}>
+          <path d={`${path} L${W} ${H} L0 ${H} Z`} className="users-area" />
+          <path d={path} className="users-line" />
+          <text x="2" y={y(line[0]) - 4} className="users-tick">{line[0]}</text>
+          <text x={W - 2} y={Math.max(12, y(line[line.length - 1]) - 6)} textAnchor="end" className="users-tick">{line[line.length - 1]}</text>
+        </svg>
+      )}
+      {daily.length > 1 && (
+        <>
+          <div className="users-bars" aria-hidden="true">
+            {daily.map((d) => (
+              <i key={d.day} style={{ height: `${Math.max(4, ((d.devices || 0) / maxDev) * 100)}%` }} title={`${d.day}: ${d.devices} playing`} />
+            ))}
+          </div>
+          <p className="stats-note">
+            Line: all users so far. Bars: devices playing each day ({daily[daily.length - 1].devices || 0} today).
+          </p>
+        </>
+      )}
+      {onOpenStats && (
+        <button type="button" className="users-more" onClick={onOpenStats}>
+          See all stats ›
+        </button>
+      )}
+    </section>
+  );
+}
 
 // The few numbers that matter, since the start, in plain words:
 // downloads (Apple's App Store reports), users (devices that played, on
@@ -373,13 +453,11 @@ export default function StatsScreen({ topicName, gradeName }) {
 
   return (
     <div className="stats-screen">
+      <UsersCard />
       <TotalsCard />
-      {/* Up or down, like a stock app. */}
-      <StockTicker />
       <ProgressCard />
-      {/* Everything else, folded away. */}
-      <details className="stats-more">
-        <summary>More numbers</summary>
+      {/* Everything else, shown straight away. */}
+      <div className="stats-more">
       <div className="stats-range" role="radiogroup" aria-label="Time range">
         {RANGES.map((r) => (
           <button
@@ -466,7 +544,7 @@ export default function StatsScreen({ topicName, gradeName }) {
           <BarList title="Language" rows={sortedRows(stats.languages, LANG_NAMES)} />
         </>
       )}
-      </details>
+      </div>
     </div>
   );
 }

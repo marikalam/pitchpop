@@ -386,3 +386,90 @@
     opacity: 0;
   }
 }
+.users-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.users-label {
+  display: block;
+  color: #64748b;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.users-num {
+  display: block;
+  color: #173a66;
+  font: 800 56px/1 'Fredoka', ui-rounded, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.users-trend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
+.users-trend small {
+  font: 500 12px 'IBM Plex Sans', system-ui, sans-serif;
+  opacity: 0.8;
+}
+.users-up {
+  background: #dcfce7;
+  color: #15803d;
+}
+.users-down {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.users-same {
+  background: #f1f5f9;
+  color: #475569;
+}
+.users-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+.users-area {
+  fill: rgba(59, 111, 239, 0.12);
+}
+.users-line {
+  fill: none;
+  stroke: #3b6fef;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.users-tick {
+  fill: #475569;
+  font: 700 11px 'IBM Plex Sans', system-ui, sans-serif;
+}
+.users-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 34px;
+  margin-top: 4px;
+}
+.users-bars i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: #c7d2fe;
+}
+.users-more {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #3b6fef;
+  font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
