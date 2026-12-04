@@ -7,6 +7,9 @@
 // every fresh start. A web browser usually isn't until the first tap; then
 // it just doesn't play (a jingle on some later tap would be confusing).
 
+import { Capacitor } from '@capacitor/core';
+import { audioContext } from './soundBus.js';
+
 const BELLS = [1046.5, 1318.5, 1568.0, 2093.0];
 
 function pop(ctx, out, at) {
@@ -55,13 +58,21 @@ export function playOpeningSound() {
   if (window.__otherAudioAtLaunch) return;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return;
+  // In the iPhone app, the jingle plays through PitchPop's own sound
+  // (soundBus.js), which is set to play out loud like a video app first.
+  // A separate sound for the jingle started PitchPop's sound as quiet
+  // background sound, which the silent switch mutes, and the chords after
+  // it could stay silent with the switch on.
+  const native = Capacitor.isNativePlatform();
   let ctx;
   try {
-    ctx = new AudioCtx();
+    ctx = native ? audioContext() : new AudioCtx();
   } catch {
     return;
   }
-  const close = () => ctx.close().catch(() => {});
+  const close = () => {
+    if (!native) ctx.close().catch(() => {});
+  };
   const play = () => {
     if (ctx.state !== 'running') {
       close();

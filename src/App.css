@@ -5758,6 +5758,28 @@ body {
   background: linear-gradient(135deg, #ff8787, #e8590c);
   box-shadow: 0 10px 20px -12px #e8590c;
 }
+/* On a smaller iPhone, "End · 12 min", so Pause, End and Stickers fit. */
+@media (max-width: 385px) {
+  .home-end-word {
+    display: none;
+  }
+}
+/* Pause / Resume, a round button beside End practice. */
+.home-practice.home-practice-pause,
+.home-fit .home-hero-actions .home-practice.home-practice-pause {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: linear-gradient(135deg, #74c0fc, #4c6ef5);
+  box-shadow: 0 10px 20px -12px #4c6ef5;
+  font-size: 15px;
+}
+.home-practice.home-practice-paused,
+.home-fit .home-hero-actions .home-practice.home-practice-paused {
+  background: linear-gradient(135deg, #8ce99a, #2f9e44);
+  box-shadow: 0 10px 20px -12px #2f9e44;
+}
 
 /* A practice going on another phone (livePractice.js). */
 .home-practice-away {
@@ -9027,8 +9049,17 @@ body {
 .home-fit .home-tiles {
   gap: 10px;
 }
+/* The room under the tiles is part of the page's content, not the page's
+   bottom padding: a scrolling page drops its bottom padding once the
+   content runs past the screen, which left the last row of tiles flush
+   against the bottom edge (and the iPhone's home bar). Same as MathPop. */
 .page-fit.page-home {
-  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  padding-bottom: 0;
+}
+.page-home .app-fit::after {
+  content: '';
+  flex: none;
+  height: calc(24px + env(safe-area-inset-bottom));
 }
 
 /* Settings tabs (like MathPop's): a row of pills under the title, stuck to
@@ -9067,6 +9098,468 @@ body {
   border-color: #173a66;
   background: #173a66;
   color: #fff;
+}
+
+/* NoteSpeller: move the keyboard an octave lower or higher. */
+.ns-octave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: -2px;
+}
+.ns-octave-btn {
+  appearance: none;
+  border: none;
+  width: 40px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b4fcf;
+  font-size: 15px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.ns-octave-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ns-octave-label {
+  min-width: 96px;
+  text-align: center;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: #5b4fcf;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.ns-octave-label small {
+  font: 600 11px 'IBM Plex Sans', sans-serif;
+  color: #8b88a0;
+}
+.ns-piano {
+  touch-action: pan-y;
+}
+/* Middle C: a small dot under its letter. */
+.ns-middle-c {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* Sticker book with stickers waiting: a clear message, and the faded
+   stickers that can be picked wiggle and glow so it's obvious to tap. */
+.sbook-choosing {
+  padding-bottom: 0;
+}
+.sbook-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #fff4d6, #ffe3ec);
+  font: 600 14px 'IBM Plex Sans', sans-serif;
+  line-height: 1.3;
+  box-shadow: 0 0 0 2px #ffd43b inset;
+}
+.sbook-hint strong {
+  font: 700 17px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: #5f3dc4;
+}
+.sbook-hint-gift {
+  flex: none;
+  font-size: 30px;
+  line-height: 1;
+  animation: sbook-gift 1.4s ease-in-out infinite;
+}
+@keyframes sbook-gift {
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-10deg) scale(1.1); }
+  40% { transform: rotate(10deg) scale(1.1); }
+  60% { transform: rotate(0) scale(1); }
+}
+.sbook-pickable {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+  border: 2px dashed #b197fc;
+  background: rgba(255, 255, 255, 0.6);
+  animation: sbook-wiggle 2.2s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes sbook-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  76% { transform: rotate(-7deg) scale(1.06); }
+  82% { transform: rotate(7deg) scale(1.06); }
+  88% { transform: rotate(-4deg) scale(1.03); }
+}
+.sbook-pickable.is-chosen {
+  animation: none;
+  opacity: 1;
+  filter: none;
+  border-style: solid;
+  border-color: #9775fa;
+  background: #fff;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 6px rgba(151, 117, 250, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbook-hint-gift, .sbook-pickable { animation: none; }
+}
+/* Theory quiz: a sign written as letters (mf, p, f) in the answer. */
+.tq-symbol {
+  font: italic 700 1.15em Georgia, 'Times New Roman', serif;
+  padding: 0 4px;
+}
+
+/* ---------- Note Rush: NoteSpeller as a neon rhythm game ---------- */
+.page-neon {
+  background: radial-gradient(120% 70% at 50% 0%, #2a0f57 0%, #12082b 55%, #07041a 100%);
+}
+.page-neon .nav-row .back-link,
+.page-neon .logo-btn {
+  color: #e9e3ff;
+}
+.rush {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
+.rush-start,
+.rush-done {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 8px 6px 24px;
+}
+.rush-title {
+  margin: 0;
+  font: 700 44px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 0 6px #ff2e88, 0 0 16px #ff2e88, 0 0 32px #c04dff;
+}
+.rush-how {
+  margin: 0;
+  max-width: 300px;
+  color: #d9d2ff;
+  font: 600 15px 'IBM Plex Sans', sans-serif;
+  line-height: 1.4;
+}
+.rush-start-melo {
+  filter: drop-shadow(0 0 18px rgba(255, 46, 136, 0.55));
+  animation: rush-bob 1.2s ease-in-out infinite;
+}
+@keyframes rush-bob {
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+.rush-speeds {
+  display: flex;
+  gap: 8px;
+}
+.rush-speed {
+  appearance: none;
+  border: 2px solid #6b4cff;
+  background: transparent;
+  color: #cfc6ff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
+.rush-speed-on {
+  border-color: #00e5ff;
+  color: #fff;
+  box-shadow: 0 0 10px #00e5ff, inset 0 0 10px rgba(0, 229, 255, 0.4);
+}
+.rush-go {
+  appearance: none;
+  border: none;
+  min-width: 220px;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff2e88, #c04dff);
+  color: #fff;
+  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  letter-spacing: 1px;
+  box-shadow: 0 0 18px rgba(255, 46, 136, 0.7), 0 0 40px rgba(192, 77, 255, 0.5);
+  cursor: pointer;
+}
+.rush-change {
+  appearance: none;
+  border: none;
+  background: none;
+  color: #a99cff;
+  font: 600 14px 'IBM Plex Sans', sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rush-best {
+  margin: 0;
+  color: #ffe600;
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
+}
+.rush-score-big {
+  font: 700 56px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0 10px #00e5ff, 0 0 24px #00e5ff;
+}
+.rush-stars {
+  display: flex;
+  gap: 8px;
+}
+.rush-stars svg {
+  width: 46px;
+  height: 46px;
+  color: #3a2a6b;
+}
+.rush-stars .rush-star-on {
+  color: #ffe600;
+  filter: drop-shadow(0 0 8px #ffe600);
+}
+.rush-stats {
+  display: flex;
+  gap: 18px;
+  color: #d9d2ff;
+  font: 600 15px 'IBM Plex Sans', sans-serif;
+}
+.rush-stats b {
+  color: #fff;
+  font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
+.rush-done .sticker-pick,
+.rush-done .sticker-today {
+  color: #1d1830;
+}
+
+.rush-play {
+  gap: 6px;
+}
+.rush-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+.rush-score {
+  font: 700 28px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0 8px #00e5ff;
+  min-width: 90px;
+}
+.rush-mult {
+  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid currentColor;
+  color: #7d6bff;
+}
+.rush-mult-2 { color: #39ff14; box-shadow: 0 0 10px #39ff14; }
+.rush-mult-3 { color: #ffe600; box-shadow: 0 0 12px #ffe600; }
+.rush-mult-4 { color: #ff2e88; box-shadow: 0 0 16px #ff2e88; animation: rush-pulse 0.6s ease-in-out infinite; }
+@keyframes rush-pulse {
+  50% { transform: scale(1.08); }
+}
+.rush-combo {
+  margin-left: auto;
+  color: #ffb000;
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0 8px rgba(255, 122, 0, 0.8);
+}
+.rush-power {
+  height: 10px;
+  border-radius: 999px;
+  background: #24154d;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #4b36a3;
+}
+.rush-power i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #39ff14, #00e5ff);
+  box-shadow: 0 0 10px #39ff14;
+  transition: width 0.25s;
+}
+.rush-power .rush-power-low {
+  background: linear-gradient(90deg, #ff2e2e, #ff7a00);
+  box-shadow: 0 0 10px #ff2e2e;
+}
+.rush-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.rush-highway {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#0a0520 0%, #1a0b44 100%);
+}
+.rush-highway svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Fret bars rushing toward you, closer together far away. */
+.rush-frets {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(192, 77, 255, 0.35) 46px 48px);
+  animation: rush-frets 0.7s linear infinite;
+  mask-image: linear-gradient(transparent, #000 30%);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+}
+@keyframes rush-frets {
+  from { background-position: 0 0; }
+  to { background-position: 0 48px; }
+}
+.rush-edge {
+  filter: drop-shadow(0 0 3px #c04dff) drop-shadow(0 0 6px #ff2e88);
+}
+.rush-line {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 84%;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 8px #fff, 0 0 18px #00e5ff, 0 0 32px #ff2e88;
+}
+.rush-note {
+  position: absolute;
+  left: 50%;
+  width: 160px;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  background: #fff;
+  border-radius: 14px;
+  padding: 2px 4px;
+  box-shadow: 0 0 0 3px #00e5ff, 0 0 18px #00e5ff;
+  will-change: top, transform;
+}
+.rush-note .staff {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rush-note-zone {
+  box-shadow: 0 0 0 3px #39ff14, 0 0 24px #39ff14;
+}
+.rush-flash {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 66%;
+  transform: translateX(-50%);
+  font: 700 34px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: rush-flash 0.7s ease-out forwards;
+}
+.rush-flash-perfect { color: #fff; text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14; }
+.rush-flash-good { color: #fff; text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff; }
+.rush-flash-miss { color: #ff4d6d; text-shadow: 0 0 10px #ff2e2e; font-size: 28px; }
+@keyframes rush-flash {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  20% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(1); }
+}
+.rush-burst {
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 4px solid var(--c);
+  box-shadow: 0 0 20px var(--c);
+  pointer-events: none;
+  animation: rush-burst 0.5s ease-out forwards;
+}
+@keyframes rush-burst {
+  to { transform: scale(4); opacity: 0; }
+}
+.rush-buttons {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.rush-btn {
+  appearance: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--c);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 45%, #12082b) 0%, #12082b 75%);
+  color: #fff;
+  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0 8px var(--c);
+  box-shadow: 0 0 10px var(--c), inset 0 0 8px color-mix(in srgb, var(--c) 60%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s;
+}
+.rush-btn-down {
+  transform: scale(0.9);
+  background: var(--c);
+  box-shadow: 0 0 24px var(--c), 0 0 40px var(--c);
+}
+.rush-btn:disabled {
+  opacity: 0.25;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rush-frets, .rush-start-melo, .rush-mult-4 { animation: none; }
+}
+
+/* Account: the owner-only card's small label (as in MathPop). */
+.account-section-title {
+  margin: 0 0 6px;
+  color: #7c3aed;
+  font: 700 12px 'IBM Plex Sans', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The player menu and the ☰ menu open over everything below the header,
+   the Settings tabs (sticky, z-index 5) included. */
+.profile-switcher .profile-menu,
+.main-menu .main-menu-panel {
+  z-index: 40;
+}
+
+/* The new-color card leaves the header (the player menu) above it, so a
+   grown-up can switch players; "Not now" puts it off until next time. */
+body:has(.newcolor) .brand-row {
+  position: relative;
+  z-index: 31;
+}
+.newcolor {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 90px);
+}
+.newcolor-later {
+  appearance: none;
+  border: none;
+  background: none;
+  margin-top: 6px;
+  color: var(--ink-dim);
+  font: 600 15px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
 }
 
 /* The header's sound off button (SoundOffButton.jsx). */

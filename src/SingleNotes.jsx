@@ -78,6 +78,9 @@ export default function SingleNotes({
   rainbowColors = [],
   onComplete,
   stickerSlot,
+  // Part 2 of Pitch Practice: the done screen leads on to the round's
+  // results (no sticker of its own: the round earned one).
+  onFinish = null,
   // Where to keep a round left part way (localStorage), so opening it
   // again carries on at the next question with the same score.
   saveKey = null,
@@ -225,8 +228,12 @@ export default function SingleNotes({
         <p className="screen-sub">
           {t('You got {right} out of {total} right.', { right: correctCount, total: rounds })}
         </p>
-        {/* Play again only once the sticker is in. */}
-        {(stickerSlot || ((then) => then))(
+        {onFinish ? (
+          <button className="pill-btn-primary" onClick={onFinish}>
+            {t('See my results')} →
+          </button>
+        ) : /* Play again only once the sticker is in. */
+        (stickerSlot || ((then) => then))(
           <button className="pill-btn-primary" onClick={restart}>
             {t('Play again')} →
           </button>,

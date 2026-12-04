@@ -47,10 +47,12 @@ export default function ProfileSwitcher({ profile, profiles, colors, onChange, o
               <Avatar profile={p.id} size={24} />
               <span>{p.name}</span>
               <span className="profile-level" aria-label={`Learning ${p.colors.join(', ')}`}>
-                {p.colors.map((name) => {
-                  const color = colors.find((c) => c.name === name);
-                  return color && <span key={name} className="profile-level-bar" style={{ background: color.hex }} />;
-                })}
+                {/* In the flags' order: black, blue, red, yellow... */}
+                {colors
+                  .filter((c) => p.colors.includes(c.name))
+                  .map((color) => (
+                    <span key={color.name} className="profile-level-bar" style={{ background: color.hex }} />
+                  ))}
               </span>
             </button>
           ))}

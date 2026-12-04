@@ -155,6 +155,7 @@ const JA_COLORS = {
   brown: 'ちゃいろ',
   'light green': 'きみどり',
   beige: 'ベージュ',
+  lavender: 'ラベンダー',
 };
 const JA_NOTES = { C: 'ド', D: 'レ', E: 'ミ', F: 'ファ', G: 'ソ', A: 'ラ', B: 'シ' };
 
@@ -188,7 +189,16 @@ async function speakJapanese(text, minMs = 0) {
   });
 }
 
-export async function speakColorName(name) {
+// Chords named by their notes (lavender), said as their notes.
+const SAID_AS_NOTES = { lavender: { en: 'E, G sharp, B.', ja: 'ミ、ソのシャープ、シ' } };
+
+// asColor: the color's own name even for a chord named by its notes (for
+// players who then type the notes).
+export async function speakColorName(name, { asColor = false } = {}) {
+  if (SAID_AS_NOTES[name] && !asColor) {
+    if (lang === 'ja') return speakJapanese(SAID_AS_NOTES[name].ja);
+    return speak(SAID_AS_NOTES[name].en);
+  }
   if (lang === 'ja') return speakJapanese(JA_COLORS[name] || name);
   await speak(name.charAt(0).toUpperCase() + name.slice(1));
 }

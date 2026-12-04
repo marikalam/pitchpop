@@ -53,11 +53,23 @@ const COLORS = {
   brown: 'ちゃいろ',
   'light green': 'きみどり',
   beige: 'ベージュ',
+  lavender: 'ラベンダー',
 };
+// Chords named by their notes, not a color word (lavender: E G♯ B).
+const NOTE_NAMED = { lavender: ['E', 'G♯', 'B'] };
+export const namedByNotes = (name) => name in NOTE_NAMED;
 const SOLFEGE = { C: 'ド', D: 'レ', E: 'ミ', F: 'ファ', G: 'ソ', A: 'ラ', B: 'シ' };
 
 // A color's name to show: "Red", or あか.
+// The color's own name, even for a chord named by its notes (lavender):
+// for players who type the notes, so the name doesn't give them away.
+export function colorWord(name = '') {
+  if (current === 'ja' && COLORS[name]) return COLORS[name];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function colorLabel(name = '') {
+  if (NOTE_NAMED[name]) return NOTE_NAMED[name].map((n) => noteText(n)).join(' ');
   if (current === 'ja' && COLORS[name]) return COLORS[name];
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
@@ -111,6 +123,8 @@ const JA = {
   'Twin practice': 'ふたごれんしゅう',
   'Color Chords': 'いろの わおん',
   'Single Notes': 'ひとつの おと',
+  'Part 2: Single Notes': 'パート2: ひとつの おと',
+  'See my results': 'けっかを みる',
   '{count} of {target} today': 'きょう {count}/{target}',
   'Read 20 notes on the staff': 'ごせんの おんぷを 20こ よもう',
   '20 music signs': 'がくふの きごう 20こ',
@@ -243,6 +257,33 @@ const JA = {
   'Every note right!': 'ぜんぶ せいかい！',
   'Your notes': 'よんだ おんぷ',
   'Keep practicing: {notes}': 'つぎも れんしゅう: {notes}',
+  'Notes slide down the neon highway. Tap their letter before they reach the line!': 'おんぷが ネオンの みちを すべってくるよ。せんに つくまえに おとの なまえを タップしよう！',
+  Chill: 'ゆっくり',
+  Rock: 'ふつう',
+  Shred: 'はやい',
+  Speed: 'はやさ',
+  Start: 'スタート',
+  'Out of power!': 'パワーが なくなった！',
+  'Song complete!': 'クリア！',
+  notes: 'おんぷ',
+  'best streak': 'さいこう れんぞく',
+  'Change speed': 'はやさを かえる',
+  '{n} streak': '{n}れんぞく',
+  Power: 'パワー',
+  Miss: 'ミス',
+  'Perfect!': 'パーフェクト！',
+  'Good!': 'グッド！',
+  'It was {letter}': 'こたえは {letter}',
+  'Keyboard octave': 'けんばんの たかさ',
+  'In your sticker book!': 'シールちょうに はったよ！',
+  'You have a new sticker!': 'あたらしい シールが あるよ！',
+  'You have {n} new stickers!': 'あたらしい シールが {n}まい あるよ！',
+  'Tap a wiggling sticker to stick it in your book.': 'うごいている シールを タップして はろう。',
+  'Octave lower': '1オクターブ ひくく',
+  'Octave higher': '1オクターブ たかく',
+  'from middle C': 'まんなかの ドから',
+  lower: 'ひくい',
+  higher: 'たかい',
 };
 
 // The text in the screens' language, with {name}-style blanks filled in.

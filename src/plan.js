@@ -29,7 +29,10 @@ import { loadMyGifts } from './cloud.js';
 //    paywall shows.
 export const REVENUECAT_IOS_KEY = 'appl_KHWfQWLfxPNyoCQgFffKQrZXCZK';
 export const REVENUECAT_TEST_KEY = 'test_pULWpDLJNNYYTQuLJYChWdXNWnt';
-export const PAID_SINCE = '2026-11-04'; // 'YYYY-MM-DD'
+// Payments are off for now (null): PitchPop is completely free for
+// everyone, with no paywall and nothing locked. Set back to '2026-11-04'
+// to turn PitchPop Family on again (families from before then stay free).
+export const PAID_SINCE = null; // 'YYYY-MM-DD'
 export const FIRST_PAID_BUILD = 211; // the first App Store build with payments
 export const ENTITLEMENT = 'pitchpop_pro';
 export const FREE_COLORS = 3;
@@ -138,8 +141,44 @@ async function checkGift(user) {
   if (before !== !!gifts.pitchpop) window.dispatchEvent(new Event('pitchpop-plan-changed'));
 }
 
+// When the App Store can't offer the plans at all (RevenueCat's
+// configuration error 23, or an offering with nothing in it: the plans
+// not approved by Apple yet, an agreement not signed), nobody could buy
+// PitchPop Family, so nothing is locked until it can. Remembered on the
+// phone; checked again every time RevenueCat connects. (Not for the
+// owner's "Try payments" switch, which is for seeing the paywall.)
+const STORE_CLOSED_KEY = 'pitchpop-store-closed-v1';
+function storeClosed() {
+  try {
+    return localStorage.getItem(STORE_CLOSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function setStoreClosed(closed) {
+  const before = storeClosed();
+  try {
+    if (closed) localStorage.setItem(STORE_CLOSED_KEY, '1');
+    else localStorage.removeItem(STORE_CLOSED_KEY);
+  } catch {
+    /* ignore */
+  }
+  if (before !== closed) window.dispatchEvent(new Event('pitchpop-plan-changed'));
+}
+async function checkStore(Purchases) {
+  try {
+    const offerings = await Purchases.getOfferings();
+    setStoreClosed(!(offerings?.current?.availablePackages || []).length);
+  } catch (err) {
+    // No internet: leave it as it was. A setup problem: open everything.
+    const code = String(err?.code ?? '');
+    if (code === '23' || code === '5' || /configuration/i.test(err?.message || '')) setStoreClosed(true);
+  }
+}
+
 export function hasPlan(user) {
   if (!plansOn()) return true;
+  if (!TEST_STORE && !tryingPayments() && storeClosed()) return true;
   if (freeForever(user)) return true;
   if (giftedPlan(user)) return true;
   const plan = savedPlan();
@@ -204,6 +243,7 @@ export async function startPlans(user) {
     }
     const { customerInfo } = await Purchases.getCustomerInfo();
     remember(customerInfo);
+    checkStore(Purchases);
   } catch (err) {
     console.error('Could not check PitchPop Family', err);
   }

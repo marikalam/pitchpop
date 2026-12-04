@@ -6,6 +6,7 @@ import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
 import { setTypesNotes, typesNotes } from './typeNotes.js';
 import { inSingleNotes, inTinyTots, setSingleNotes, setSingleNotesStyle, setTinyTots } from './tinyTots.js';
 import { setVoiceLang, voiceLang } from './voiceLang.js';
+import { takeExpiredEmailLink } from './appLink.js';
 import {
   CLEF_MODES,
   LETTERS,
@@ -34,7 +35,7 @@ const LEVEL_OPTIONS = [
     id: 'parts',
     icon: 'keys',
     title: 'Color Chords + Single Notes',
-    text: "Color Chords: 20 chords to name by color (black keys too). Single Notes, right below it in Today's practice: 20 single notes to tap on a keyboard (middle C to high C).",
+    text: 'Part 1: 20 chords to name by color (black keys too). Part 2, right after: 10 single notes to tap on a keyboard (middle C to high C).',
   },
 ];
 
@@ -290,9 +291,7 @@ export function PlayerSettingsCard({
         'rainbow',
         'Pitch Practice',
         `${profile.colors.length} ${profile.colors.length === 1 ? 'color' : 'colors'} · ${
-          notesOn && level === 'colors'
-            ? 'Chord colors · Type the notes'
-            : LEVEL_OPTIONS.find((o) => o.id === level).title
+          `${LEVEL_OPTIONS.find((o) => o.id === level).title}${notesOn && level !== 'tots' ? ' · Type the notes' : ''}`
         }`,
         <>
           <div className="ps-row ps-row-top">
@@ -307,9 +306,8 @@ export function PlayerSettingsCard({
                   <div key={label} className="color-settings-group">
                     <div className="color-settings-group-label">{label}</div>
                     <div className="color-settings-grid">
-                      {[...group]
-                        .sort((a, b) => LEARNING_ORDER.indexOf(a.name) - LEARNING_ORDER.indexOf(b.name))
-                        .map((color) => (
+                      {/* In the flags' order: black, blue, red, yellow... */}
+                      {group.map((color) => (
                           <button
                             key={color.name}
                             className={`color-setting${profile.colors.includes(color.name) ? ' color-setting-active' : ''}${
@@ -321,6 +319,7 @@ export function PlayerSettingsCard({
                             onClick={() => toggleColor(color.name)}
                             aria-pressed={profile.colors.includes(color.name)}
                           >
+                            {/* The color's own name here (lavender, not E G♯ B). */}
                             {color.name}
                           </button>
                         ))}
@@ -328,7 +327,8 @@ export function PlayerSettingsCard({
                   </div>
                 ))}
               <p className="ps-hint">
-                Learning order: {profile.colors.map((c) => c[0].toUpperCase() + c.slice(1)).join(', ')}
+                {/* In the flags' order. */}
+                Colors: {colors.filter((c) => profile.colors.includes(c.name)).map((c) => c.name[0].toUpperCase() + c.name.slice(1)).join(', ')}
               </p>
             </div>
           </div>
@@ -353,7 +353,8 @@ export function PlayerSettingsCard({
               </button>
             ))}
           </div>
-          {level === 'colors' && (
+          {/* With chord colors, or with Single Notes as Part 2. */}
+          {level !== 'tots' && (
             <label className="ps-switch-row">
               <span className="ps-switch-text">
                 <b>
@@ -598,8 +599,12 @@ export function AccountScreen({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [mode, setMode] = useState(startMode);
-  const [error, setError] = useState('');
+  // Opened from an expired email link: straight to "send a new link".
+  const [expiredLink] = useState(() => !user && !recoveryMode && takeExpiredEmailLink());
+  const [mode, setMode] = useState(expiredLink ? 'reset-request' : startMode);
+  const [error, setError] = useState(
+    expiredLink ? 'That email link has expired (links work for 1 hour). Enter your email to get a new one.' : '',
+  );
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -740,31 +745,26 @@ export function AccountScreen({
         )}
 
         <div className="account-section">
-          <div className="account-row">
-            <span className="account-row-label">Sync</span>
-            <span className="account-row-value">On</span>
-          </div>
-          <p className="account-row-help">
-            Players and colors are saved to your account and load on any device you sign in on.
-          </p>
-        </div>
-
-        <div className="account-section">
           <button className="account-row account-row-button" onClick={onOpenPlayers}>
             <span className="account-row-label">Players &amp; colors</span>
             <span className="account-row-value">
               {playerCount} {playerCount === 1 ? 'player' : 'players'} ›
             </span>
           </button>
-          {onOpenStats && (
+        </div>
+
+        {/* The owner's own stats, in a card of their own (only the owner sees it), like MathPop. */}
+        {onOpenStats && (
+          <div className="account-section">
+            <p className="account-section-title">Only you see this</p>
             <button className="account-row account-row-button" onClick={onOpenStats}>
               <span className="account-row-label">
                 <Icon name="stats" /> PitchPop stats
               </span>
               <span className="account-row-value">›</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <button className="account-signout" onClick={handleSignOut}>
           Sign out

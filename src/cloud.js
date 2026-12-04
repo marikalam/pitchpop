@@ -170,6 +170,11 @@ export async function requestPasswordReset(email) {
   const { error } = await supabase.auth
     .resetPasswordForEmail(email, { redirectTo: emailLinkUrl() })
     .catch((err) => ({ error: err }));
+  // The email couldn't be sent (a problem on PitchPop's side, not theirs):
+  // say so plainly instead of the server's "Error sending recovery email".
+  if (error && /sending|smtp|email/i.test(error.message || '') && !isOffline(error)) {
+    throw new Error("PitchPop couldn't send the reset email right now. Please try again later.");
+  }
   if (error) throw friendlyError(error);
 }
 

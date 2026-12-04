@@ -14,6 +14,7 @@ const ACTIVITY_NAMES = {
   "single-notes": "Single Notes",
   twins: "Twin practice",
   notespeller: "NoteSpeller",
+  noterush: "Note Rush",
   theory: "Theory quiz",
   practice: "Piano practice",
 };

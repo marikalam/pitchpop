@@ -6,12 +6,13 @@ import { prewarmVoices, setSpeechLanguage, speakColorName, speakHello, speakResu
 import { setVoiceLang, voiceLang } from './voiceLang.js';
 import { isCurrent, later, newSound, setMuted } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
-import NewColor, { markColorMet, newColorFor } from './NewColor.jsx';
+import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
-import MainMenu, { setStatsInMenu } from './MainMenu.jsx';
+import MainMenu, { setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
 import NoteSpeller from './NoteSpeller.jsx';
+import NoteRush from './NoteRush.jsx';
 import TinyTots from './TinyTots.jsx';
 import Progress from './Progress.jsx';
 import StickerPicker from './StickerPicker.jsx';
@@ -64,7 +65,7 @@ import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
 import { usesBlackKeys } from './blackKeys.js';
-import { colorLabel, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
+import { colorLabel, colorWord, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
 import { loadPracticeLog } from './practiceLog.js';
 import Icon from './Icon.jsx';
 
@@ -81,6 +82,9 @@ const COLORS = [
   // The first chord with a black key (A major).
   { name: 'light green', hex: '#9CCC65', text: '#1E3510', notes: ['A', 'C#', 'E'] },
   { name: 'beige', hex: '#E4CFA6', text: '#3D2E17', notes: ['D', 'F#', 'A'] },
+  // E major. Named by its notes ("E G♯ B", see colorLabel) rather than a
+  // color word, as Ms. Renee tests it.
+  { name: 'lavender', hex: '#B9A3E3', text: '#2A1845', notes: ['E', 'G#', 'B'] },
 ];
 
 // Players come from one of two lists. Signed in, it's the family account's
@@ -103,7 +107,7 @@ const SESSION_ROUNDS = 20;
 // Part of PitchPop Family (when payments are on): these, every color after
 // the first FREE_COLORS, more than one player, and Theory quiz levels 2-3.
 // ('single-notes' is Today's practice's name for the singlenotes view.)
-const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'singlenotes', 'single-notes'];
+const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'noterush', 'singlenotes', 'single-notes'];
 // This phone's PitchPop-before-the-plan check happens on first run.
 notePhone();
 
@@ -114,8 +118,10 @@ const HOME_CARDS = [
   { id: 'scales', icon: 'scales', title: 'Scales', from: '#2fb3c4', to: '#1f8fa0' },
   { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#5b6ee8', to: '#3f4fc4' },
   { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#3fbf7f', to: '#2a9d63' },
+  // Note Rush, the neon note-reading game, beside Notes. (How it works
+  // is in the menu, as The Eguchi method.)
+  { id: 'noterush', icon: 'flame', title: 'Note Rush', from: '#4a5a8c', to: '#2f3b66' },
   { id: 'theory', icon: 'book', title: 'Theory', from: '#f06f9a', to: '#d94f7e' },
-  { id: 'method', icon: 'cap', title: 'How it works', from: '#8a94a8', to: '#6b7488' },
 ];
 const MELODY_SESSION_TAPS = 20;
 // The screen PitchPop was on when it last went into the background, to
@@ -165,13 +171,14 @@ function buildQueue(names, total) {
 }
 
 // The order colors are usually learned in (red first).
-const LEARNING_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige'];
+const LEARNING_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige', 'lavender'];
 
 // Every color the player is learning is an answer, like a full set of
 // flags, always in learning order, so each color stays in the same spot
 // round after round.
 function buildOptions(colorNames) {
-  return LEARNING_ORDER.filter((n) => colorNames.includes(n)).map((n) => COLORS.find((c) => c.name === n));
+  // In the flags' order: black, blue, red, yellow...
+  return COLORS.filter((c) => colorNames.includes(c.name));
 }
 
 // null when that list was never saved on this device.
@@ -732,6 +739,7 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem(WELCOME_KEY) !== '1');
 
   const [profile, setProfile] = useState(profiles[0].id);
+  setSingleNotesInMenu(!inTinyTots(profile) && inSingleNotes(profile));
   const [lastActiveProfile, setLastActiveProfile] = useState(initialSession.lastActiveProfile || profiles[0].id);
   const [progress, setProgress] = useState(loadProgress);
   const [streakDays, setStreakDays] = useState(loadStreakDays);
@@ -765,8 +773,8 @@ export default function App() {
   }, [cloudUser, profiles, streakDays]);
 
 
-  // Tiny Tots shows the player's colors, in the order they learned them.
-  const totsColors = (currentProfile.colors || []).map((n) => COLORS.find((c) => c.name === n)).filter(Boolean);
+  // Tiny Tots shows the player's colors, in the flags' order.
+  const totsColors = COLORS.filter((c) => (currentProfile.colors || []).includes(c.name));
   const lastProfile = profiles.find((p) => p.id === lastActiveProfile) || profiles[0];
   // Without PitchPop Family, Pitch Practice plays the first few colors.
   const planOK = hasPlan(cloudUser);
@@ -1125,6 +1133,12 @@ export default function App() {
   // `soundId` ties the steps together: if anything else starts playing
   // meanwhile, the notes don't follow.
   async function announceColor(color, soundId) {
+    // A player who types the notes next: just the color's name - no notes
+    // said or played, so they find them by ear.
+    if (typesNotes(profile)) {
+      await speakColorName(color.name, { asColor: true });
+      return;
+    }
     // Get the notes ready while the name is said, so they follow at once.
     engineRef.current.getNoteSequenceBuffer(color.notes);
     await speakColorName(color.name);
@@ -1379,6 +1393,13 @@ export default function App() {
         correct: Object.values(roundOutcomes).filter(Boolean).length,
         total: SESSION_ROUNDS,
       });
+      // Part 2 for a player on Color Chords + Single Notes: single keys to
+      // tap, right after the chords. The results come after it.
+      if (inSingleNotes(profile) && !inTinyTots(profile)) {
+        setPart2(null);
+        setView('play-singles');
+        return;
+      }
       // Part 2: Twin practice with this week's most mixed-up pair, right
       // away (when there is one). The results come after it.
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
@@ -1522,6 +1543,8 @@ export default function App() {
   }, [opening, widgetOpen]);
 
   function openTool(id) {
+    // Single Notes (from the menu) opens as from Today's practice.
+    if (id === 'single-notes') return openPlanItem(id);
     newSound();
     // Already in a color test: keep the round going rather than restart it.
     if (id === 'home') return goHome();
@@ -1758,7 +1781,7 @@ export default function App() {
     }
   }
 
-  const profileColors = profileColorNames.map((name) => COLORS.find((c) => c.name === name)).filter(Boolean);
+  const profileColors = COLORS.filter((c) => profileColorNames.includes(c.name));
   const roundCorrect = Object.values(roundOutcomes).filter(Boolean).length;
   const roundWrong = Object.values(roundOutcomes).filter((v) => v === false).length;
 
@@ -1875,6 +1898,38 @@ export default function App() {
             onOpenStats={statsViewer ? () => setView('stats') : null}
             recoveryMode={passwordRecovery}
             onPasswordUpdated={() => setPasswordRecovery(false)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'noterush') {
+    return (
+      <div className="page page-fit page-neon">
+        <div className="app app-fit">
+          <AppHeader
+            profile={profile}
+            profiles={profiles}
+            onChangeProfile={pickProfile}
+            onOpenSettings={openSettings}
+            user={cloudUser}
+            onOpenAccount={openAccount}
+            onOpenTool={openTool}
+            onOpenPractice={openPracticeFromBadge}
+            showBack
+            onBack={goHome}
+          />
+          <NoteRush
+            key={profile}
+            engine={engineRef.current}
+            playerId={profile}
+            onComplete={(correct, total) => {
+              setStreakDays(recordStreakDay(streakDays, profile));
+              earnSticker(profile);
+              statRoundDone({ activity: 'noterush', lang: speechLanguage(), correct, total });
+            }}
+            stickerSlot={stickerPicker('noterush')}
           />
         </div>
       </div>
@@ -2292,6 +2347,7 @@ export default function App() {
                   </button>
                 )}
                 <EndPracticeButton
+                  nameOf={(playerId) => profiles.find((p) => p.id === playerId)?.name || ''}
                   onEnd={(playerId) => {
                     if (playerId && playerId !== profile && profiles.some((p) => p.id === playerId)) {
                       changeProfile(playerId, true);
@@ -2322,9 +2378,15 @@ export default function App() {
                 color={COLORS.find((c) => c.name === newColorName)}
                 engine={engineRef.current}
                 noteLabel={noteLabel}
+                hideNotes={typesNotes(profile)}
                 onDone={() => {
                   newSound();
                   markColorMet(profile, newColorName);
+                  setNewColorName(newColorFor(profile, profileColorNames));
+                }}
+                onLater={() => {
+                  newSound();
+                  putOffNewColor(profile, newColorName);
                   setNewColorName(newColorFor(profile, profileColorNames));
                 }}
               />
@@ -2525,9 +2587,15 @@ export default function App() {
                     disabled={out}
                     aria-label={out ? `${color.name} (not this one)` : color.name}
                   >
-                    {colorLabel(color.name)}
-                    {/* The chord's notes under its name (blue: B D G). */}
-                    <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>
+                    {/* A player who types the notes next sees only the
+                        color's name (lavender, not E G♯ B): nothing gives
+                        the notes away. Otherwise the chord's notes are
+                        under its name (blue: B D G), unless its name is its
+                        notes (lavender: E G♯ B). */}
+                    {typesNotes(profile) ? colorWord(color.name) : colorLabel(color.name)}
+                    {!typesNotes(profile) && !namedByNotes(color.name) && (
+                      <span className="option-notes">{color.notes.map(noteLabel).join(' ')}</span>
+                    )}
                   </button>
                 );
               })}
@@ -2568,7 +2636,7 @@ export default function App() {
               <span className="feedback-icon">{answerCorrect ? <CheckIcon /> : <XIcon />}</span>
             </div>
             <h2 className="screen-title">
-              {!answerCorrect ? t('Almost!') : tries.out.length ? t("That's {color}!", { color: capName(currentColor.name) }) : t('Great job!')}
+              {!answerCorrect ? t('Almost!') : tries.out.length ? t("That's {color}!", { color: typesNotes(profile) ? colorWord(currentColor.name) : capName(currentColor.name) }) : t('Great job!')}
             </h2>
             {answerCorrect && !typesNotes(profile) && (
               <p className="screen-sub">{tries.out.length ? t('Listen to it once more.') : t("That's right!")}</p>
@@ -2578,7 +2646,7 @@ export default function App() {
             {answerCorrect && typesNotes(profile) ? (
               <>
                 <div className="answer-card answer-card-compact" style={{ background: currentColor.hex, color: currentColor.text }}>
-                  <div className="answer-name">{colorLabel(currentColor.name)}</div>
+                  <div className="answer-name">{colorWord(currentColor.name)}</div>
                 </div>
                 <TypeNotes
                   key={roundIndex}
@@ -2614,6 +2682,38 @@ export default function App() {
               )}
             </div>
             )}
+          </>
+        )}
+
+        {view === 'play-singles' && (
+          <>
+            <AppHeader
+              profile={profile}
+              profiles={profiles}
+              onChangeProfile={pickProfile}
+              onOpenSettings={openSettings}
+              user={cloudUser}
+              onOpenAccount={openAccount}
+              onOpenTool={openTool}
+              onOpenPractice={openPracticeFromBadge}
+              showBack
+              onBack={goHome}
+            />
+            <SingleNotes
+              key={`${profile}-part2-singles`}
+              engine={engineRef.current}
+              rounds={10}
+              part="Part 2: Single Notes"
+              rainbowColors={COLORS}
+              onComplete={(correct, total) => {
+                countToday(profile, 'single-notes');
+                statRoundDone({ activity: 'single-notes', lang: speechLanguage(), correct, total });
+              }}
+              onFinish={() => setView('play-complete')}
+            />
+            <button className="part2-skip" onClick={() => setView('play-complete')}>
+              Skip Part 2: see my results
+            </button>
           </>
         )}
 

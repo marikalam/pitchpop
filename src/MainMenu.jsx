@@ -39,6 +39,7 @@ const MENU_SECTIONS = [
     title: 'Learn',
     items: [
       { id: 'notespeller', icon: 'staff', label: 'NoteSpeller' },
+      { id: 'noterush', icon: 'flame', label: 'Note Rush' },
       { id: 'theory', icon: 'book', label: 'Music Theory' },
     ],
   },
@@ -50,6 +51,20 @@ let statsInMenu = false;
 export function setStatsInMenu(on) {
   statsInMenu = !!on;
 }
+// Single Notes, under Pitch Practice, for a player on Color Chords +
+// Single Notes (App sets this on every render).
+let singleNotesInMenu = false;
+export function setSingleNotesInMenu(on) {
+  singleNotesInMenu = !!on;
+}
+const SINGLE_NOTES_ITEM = { id: 'single-notes', icon: 'keys', label: 'Single Notes' };
+const sections = () =>
+  MENU_SECTIONS.map((section) =>
+    section.id === 'pitch' && singleNotesInMenu
+      ? { ...section, items: [section.items[0], SINGLE_NOTES_ITEM, ...section.items.slice(1)] }
+      : section,
+  );
+
 const OWNER_SECTION = { id: 'owner', title: 'Owner', items: [{ id: 'stats', icon: 'chart', label: 'PitchPop stats' }] };
 
 export default function MainMenu({ onOpen }) {
@@ -84,7 +99,7 @@ export default function MainMenu({ onOpen }) {
       </button>
       {open && (
         <div className="profile-menu main-menu-panel">
-          {(statsInMenu ? [...MENU_SECTIONS, OWNER_SECTION] : MENU_SECTIONS).map((section, i) => (
+          {(statsInMenu ? [...sections(), OWNER_SECTION] : sections()).map((section, i) => (
             <div key={section.id} className={i === 0 ? 'main-menu-section-first' : 'profile-menu-section'}>
               {section.title && <div className="profile-menu-heading">{t(section.title)}</div>}
               {section.items.map((item) => (

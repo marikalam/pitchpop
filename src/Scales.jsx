@@ -33,12 +33,28 @@ const BLACK_AFTER = { 0: 1, 2: 3, 5: 6, 7: 8, 9: 10 }; // white pc -> black pc t
 // finger one row further out, so it never covers its white neighbor's).
 // `active` (a MIDI note, or a list for a chord) lights the keys being
 // played right now.
-export function Keyboard({ notes, rh, lh, active }) {
+// When a note is below middle C (a low key's cadence puts the V chord's
+// leading note just under the tonic, like the B under C), the keyboard
+// starts on that note's white key - one extra key, not a whole octave, so
+// the keys stay big; `range` ([lowest, highest] MIDI notes) keeps it the
+// same for every chord of a cadence.
+export function keyboardStart(lowest) {
+  if (lowest >= 60) return 60;
+  return WHITE_PCS.includes(((lowest % 12) + 12) % 12) ? lowest : lowest - 1;
+}
+
+export function Keyboard({ notes, rh, lh, active, range }) {
   const now = new Set([].concat(active ?? []));
   const W = 24;
   const H = 92;
+  const midis = notes.map((n) => n.midi);
+  const [low, high] = range ?? [Math.min(...midis), Math.max(...midis)];
+  const start = keyboardStart(low);
+  // Up to the end of the octave holding the highest note: two octaves from
+  // middle C at least.
+  const end = 60 + Math.max(2, Math.ceil((high + 1 - 60) / 12)) * 12;
   const whites = [];
-  for (let o = 0; o < 2; o++) WHITE_PCS.forEach((pc) => whites.push(60 + o * 12 + pc));
+  for (let m = start; m < end; m++) if (WHITE_PCS.includes(m % 12)) whites.push(m);
   const lit = new Map(notes.map((n, i) => [n.midi, i]));
   const x0 = (midi) => whites.indexOf(midi) * W;
   const blackX = (midi) => {
@@ -148,6 +164,9 @@ export default function Scales({ engine }) {
 
   const chordCount = choice.chords === 3 ? 3 : 5;
   const cadence = buildCadence(key.tonic, choice.mode === 'minor', chordCount);
+  // One keyboard for the whole cadence, low enough for its lowest note.
+  const cadenceMidis = cadence.flatMap((c) => c.notes.map((n) => n.midi));
+  const cadenceRange = [Math.min(...cadenceMidis), Math.max(...cadenceMidis)];
   // Each chord with the left hand an octave below the right.
   const cadenceFreqs = cadence.map((c) =>
     [...c.notes.map((n) => n.midi - 12), ...c.notes.map((n) => n.midi)].map(midiFreq),
@@ -345,6 +364,7 @@ export default function Scales({ engine }) {
               rh={cadence[active.chord].rh.split('')}
               lh={cadence[active.chord].lh.split('')}
               active={cadence[active.chord].notes.map((n) => n.midi)}
+              range={cadenceRange}
             />
           </div>
         )}
