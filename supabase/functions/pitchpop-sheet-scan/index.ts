@@ -38,6 +38,12 @@ const TOOL = {
           'One string per note or chord, in time order, both staves: "measure|beat|duration|hand|notes". measure: measure number counting from 1 on this page (a pickup bar is 0). beat: where it starts in that measure, in quarter notes from the start of the measure (0 = downbeat; 1.5 = the "and" of beat 2). duration: in quarter notes (eighth = 0.5, dotted half = 3, triplet eighth = 0.3333). hand: R for the treble/upper staff, L for the bass/lower staff. notes: space-separated scientific pitch names with the key signature and any accidentals already applied, e.g. "C4", "F#5", "Bb3", "C4 E4 G4" for a chord (middle C = C4). Leave out rests. A tied note is one event with the combined duration.',
         items: { type: 'string' },
       },
+      measures: {
+        type: 'array',
+        description:
+          'Where each measure is on the photo, one string per measure: "measure|left|top|right|bottom", as fractions of the photo width and height times 1000 (0 = left/top edge, 1000 = right/bottom edge). The box covers that measure on both staves of its system, from the barline before it to the barline after it.',
+        items: { type: 'string' },
+      },
       unsure: { type: 'string', description: 'Anything hard to read (smudged, cut off), in a few words, else empty.' },
     },
     required: ['title', 'bpm', 'time_signature', 'events'],
@@ -67,6 +73,20 @@ function parseEvents(raw: unknown): Ev[] {
       n: (notes || '').split(/\s+/).filter((x) => /^[A-G](#{1,2}|b{1,2}|♯|♭|n)?-?\d$/.test(x)).map((x) => x.replace('♯', '#').replace('♭', 'b').replace('n', '')),
     };
     if (Number.isFinite(ev.m) && Number.isFinite(ev.b) && ev.d > 0 && ev.d <= 16 && ev.n.length) out.push(ev);
+  }
+  return out;
+}
+
+type Box = { m: number; x0: number; y0: number; x1: number; y1: number };
+
+function parseMeasures(raw: unknown): Box[] {
+  if (!Array.isArray(raw)) return [];
+  const clamp = (v: number) => Math.min(1, Math.max(0, v / 1000));
+  const out: Box[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const [m, x0, y0, x1, y1] = item.split('|').map((v) => Number(v.trim()));
+    if ([m, x0, y0, x1, y1].every(Number.isFinite) && x1 > x0 && y1 > y0) out.push({ m, x0: clamp(x0), y0: clamp(y0), x1: clamp(x1), y1: clamp(y1) });
   }
   return out;
 }
@@ -153,5 +173,6 @@ Deno.serve(async (req) => {
     keySignature: String(input.key_signature || '').slice(0, 60),
     unsure: String(input.unsure || '').slice(0, 300),
     events,
+    measures: parseMeasures(input.measures),
   });
 });

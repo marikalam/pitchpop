@@ -529,9 +529,32 @@ export async function saveSheet({ id, title, data, thumb }) {
   return saved;
 }
 
-export async function deleteSheet(id) {
+export async function deleteSheet(id, imagePaths = []) {
   const { error } = await supabase.from('pitchpop_sheets').delete().eq('id', id);
   if (error) throw error;
+  if (imagePaths.length) await supabase.storage.from('pitchpop-sheets').remove(imagePaths).catch(() => {});
+}
+
+// A scanned page's photo (a JPEG data URL), kept privately in the
+// account's own folder. Returns its path, or null if it couldn't be saved
+// (the piece still works, just without the page to look at).
+export async function uploadSheetImage(dataUrl) {
+  try {
+    const user = await sessionUser();
+    if (!user) return null;
+    const blob = await (await fetch(dataUrl)).blob();
+    const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const { error } = await supabase.storage.from('pitchpop-sheets').upload(path, blob, { contentType: 'image/jpeg' });
+    return error ? null : path;
+  } catch {
+    return null;
+  }
+}
+
+// A link to show a page's photo (good for an hour).
+export async function sheetImageUrl(path) {
+  const { data } = await supabase.storage.from('pitchpop-sheets').createSignedUrl(path, 3600);
+  return data?.signedUrl || null;
 }
 
 // Reads one page (a JPEG, base64): { title, bpm, timeSignature, events, unsure }.
