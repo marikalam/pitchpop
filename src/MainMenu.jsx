@@ -65,7 +65,14 @@ const sections = () =>
       : section,
   );
 
-const OWNER_SECTION = { id: 'owner', title: 'Owner', items: [{ id: 'stats', icon: 'chart', label: 'PitchPop stats' }] };
+const OWNER_SECTION = {
+  id: 'owner',
+  title: 'Owner',
+  items: [
+    { id: 'stats', icon: 'chart', label: 'PitchPop stats' },
+    { id: 'sheets', icon: 'notebook', label: 'Sheet Music' },
+  ],
+};
 
 export default function MainMenu({ onOpen }) {
   const [open, setOpen] = useState(false);

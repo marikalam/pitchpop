@@ -507,3 +507,48 @@ export async function ownerRpc(name, args) {
     return null;
   }
 }
+
+// Sheet Music (the owner's account only; see SheetMusic.jsx and
+// supabase/functions/pitchpop-sheet-scan). Saved pieces, newest first.
+export async function listSheets() {
+  const { data, error } = await supabase
+    .from('pitchpop_sheets')
+    .select('id, title, data, thumb, created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function saveSheet({ id, title, data, thumb }) {
+  const row = { title: title || 'Untitled', data, ...(thumb !== undefined ? { thumb } : {}), updated_at: new Date().toISOString() };
+  const query = id
+    ? supabase.from('pitchpop_sheets').update(row).eq('id', id)
+    : supabase.from('pitchpop_sheets').insert(row);
+  const { data: saved, error } = await query.select('id, title, data, thumb, created_at').single();
+  if (error) throw error;
+  return saved;
+}
+
+export async function deleteSheet(id) {
+  const { error } = await supabase.from('pitchpop_sheets').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// Reads one page (a JPEG, base64): { title, bpm, timeSignature, events, unsure }.
+// Throws an Error whose message is a reason code (signin, owner_only,
+// not_configured, limit, reader, image...).
+export async function scanSheet(imageBase64) {
+  const { data, error } = await supabase.functions.invoke('pitchpop-sheet-scan', {
+    body: { image: imageBase64, mediaType: 'image/jpeg' },
+  });
+  if (error) {
+    let code = 'reader';
+    try {
+      code = (await error.context.json()).error || code;
+    } catch {
+      /* keep reader */
+    }
+    throw new Error(code);
+  }
+  return data;
+}
