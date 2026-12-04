@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PianoEngine, noteLabel, playCorrectChime, playLogoPop, playWrongBuzz } from './piano.js';
 import { prewarmVoices, setSpeechLanguage, speakColorName, speakHello, speakResults, speechLanguage, unlockAudio } from './speech.js';
 import { setVoiceLang, voiceLang } from './voiceLang.js';
-import { isCurrent, later, newSound } from './soundBus.js';
+import { isCurrent, later, newSound, setMuted } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
@@ -41,6 +41,7 @@ import Hanon from './Hanon.jsx';
 import { canViewStats, deleteCloudProfile, getUser, loadCloudProfiles, onAuthEvent, rememberedAccount, saveCloudProfile, signInFromLink } from './cloud.js';
 import { listenForAppLinks, listenForWidgetLinks } from './appLink.js';
 import { SoundNotice } from './SoundButton.jsx';
+import SoundOffButton from './SoundOffButton.jsx';
 import { useScreenHistory } from './screenHistory.js';
 import { colorToWorkOn, loadRoundHistory, recordRound, summarizeRound } from './roundHistory.js';
 import ScoreCelebration, { scoreTier, TIER_TEXT } from './ScoreCelebration.jsx';
@@ -340,6 +341,7 @@ function AppHeader({
           </button>
         </div>
         <div className="brand-actions">
+          <SoundOffButton onChange={setMuted} />
           {!hideProfile && (
             <ProfileSwitcher
               profile={profile}

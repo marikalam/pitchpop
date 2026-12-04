@@ -1,3 +1,4 @@
+import { setSoundOff, soundIsOff } from './muteGuard.js';
 // One sound at a time. Every chord, note run, voice clip and answer sound
 // registers here; starting something new (newSound) quickly fades out
 // whatever is still playing and cancels anything waiting to play (e.g. the
@@ -186,7 +187,8 @@ function track(ctx, gain, nodes) {
 // back on (or the volume is turned up), not across restarts, so the app
 // never opens silent.
 let shared = null;
-let muted = false;
+// Starts as the header's sound off button left it (muteGuard.js).
+let muted = soundIsOff();
 
 function announceState() {
   window.dispatchEvent(new Event('pitchpop-sound-state'));
@@ -225,6 +227,7 @@ export function setMuted(on) {
   if (on === muted) return;
   if (on) newSound();
   muted = on;
+  setSoundOff(on);
   if (shared && shared.state !== 'closed') (on ? shared.suspend() : shared.resume()).catch(() => {});
   announceState();
 }

@@ -21,8 +21,9 @@ function useSound() {
     () =>
       watchVolume((v) => {
         // Volume turned up: sound back on, and awake to be heard right away.
-        if (lastVolume.current !== null && v > lastVolume.current) {
-          if (isMuted()) setMuted(false);
+        // (Not when sound is off with the header button: the volume buttons
+        // may be for music in the car.)
+        if (lastVolume.current !== null && v > lastVolume.current && !isMuted()) {
           playOutLoud();
           wakeAudio();
         }

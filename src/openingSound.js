@@ -46,10 +46,12 @@ function bell(ctx, out, freq, at, length, volume) {
   });
 }
 
+import { soundIsOff } from './muteGuard.js';
+
 let played = false;
 
 export function playOpeningSound() {
-  if (played) return;
+  if (played || soundIsOff()) return;
   played = true;
   // Other music is playing (Spotify, the car over CarPlay): no jingle, so
   // opening the app leaves it playing (set by ios/App/App/ViewController.swift).

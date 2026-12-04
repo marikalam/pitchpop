@@ -9561,3 +9561,23 @@ body:has(.newcolor) .brand-row {
   font: 600 15px 'IBM Plex Sans', sans-serif;
   cursor: pointer;
 }
+
+/* The header's sound off button (SoundOffButton.jsx). */
+.sound-off-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(23, 58, 102, 0.12);
+  color: #3b6fef;
+  cursor: pointer;
+}
+.sound-off-btn.sound-off-on {
+  background: #fee2e2;
+  color: #b91c1c;
+}
