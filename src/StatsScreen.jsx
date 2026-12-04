@@ -480,9 +480,8 @@ export default function StatsScreen() {
     <div className="stats-screen">
       <TotalsCard />
       <ProgressCard />
-      {/* Everything else, folded away. */}
-      <details className="stats-more">
-        <summary>More numbers</summary>
+      {/* Everything else, shown straight away. */}
+      <div className="stats-more">
       <div className="stats-range" role="radiogroup" aria-label="Time range">
         {RANGES.map((r) => (
           <button
@@ -606,7 +605,7 @@ export default function StatsScreen() {
           <Families families={stats.families || []} />
         </>
       )}
-      </details>
+      </div>
     </div>
   );
 }
