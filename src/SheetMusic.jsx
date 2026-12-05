@@ -46,8 +46,9 @@ function pieceTimeline(piece) {
     const starts = events.map((e) => (e.m - 1) * bar + e.b);
     const first = Math.min(0, ...starts);
     events.forEach((e, ei) => {
-      const midis = e.n.map(noteMidi).filter((x) => x != null);
-      if (midis.length) notes.push({ at: starts[ei] - first + from, d: e.d, h: e.h, midis, pi, ei });
+      const names = e.n.filter((x) => noteMidi(x) != null);
+      const midis = names.map(noteMidi);
+      if (midis.length) notes.push({ at: starts[ei] - first + from, d: e.d, h: e.h, midis, names, pi, ei });
     });
     const ms = events.map((e) => e.m);
     for (let m = Math.min(...ms); m <= Math.max(...ms); m++) bars.push({ at: Math.max(from, (m - 1) * bar - first + from), pi, m });
@@ -546,6 +547,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
         aria-label="Measure"
         onChange={(e) => goToBar(Number(e.target.value))}
       />
+      <ScoreView notes={notes} bars={bars} bar={bar} barEnd={barEnd} pos={pos} hands={hands} beats={barLength(piece.data.pages[current?.pi ?? 0] || {})} />
       <PianoKeys low={low} high={high} lit={lit} />
       <div className="sheet-controls">
         <button className="pill-btn-secondary" onClick={() => goToBar(loop ? loop.from : 0)} aria-label="Back to the start">
@@ -797,6 +799,105 @@ function NoteFixer({ bar, notes, onPlay, onChange, onClose }) {
         </div>
       )}
     </div>
+  );
+}
+
+// The music on a staff: this measure and the next, right hand on the
+// upper staff and left hand on the lower one (in treble clef when its
+// notes are all from middle C up, as on the page). The notes sounding now
+// are colored like their keys (blue right, orange left) with their letter;
+// a line follows the beat.
+const LETTER_STEP = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const stepOf = (name) => LETTER_STEP[name[0]] + 7 * Number(name.slice(-1));
+const E4 = stepOf('E4');
+const G2 = stepOf('G2');
+function ScoreView({ notes, bars, bar, barEnd, pos, hands, beats }) {
+  if (!bars.length) return null;
+  const W = 360;
+  const half = 4;
+  const staves = { R: 84, L: 164 }; // bottom line of each staff
+  const shown = [bar, bar + 1].filter((i) => i < bars.length);
+  const mw = (W - 16) / 2;
+  const colorOf = (h) => (h === 'L' ? '#ff922b' : '#4c6ef5');
+  const parts = [];
+  shown.forEach((bi, k) => {
+    const x0 = 8 + k * mw;
+    const start = bars[bi].at;
+    const end = barEnd(bi);
+    const inner0 = x0 + 14;
+    const innerW = mw - 24;
+    const xAt = (beat) => inner0 + ((beat - start) / Math.max(beats, end - start)) * innerW;
+    const mine = notes.filter((n) => n.at >= start - 0.001 && n.at < end - 0.001);
+    const lowTreble = mine.filter((n) => n.h === 'L').every((n) => n.midis.every((m) => m >= 60));
+    const bottomStep = { R: E4, L: lowTreble ? E4 : G2 };
+    // Barlines and the measure number.
+    parts.push(<line key={`bl${bi}`} x1={x0 + mw} y1={staves.R - 32} x2={x0 + mw} y2={staves.L} stroke="#1d2140" strokeWidth="1" />);
+    parts.push(
+      <text key={`mn${bi}`} x={x0 + 4} y={12} fontSize="9" fill="#8a94a8">
+        {bars[bi].m}
+      </text>,
+    );
+    parts.push(
+      <text key={`cl${bi}`} x={x0 + 3} y={staves.L - 36} fontSize="7" fill="#8a94a8">
+        {lowTreble ? 'treble' : 'bass'}
+      </text>,
+    );
+    mine.forEach((n, ni) => {
+      const x = xAt(n.at);
+      const now = n.at <= pos + 0.001 && pos < n.at + n.d && (hands === 'both' || n.h === hands);
+      const past = n.at + n.d <= pos;
+      const fill = now ? colorOf(n.h) : past ? '#9aa3b5' : '#1d2140';
+      const bottomY = staves[n.h];
+      const ys = n.names.map((name) => bottomY - (stepOf(name) - bottomStep[n.h]) * half);
+      n.names.forEach((name, j) => {
+        const step = stepOf(name) - bottomStep[n.h];
+        const y = ys[j];
+        // Ledger lines below or above the staff.
+        for (let l = -2; l >= step; l -= 2) parts.push(<line key={`lb${bi}-${ni}-${j}-${l}`} x1={x - 7} x2={x + 7} y1={bottomY - l * half} y2={bottomY - l * half} stroke="#1d2140" strokeWidth="1" />);
+        for (let l = 10; l <= step; l += 2) parts.push(<line key={`la${bi}-${ni}-${j}-${l}`} x1={x - 7} x2={x + 7} y1={bottomY - l * half} y2={bottomY - l * half} stroke="#1d2140" strokeWidth="1" />);
+        const acc = name.slice(1, -1);
+        if (acc) parts.push(<text key={`ac${bi}-${ni}-${j}`} x={x - 12} y={y + 3} fontSize="10" fill={fill}>{acc.replace(/#/g, '♯').replace(/b/g, '♭')}</text>);
+        parts.push(
+          <ellipse
+            key={`nh${bi}-${ni}-${j}`}
+            cx={x}
+            cy={y}
+            rx="4.6"
+            ry="3.4"
+            transform={`rotate(-20 ${x} ${y})`}
+            fill={n.d >= 2 ? '#fff' : fill}
+            stroke={fill}
+            strokeWidth="1.4"
+          />,
+        );
+        if (now) parts.push(<text key={`nm${bi}-${ni}-${j}`} x={x + 7} y={y - 4} fontSize="8.5" fontWeight="700" fill={fill}>{name.slice(0, -1).replace('#', '♯').replace(/b/, '♭')}</text>);
+      });
+      // One stem per note or chord: up for the right hand, down for the left.
+      const top = Math.min(...ys);
+      const low = Math.max(...ys);
+      if (n.d < 4) {
+        parts.push(
+          n.h === 'R' ? (
+            <line key={`st${bi}-${ni}`} x1={x + 4.3} x2={x + 4.3} y1={low} y2={top - 22} stroke={fill} strokeWidth="1.1" />
+          ) : (
+            <line key={`st${bi}-${ni}`} x1={x - 4.3} x2={x - 4.3} y1={top} y2={low + 22} stroke={fill} strokeWidth="1.1" />
+          ),
+        );
+      }
+    });
+    // The beat line.
+    if (pos >= start && pos < end) parts.push(<line key="now" x1={xAt(pos)} x2={xAt(pos)} y1={14} y2={staves.L + 30} stroke="#fab005" strokeWidth="2" opacity="0.7" />);
+  });
+  const lines = [];
+  ['R', 'L'].forEach((h) => {
+    for (let l = 0; l < 5; l++) lines.push(<line key={`${h}${l}`} x1="8" x2={W - 8} y1={staves[h] - l * 8} y2={staves[h] - l * 8} stroke="#1d2140" strokeWidth="0.8" />);
+  });
+  return (
+    <svg className="sheet-score" viewBox={`0 0 ${W} 206`} role="img" aria-label="The notes on the staff">
+      <line x1="8" x2="8" y1={staves.R - 32} y2={staves.L} stroke="#1d2140" strokeWidth="1.4" />
+      {lines}
+      {parts}
+    </svg>
   );
 }
 
