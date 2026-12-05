@@ -99,7 +99,9 @@ export default function SheetMusic({ engine }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const fileRef = useRef(null);
+  const photoRef = useRef(null);
   const addingTo = useRef(null);
+  const photoFor = useRef(null); // the page a photo is being added to
 
   useEffect(() => {
     listSheets()
@@ -150,7 +152,38 @@ export default function SheetMusic({ engine }) {
     }
   }
 
-  const input = <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} hidden />;
+  // A page whose notes came in without its photo: the whole photo, as
+  // taken (its measures are marked on the whole photo).
+  async function onPagePhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    const pi = photoFor.current;
+    if (!file || !open || pi == null) return;
+    setProblem('');
+    try {
+      const src = URL.createObjectURL(file);
+      const img = await loadImage(src);
+      const whole = { x0: 0, y0: 0, x1: 1, y1: 1 };
+      const big = cropTo(img, whole, 2000, 0.85);
+      const thumb = cropTo(img, whole, 360, 0.6);
+      URL.revokeObjectURL(src);
+      const image = await uploadSheetImage(big);
+      if (!image) throw new Error('upload');
+      const data = { ...open.data, pages: open.data.pages.map((p, i) => (i === pi ? { ...p, image } : p)) };
+      const saved = await saveSheet({ id: open.id, title: open.title, data, thumb: open.thumb || thumb });
+      setOpen(saved);
+      setPieces((list) => list.map((p) => (p.id === saved.id ? saved : p)));
+    } catch {
+      setProblem('The photo couldn’t be added. Check the internet and try again.');
+    }
+  }
+
+  const input = (
+    <>
+      <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} hidden />
+      <input ref={photoRef} type="file" accept="image/*" onChange={onPagePhoto} hidden />
+    </>
+  );
 
   if (photo) {
     return (
@@ -202,6 +235,11 @@ export default function SheetMusic({ engine }) {
             setProblem('');
           }}
           onAddPage={() => pickPhoto(open)}
+          onAddPhoto={(pi) => {
+            photoFor.current = pi;
+            setProblem('');
+            photoRef.current?.click();
+          }}
           onRename={(title) => update({ title })}
           onChangeData={(data) => update({ data })}
           onDelete={async () => {
@@ -209,7 +247,7 @@ export default function SheetMusic({ engine }) {
             newSound();
             await deleteSheet(
               open.id,
-              (open.data.pages || []).map((p) => p.image).filter(Boolean),
+              (open.data.pages || []).map((p) => p.image).filter((path) => path && !path.startsWith('data:')),
             ).catch(() => null);
             setPieces((list) => list.filter((p) => p.id !== open.id));
             setOpen(null);
@@ -322,7 +360,7 @@ function Cropper({ src, onCancel, onDone }) {
   );
 }
 
-function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onChangeData, onDelete }) {
+function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, onRename, onChangeData, onDelete }) {
   const { notes, bars, length } = useMemo(() => pieceTimeline(piece.data), [piece]);
   const baseBpm = piece.data.bpm || 90;
   const [speed, setSpeed] = useState(1);
@@ -477,6 +515,11 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
         }}
       />
       {problem && <p className="sheets-problem">{problem}</p>}
+      {current && !piece.data.pages[current.pi]?.image && (
+        <button className="pill-btn-secondary pill-btn-full" onClick={() => onAddPhoto(current.pi)}>
+          Add the page photo
+        </button>
+      )}
       {current && (
         <PageView
           page={piece.data.pages[current.pi]}
@@ -650,7 +693,9 @@ function PageView({ page, bars, pi, current, loop, onTapMeasure }) {
   useEffect(() => {
     let alive = true;
     setUrl(null);
-    if (page?.image) sheetImageUrl(page.image).then((u) => alive && setUrl(u));
+    // A page photo saved with the piece itself (data:...), or kept in storage.
+    if (page?.image?.startsWith('data:')) setUrl(page.image);
+    else if (page?.image) sheetImageUrl(page.image).then((u) => alive && setUrl(u));
     return () => {
       alive = false;
     };
