@@ -61,6 +61,7 @@ import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/ma
 import MoneyCard from './MoneyCard.jsx';
 import GiftsCard from './GiftsCard.jsx';
 import TwinPractice from './TwinPractice.jsx';
+import SheetMusic from './SheetMusic.jsx';
 import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
@@ -1553,6 +1554,7 @@ export default function App() {
     if (id === 'notespeller') return openNoteSpeller();
     if (id === 'plan') return openPlan();
     if (id === 'stats') return setView('stats');
+    if (id === 'sheets') return setView('sheets');
     if (id === 'theory') setTheoryMode('glossary');
     if (PAID_VIEWS.includes(id) && !hasPlan(cloudUser)) return openPlan();
     if (!TOOL_VIEWS.includes(view)) setPreToolView(view);
@@ -1822,6 +1824,29 @@ export default function App() {
             onOpenPlayers={openSettings}
             startMode="sign-up"
           />
+        </div>
+      </div>
+    );
+  }
+
+  // Sheet Music: the owner's account only (the scan function checks too).
+  if (view === 'sheets') {
+    return (
+      <div className="page">
+        <div className="app">
+          <AppHeader
+            profile={profile}
+            profiles={profiles}
+            onChangeProfile={pickProfile}
+            onOpenSettings={openSettings}
+            user={cloudUser}
+            onOpenAccount={openAccount}
+            onOpenTool={openTool}
+            onOpenPractice={openPracticeFromBadge}
+            showBack
+            onBack={goHome}
+          />
+          {statsViewer ? <SheetMusic engine={engineRef.current} /> : <p className="screen-sub">Sheet Music is only on for the owner’s account.</p>}
         </div>
       </div>
     );
