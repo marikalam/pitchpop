@@ -15,7 +15,6 @@ const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 const SPEEDS = [0.5, 0.75, 1, 1.25];
-const LOOKAHEAD_S = 0.3;
 
 // "F#4" -> 66 (middle C = C4 = 60), and back.
 export function noteMidi(name) {
@@ -394,8 +393,9 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
     newSound();
   }
 
+  // when 0: right now.
   function sound(ctx, midi, when, dur, volume) {
-    const releaseAt = when + Math.max(0.12, dur * 0.95);
+    const releaseAt = (when || ctx.currentTime) + Math.max(0.12, dur * 0.95);
     if (engine.playPianoNote(ctx, midi, { when, volume, releaseAt })) return;
     engine.getToneBuffer(midiFreq(midi)).then((buf) => playBuffer(ctx, buf, volume * 0.8, when, { releaseAt }));
   }
@@ -405,6 +405,9 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
     return i < 0 ? notes.length : i;
   };
 
+  // Timed by the page's own clock (not the audio clock, which an iPhone can
+  // leave paused): each note sounds the moment it's due, like the chords
+  // elsewhere in PitchPop.
   async function play(from = pos) {
     stop();
     const range = loopBeats(settings.current.loop);
@@ -412,35 +415,33 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
     if (range && (start < range[0] || start >= range[1])) start = range[0];
     const ctx = engine.ensureAudio();
     await wakeContext(ctx);
-    const r = { ctx, startCtx: ctx.currentTime + 0.08, startBeat: start, next: firstAt(start) };
+    const r = { ctx, t0: performance.now() + 60, startBeat: start, next: firstAt(start) };
     run.current = r;
-    const beatAt = (t) => r.startBeat + (t - r.startCtx) / secPerBeat();
+    const beatNow = () => r.startBeat + (performance.now() - r.t0) / 1000 / secPerBeat();
     r.timer = setInterval(() => {
-      const horizon = ctx.currentTime + LOOKAHEAD_S;
       const span = loopBeats(settings.current.loop);
-      for (let guard = 0; guard < 4; guard++) {
-        const until = beatAt(horizon);
-        const stopAt = span ? Math.min(until, span[1]) : until;
-        while (r.next < notes.length && notes[r.next].at <= stopAt && !(span && notes[r.next].at >= span[1] - 0.001)) {
-          const n = notes[r.next];
-          r.next += 1;
-          const { hands: h } = settings.current;
-          if (h !== 'both' && n.h !== h) continue;
-          const when = Math.max(ctx.currentTime, r.startCtx + (n.at - r.startBeat) * secPerBeat());
-          const dur = Math.min(n.d, span ? span[1] - n.at : n.d) * secPerBeat();
-          n.midis.forEach((m) => sound(ctx, m, when, dur, n.h === 'L' ? 0.55 : 0.7));
-        }
-        // Looping: at the loop's end, back to its start.
-        if (span && until >= span[1]) {
-          r.startCtx += (span[1] - r.startBeat) * secPerBeat();
-          r.startBeat = span[0];
-          r.next = firstAt(span[0]);
-        } else break;
+      let now = beatNow();
+      // Looping: at the loop's end, back to its start.
+      if (span && now >= span[1]) {
+        r.t0 = performance.now() - ((now - span[1]) * secPerBeat() * 1000);
+        r.startBeat = span[0];
+        r.next = firstAt(span[0]);
+        now = beatNow();
       }
-    }, 25);
+      while (r.next < notes.length && notes[r.next].at <= now + 0.001 && !(span && notes[r.next].at >= span[1] - 0.001)) {
+        const n = notes[r.next];
+        r.next += 1;
+        // A note more than a beat late (the phone was busy): skipped.
+        if (now - n.at > 1) continue;
+        const { hands: h } = settings.current;
+        if (h !== 'both' && n.h !== h) continue;
+        const dur = Math.min(n.d, span ? span[1] - n.at : n.d) * secPerBeat();
+        n.midis.forEach((m) => sound(ctx, m, 0, dur, n.h === 'L' ? 0.55 : 0.7));
+      }
+    }, 10);
     const tick = () => {
       if (run.current !== r) return;
-      const b = beatAt(ctx.currentTime);
+      const b = beatNow();
       if (b >= length + 0.5) {
         stop();
         setPlaying(false);
@@ -643,7 +644,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
           piece={piece}
           onPlay={(midi) => {
             const ctx = engine.ensureAudio();
-            wakeContext(ctx).then(() => sound(ctx, midi, ctx.currentTime + 0.02, 0.8, 0.8));
+            wakeContext(ctx).then(() => sound(ctx, midi, 0, 0.8, 0.8));
           }}
           onChange={changeNote}
           onClose={() => setFixing(false)}

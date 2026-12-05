@@ -2,16 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { outputFor, playOutLoud, wakeContext } from './soundBus.js';
 import Icon from './Icon.jsx';
 
-// A basic metronome: one click per quarter note. Clicks are scheduled a
-// little ahead on the Web Audio clock (the usual "lookahead" approach), so
-// the beat stays steady even when the page is busy; a timer only decides
-// which clicks to schedule next. The tempo is remembered on this device.
+// A basic metronome: one click per quarter note, each played the moment
+// it's due by a fast timer. The tempo is remembered on this device.
 const BPM_KEY = 'pitchpop-metronome-bpm-v1';
 const MIN_BPM = 40;
 const MAX_BPM = 208;
 const DEFAULT_BPM = 80;
-const LOOKAHEAD_S = 0.1; // schedule clicks this far ahead
-const TICK_MS = 25; // how often to check for clicks to schedule
 
 // The Italian tempo word musicians use for a speed.
 function tempoName(bpm) {
@@ -83,8 +79,6 @@ export default function Metronome({ engine, hidden = false }) {
   const ctxRef = useRef(null);
   const noiseRef = useRef(null);
   const bpmRef = useRef(bpm);
-  const nextRef = useRef(0);
-  const flashTimers = useRef([]);
 
   useEffect(() => {
     bpmRef.current = bpm;
@@ -95,34 +89,31 @@ export default function Metronome({ engine, hidden = false }) {
     }
   }, [bpm]);
 
+  // Timed by the page's own clock, not the audio clock (an iPhone can leave
+  // that paused, and then nothing ever clicked): each click sounds the
+  // moment it's due.
   useEffect(() => {
     if (!running) return undefined;
-    let ctx = ctxRef.current;
-    nextRef.current = ctx.currentTime + 0.05;
+    let next = performance.now() + 50;
     const id = setInterval(() => {
+      let ctx = ctxRef.current;
       // The piano may have started its sound afresh (after the phone was
       // locked, a call...): keep clicking on the new one.
       if (ctx.state === 'closed') {
         ctx = ctxRef.current = engine.ensureAudio();
         noiseRef.current = noiseBuffer(ctx);
-        nextRef.current = ctx.currentTime + 0.05;
       }
-      while (nextRef.current < ctx.currentTime + LOOKAHEAD_S) {
-        const at = nextRef.current;
-        scheduleClick(ctx, at, noiseRef.current);
-        const delay = Math.max(0, (at - ctx.currentTime) * 1000);
-        flashTimers.current.push(setTimeout(() => setBeat((b) => b + 1), delay));
-        // A tempo change takes effect from the next click.
-        nextRef.current += 60 / bpmRef.current;
-      }
-    }, TICK_MS);
-    return () => {
-      clearInterval(id);
-      flashTimers.current.forEach(clearTimeout);
-      flashTimers.current = [];
-    };
+      const now = performance.now();
+      if (now < next) return;
+      // Late by more than a beat (the phone was busy): pick up from now.
+      if (now - next > (60 / bpmRef.current) * 1000) next = now;
+      scheduleClick(ctx, ctx.currentTime, noiseRef.current);
+      setBeat((b) => b + 1);
+      // A tempo change takes effect from the next click.
+      next += (60 / bpmRef.current) * 1000;
+    }, 5);
+    return () => clearInterval(id);
   }, [running]);
-
 
   async function toggle() {
     if (running) {
