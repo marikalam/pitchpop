@@ -9732,3 +9732,4 @@ body:has(.newcolor) .brand-row {
   font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
   cursor: pointer;
 }
+.sheet-score { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 6px 16px -12px rgba(20, 30, 70, 0.5); }
