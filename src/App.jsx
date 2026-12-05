@@ -55,7 +55,7 @@ import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statRoundDone } from './stats.js';
-import StatsScreen, { AppleCard, DownloadsCard } from './StatsScreen.jsx';
+import StatsScreen, { UsersCard } from './StatsScreen.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
@@ -2209,8 +2209,7 @@ export default function App() {
           {activeSettingsTab === 'owner' && statsViewer && (
             <>
               <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
-          {statsViewer && <DownloadsCard onOpenStats={() => setView('stats')} />}
-          {statsViewer && <AppleCard />}
+          {statsViewer && <UsersCard onOpenStats={() => setView('stats')} />}
           {statsViewer && <MoneyCard app="pitchpop" />}
           {statsViewer && <GiftsCard />}
             </>
