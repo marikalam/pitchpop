@@ -9733,3 +9733,8 @@ body:has(.newcolor) .brand-row {
   cursor: pointer;
 }
 .sheet-score { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 6px 16px -12px rgba(20, 30, 70, 0.5); }
+.sheet-speed { display: flex; flex-direction: column; gap: 8px; }
+.sheet-speed-head { display: flex; align-items: baseline; justify-content: space-between; }
+.sheet-speed-head b { font: 700 20px 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--ink); }
+.sheet-speed .metronome-row { display: flex; align-items: center; gap: 10px; }
+.sheet-speed-slider { flex: 1; }

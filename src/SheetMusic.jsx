@@ -14,7 +14,10 @@ import Icon from './Icon.jsx';
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
-const SPEEDS = [0.5, 0.75, 1, 1.25];
+// The speed slider: 10% (super slow) to 150%, and quick picks.
+const MIN_SPEED = 0.1;
+const MAX_SPEED = 1.5;
+const SPEEDS = [0.25, 0.5, 0.75, 1];
 
 // "F#4" -> 66 (middle C = C4 = 60), and back.
 export function noteMidi(name) {
@@ -419,6 +422,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
     const r = { ctx, t0: performance.now() + 60, startBeat: start, next: firstAt(start) };
     run.current = r;
     const beatNow = () => r.startBeat + (performance.now() - r.t0) / 1000 / secPerBeat();
+    r.beatNow = beatNow;
     r.timer = setInterval(() => {
       const span = loopBeats(settings.current.loop);
       let now = beatNow();
@@ -459,6 +463,19 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
   function pause() {
     stop();
     setPlaying(false);
+  }
+
+  // A new speed, at once and without a break: the music carries on from
+  // the beat it's on.
+  function changeSpeed(value) {
+    const next = Math.round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, value)) * 100) / 100;
+    const r = run.current;
+    if (r?.beatNow) {
+      r.startBeat = r.beatNow();
+      r.t0 = performance.now();
+    }
+    settings.current = { ...settings.current, speed: next };
+    setSpeed(next);
   }
 
   // Carry on at once with a new speed or loop.
@@ -557,21 +574,33 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
           {playing ? 'Pause' : '▶︎ Play'}
         </button>
       </div>
-      <div className="sheet-row">
-        <span className="sheet-label">Speed</span>
-        <div className="sheet-choices" role="radiogroup" aria-label="Speed">
-          {SPEEDS.map((s) => (
-            <button
-              key={s}
-              role="radio"
-              aria-checked={speed === s}
-              className={`sheet-choice${speed === s ? ' sheet-choice-on' : ''}`}
-              onClick={() => {
-                setSpeed(s);
-                restartWith({ speed: s });
-              }}
-            >
-              {s === 1 ? 'Normal' : `${Math.round(s * 100)}%`}
+      <div className="sheet-speed">
+        <div className="sheet-speed-head">
+          <span className="sheet-label">Speed</span>
+          <b>{Math.round(speed * 100)}%</b>
+        </div>
+        <div className="metronome-row">
+          <button className="practice-step" onClick={() => changeSpeed(speed - 0.05)} disabled={speed <= MIN_SPEED + 0.001} aria-label="Slower">
+            −
+          </button>
+          <input
+            className="metronome-slider sheet-speed-slider"
+            type="range"
+            min={MIN_SPEED * 100}
+            max={MAX_SPEED * 100}
+            step="5"
+            value={Math.round(speed * 100)}
+            onChange={(e) => changeSpeed(Number(e.target.value) / 100)}
+            aria-label="Speed"
+          />
+          <button className="practice-step" onClick={() => changeSpeed(speed + 0.05)} disabled={speed >= MAX_SPEED - 0.001} aria-label="Faster">
+            +
+          </button>
+        </div>
+        <div className="sheet-choices">
+          {SPEEDS.map((v) => (
+            <button key={v} className={`sheet-choice${Math.abs(speed - v) < 0.001 ? ' sheet-choice-on' : ''}`} onClick={() => changeSpeed(v)}>
+              {v === 1 ? 'Normal' : `${Math.round(v * 100)}%`}
             </button>
           ))}
         </div>
