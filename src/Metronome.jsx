@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { outputFor, playOutLoud, wakeContext } from './soundBus.js';
+import { freshAudioContext, outputFor, playOutLoud, wakeContext } from './soundBus.js';
 import Icon from './Icon.jsx';
 
 // A basic metronome: one click per quarter note, each played the moment
@@ -123,6 +123,7 @@ export default function Metronome({ engine, hidden = false }) {
     // The piano's own audio (the one Pitch Practice plays through), woken
     // on the tap itself: phones only allow audio started by a tap.
     playOutLoud();
+    freshAudioContext();
     ctxRef.current = engine.ensureAudio();
     await wakeContext(ctxRef.current);
     if (noiseRef.current && noiseRef.current.sampleRate !== ctxRef.current.sampleRate) noiseRef.current = null;
