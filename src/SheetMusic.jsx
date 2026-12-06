@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { deleteSheet, listSheets, saveSheet, scanSheet, sheetImageUrl, uploadSheetImage } from './cloud.js';
-import { newSound, playBuffer, wakeContext } from './soundBus.js';
+import { freshAudioContext, newSound, playBuffer, wakeContext } from './soundBus.js';
 import Icon from './Icon.jsx';
 
 // Sheet Music (the owner's account only): take a photo of a page of sheet
@@ -417,6 +417,9 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
     const range = loopBeats(settings.current.loop);
     let start = from >= length - 0.01 ? 0 : from;
     if (range && (start < range[0] || start >= range[1])) start = range[0];
+    // A new audio context if the phone left the old one paused (made here,
+    // inside the tap, before anything waits).
+    freshAudioContext();
     const ctx = engine.ensureAudio();
     await wakeContext(ctx);
     const r = { ctx, t0: performance.now() + 60, startBeat: start, next: firstAt(start) };

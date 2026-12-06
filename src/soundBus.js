@@ -208,6 +208,22 @@ export function audioContext() {
   return shared;
 }
 
+// For a tap that starts playing (Sheet Music, the metronome): a context the
+// iPhone left paused or interrupted (after PitchPop was closed and opened
+// again, a call...) can stay silent however often it's resumed, so it's
+// swapped for a new one, made inside the tap so the iPhone lets it play.
+export function freshAudioContext() {
+  if (!muted && shared && shared.state !== 'running' && shared.state !== 'closed') {
+    try {
+      shared.close();
+    } catch {
+      /* ignore */
+    }
+    shared = null;
+  }
+  return audioContext();
+}
+
 // Resumes the context if it's paused (unless muted); never waits more
 // than 0.4 s, as an iPhone mid-interruption may not answer.
 export function wakeContext(ctx) {
