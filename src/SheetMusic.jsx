@@ -14,10 +14,9 @@ import Icon from './Icon.jsx';
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
-// The speed slider: 10% (super slow) to 150%, and quick picks.
+// The speed slider: 10% (super slow) to 150%.
 const MIN_SPEED = 0.1;
 const MAX_SPEED = 1.5;
-const SPEEDS = [0.25, 0.5, 0.75, 1];
 
 // "F#4" -> 66 (middle C = C4 = 60), and back.
 export function noteMidi(name) {
@@ -599,13 +598,6 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
           <button className="practice-step" onClick={() => changeSpeed(speed + 0.05)} disabled={speed >= MAX_SPEED - 0.001} aria-label="Faster">
             +
           </button>
-        </div>
-        <div className="sheet-choices">
-          {SPEEDS.map((v) => (
-            <button key={v} className={`sheet-choice${Math.abs(speed - v) < 0.001 ? ' sheet-choice-on' : ''}`} onClick={() => changeSpeed(v)}>
-              {v === 1 ? 'Normal' : `${Math.round(v * 100)}%`}
-            </button>
-          ))}
         </div>
       </div>
       <div className="sheet-row">
