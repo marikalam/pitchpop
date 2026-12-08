@@ -24,7 +24,8 @@ import { weekProgress } from './progress.js';
 import { scheduleReminders } from './reminders.js';
 import { inSingleNotes, inTinyTots } from './tinyTots.js';
 import { theoryLevel } from './theoryLevel.js';
-import SingleNotes from './SingleNotes.jsx';
+import SingleNotes, { NoteTwins } from './SingleNotes.jsx';
+import { noteWeek } from './noteStats.js';
 import TypeNotes from './TypeNotes.jsx';
 import ProgressDots from './ProgressDots.jsx';
 import SoundTest from './SoundTest.jsx';
@@ -810,6 +811,8 @@ export default function App() {
   const [part2, setPart2] = useState(null);
   // Twin practice's two colors (color objects), set when it opens.
   const [twinPair, setTwinPair] = useState(null);
+  // Note twins' two notes ('E4', 'F4'), set when it opens.
+  const [noteTwinPair, setNoteTwinPair] = useState(null);
   // A color this player hasn't met yet (just added in Players & colors):
   // on the home page, it's introduced chord first (NewColor.jsx).
   const [newColorName, setNewColorName] = useState(null);
@@ -1460,7 +1463,7 @@ export default function App() {
   // Piano, Practice Mode and Music Theory are side trips like Explore:
   // closing one goes back to wherever the player was (a quiz in progress
   // included) instead of restarting the color game.
-  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'progress', 'stickers', 'plan', 'closet'];
+  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet'];
 
   // The header's practice pill, on every screen: back to the timer (in
   // Practice Mode itself, to its Timer tab).
@@ -1577,6 +1580,15 @@ export default function App() {
   }
 
   // The sticker picker shown when an activity is finished.
+  // Note twins: this week's two most mixed-up single notes, on their own.
+  function openNoteTwins() {
+    const { pair } = noteWeek(profile);
+    if (!pair) return openTool('singlenotes');
+    prewarmVoices();
+    setNoteTwinPair([pair.a, pair.b]);
+    openTool('notetwins');
+  }
+
   // Today's practice item to open.
   const openPlanItem = (id) => {
     // Single Notes: the single notes, on their own.
@@ -1586,6 +1598,7 @@ export default function App() {
       return;
     }
     // Twin practice: this week's most mixed-up pair, on its own.
+    if (id === 'note-twins') return openNoteTwins();
     if (id === 'twins') {
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
       const pair = worst && [worst.name, worst.partner].map((n) => COLORS.find((c) => c.name === n));
@@ -1608,6 +1621,7 @@ export default function App() {
     tots: 'Tiny Tots',
     notespeller: 'NoteSpeller',
     'single-notes': 'Single Notes',
+    'note-twins': 'Note twins',
     twins: 'Twin practice',
     theory: 'Theory quiz',
     practice: 'Piano practice',
@@ -1997,7 +2011,7 @@ export default function App() {
     return <Piano engine={engineRef.current} onClose={closeTool} />;
   }
 
-  if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet') {
+  if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'notetwins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet') {
     // Practice Mode fits on one screen (its tools are tabs); the Music
     // Theory glossary and the method explanation are reading pages and
     // scroll.
@@ -2048,6 +2062,8 @@ export default function App() {
               onSignIn={openAccount}
               reminderPlayers={reminderPlayers}
               onOpenStickers={() => openTool('stickers')}
+              notes={noteWeek(profile)}
+              onOpenNoteTwins={openNoteTwins}
             />
           ) : view === 'plan' ? (
             <Paywall user={cloudUser} reason={planReason} onSignIn={openAccount} onDone={closeTool} />
@@ -2083,6 +2099,20 @@ export default function App() {
               }}
               stickerSlot={stickerPicker('pitch')}
             />
+          ) : view === 'notetwins' && noteTwinPair ? (
+            <NoteTwins
+              key={`${profile}-notetwins-${noteTwinPair.join('-')}`}
+              engine={engineRef.current}
+              pair={noteTwinPair}
+              rainbowColors={COLORS}
+              onComplete={(correct, total) => {
+                setStreakDays(recordStreakDay(streakDays, profile));
+                earnSticker(profile);
+                countToday(profile, 'note-twins');
+                statRoundDone({ activity: 'note-twins', lang: speechLanguage(), correct, total });
+              }}
+              stickerSlot={stickerPicker('pitch')}
+            />
           ) : view === 'singlenotes' ? (
             // Single Notes: 20 single notes, after the chords.
             <SingleNotes
@@ -2091,6 +2121,7 @@ export default function App() {
               rounds={20}
               part="Single Notes"
               saveKey={`pitchpop-singlenotes-round-v1-${profile}`}
+              playerId={profile}
               rainbowColors={COLORS}
               onComplete={(correct, total) => {
                 setStreakDays(recordStreakDay(streakDays, profile));
@@ -2725,6 +2756,7 @@ export default function App() {
             />
             <SingleNotes
               key={`${profile}-part2-singles`}
+              playerId={profile}
               engine={engineRef.current}
               rounds={10}
               part="Part 2: Single Notes"

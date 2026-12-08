@@ -9738,3 +9738,13 @@ body:has(.newcolor) .brand-row {
 .sheet-speed-head b { font: 700 20px 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--ink); }
 .sheet-speed .metronome-row { display: flex; align-items: center; gap: 10px; }
 .sheet-speed-slider { flex: 1; }
+/* Single Notes: warm-up, a note coming back, Note twins' unused keys. */
+.sn-warm-link { appearance: none; align-self: center; border: none; background: #edf2ff; color: #364fc7; border-radius: 999px; padding: 6px 14px; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.sn-warm-name { margin: 0; min-height: 30px; text-align: center; font: 700 24px 'Fredoka', ui-rounded, system-ui, sans-serif; color: #364fc7; }
+.sn-warm-go { margin-top: 10px; }
+.sn-again { align-self: center; padding: 4px 12px; border-radius: 999px; background: #fff4e6; color: #a34d00; font: 600 13.5px 'IBM Plex Sans', sans-serif; }
+.tn-key.sn-key-off { opacity: 0.35; }
+.prog-note-name { flex: none; width: 74px; font-weight: 600; color: var(--ink); font-size: 14px; }
+.prog-note-tricky { color: #d9480f; }
+.prog-note-flag { color: #d9480f; font-weight: 700; font-size: 12px; }
+.prog-note-hint { margin: 6px 0 10px; font-size: 13px; }

@@ -8,6 +8,10 @@ import Sticker from './Sticker.jsx';
 const NARROW_WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
 import { loadReminder, remindersAvailable, setReminder } from './reminders.js';
 import Icon from './Icon.jsx';
+import { keyLabel } from './todayPlan.js';
+
+// Single Notes' keys, low to high.
+const NOTE_KEYS = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
 
 // The parent progress page: the player's last 7 days (rounds, streak,
 // first-try score, each color), a tip (the colors they mix up, or that
@@ -56,7 +60,7 @@ function ReminderCard({ reminderPlayers, onOpenStickers }) {
   );
 }
 
-export default function Progress({ player, rounds, days, colors, signedIn, onSignIn, reminderPlayers, onOpenStickers }) {
+export default function Progress({ player, rounds, days, colors, signedIn, onSignIn, reminderPlayers, onOpenStickers, notes = null, onOpenNoteTwins }) {
   if (!signedIn) {
     return (
       <div className="prog">
@@ -127,6 +131,37 @@ export default function Progress({ player, rounds, days, colors, signedIn, onSig
           </div>
         ))}
       </div>
+
+      {/* Single Notes: each key's first tries this week, the tricky ones
+          marked, and the two notes mixed up most (Note twins). */}
+      {notes && Object.keys(notes.keys).length > 0 && (
+        <div className="prog-card">
+          <h3 className="prog-title">Single Notes</h3>
+          {NOTE_KEYS.map((k) => {
+            const s = notes.keys[k];
+            const pct = s && s.total ? Math.round((100 * s.right) / s.total) : null;
+            const tricky = s && s.total >= 3 && pct < 80;
+            return (
+              <div key={k} className="prog-color">
+                <span className={`prog-note-name${tricky ? ' prog-note-tricky' : ''}`}>{keyLabel(k)}</span>
+                <span className="prog-color-track">
+                  <span style={{ width: `${pct ?? 0}%`, background: tricky ? '#ff922b' : '#4c6ef5' }} />
+                </span>
+                <span className="prog-color-pct">
+                  {pct === null ? '–' : `${pct}%`}
+                  {tricky && <span className="prog-note-flag"> tricky</span>}
+                </span>
+              </div>
+            );
+          })}
+          <p className="muted-text prog-note-hint">Right on the first try, this week. Tricky: under 80%.</p>
+          {notes.pair && (
+            <button className="pill-btn-secondary pill-btn-full" onClick={onOpenNoteTwins}>
+              <Icon name="target" /> Mixes up {keyLabel(notes.pair.a)} and {keyLabel(notes.pair.b)}: practice them
+            </button>
+          )}
+        </div>
+      )}
 
       {week.worst && (
         <div className="prog-card prog-row prog-tip">
