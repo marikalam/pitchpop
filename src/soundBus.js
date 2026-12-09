@@ -205,6 +205,7 @@ export function audioContext() {
     announceState();
   }
   wakeContext(shared);
+  if (!lastClock || lastClock.ctx !== shared) lastClock = { ctx: shared, t: shared.currentTime, wall: performance.now() };
   return shared;
 }
 
@@ -212,8 +213,19 @@ export function audioContext() {
 // iPhone left paused or interrupted (after PitchPop was closed and opened
 // again, a call...) can stay silent however often it's resumed, so it's
 // swapped for a new one, made inside the tap so the iPhone lets it play.
+// A context can also say 'running' while its clock has stopped (iPhone,
+// after the app comes back): then too it's swapped.
+let lastClock = null;
+function clockStuck(ctx) {
+  const now = { ctx, t: ctx.currentTime, wall: performance.now() };
+  const before = lastClock;
+  lastClock = now;
+  if (!before || before.ctx !== ctx || ctx.state !== 'running') return false;
+  const wall = (now.wall - before.wall) / 1000;
+  return wall > 0.5 && now.t - before.t < wall * 0.2;
+}
 export function freshAudioContext() {
-  if (!muted && shared && shared.state !== 'running' && shared.state !== 'closed') {
+  if (!muted && shared && shared.state !== 'closed' && (shared.state !== 'running' || clockStuck(shared))) {
     try {
       shared.close();
     } catch {
