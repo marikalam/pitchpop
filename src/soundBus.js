@@ -200,6 +200,7 @@ export function audioContext() {
   playOutLoud();
   if (!shared || shared.state === 'closed') {
     shared = new (window.AudioContext || window.webkitAudioContext)();
+    sharedBorn = performance.now();
     shared.addEventListener?.('statechange', announceState);
     if (muted) shared.suspend().catch(() => {});
     announceState();
@@ -224,8 +225,17 @@ function clockStuck(ctx) {
   const wall = (now.wall - before.wall) / 1000;
   return wall > 0.5 && now.t - before.t < wall * 0.2;
 }
+// Only a context that's been around a while: a new one is still starting
+// up (older iPhones take a moment), and swapping it again would lose it.
+let sharedBorn = 0;
 export function freshAudioContext() {
-  if (!muted && shared && shared.state !== 'closed' && (shared.state !== 'running' || clockStuck(shared))) {
+  if (
+    !muted &&
+    shared &&
+    shared.state !== 'closed' &&
+    performance.now() - sharedBorn > 3000 &&
+    (shared.state !== 'running' || clockStuck(shared))
+  ) {
     try {
       shared.close();
     } catch {
