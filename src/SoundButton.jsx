@@ -11,6 +11,7 @@ import Icon from './Icon.jsx';
 function useSound() {
   const [state, setState] = useState(soundState);
   const [volume, setVolume] = useState(null);
+  const [liveLow, setLiveLow] = useState(false);
   const lastVolume = useRef(null);
   useEffect(() => {
     const update = () => setState(soundState());
@@ -19,7 +20,11 @@ function useSound() {
   }, []);
   useEffect(
     () =>
-      watchVolume((v) => {
+      watchVolume((v, live) => {
+        // Only a volume the phone just reported changing counts as low:
+        // a plain reading can say 0 while the volume is up.
+        if (live) setLiveLow(v <= LOW_VOLUME);
+        else if (v !== lastVolume.current) setLiveLow(false);
         // Volume turned up: sound back on, and awake to be heard right away.
         // (Not when sound is off with the header button: the volume buttons
         // may be for music in the car.)
@@ -40,7 +45,7 @@ function useSound() {
     window.addEventListener('pitchpop-can-hear', heard);
     return () => window.removeEventListener('pitchpop-can-hear', heard);
   }, []);
-  const low = volume !== null && volume <= LOW_VOLUME && !(heardAt !== null && volume >= heardAt);
+  const low = liveLow && volume !== null && volume <= LOW_VOLUME && !(heardAt !== null && volume >= heardAt);
   return { state, low };
 }
 
