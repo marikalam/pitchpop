@@ -2048,6 +2048,20 @@ body {
 }
 
 /* ---------- Piano (full screen, landscape) ---------- */
+.piano-screen.piano-turned {
+  /* Held upright: the keyboard drawn on its side (top of the keyboard at
+     the phone's right edge). */
+  inset: auto;
+  top: 0;
+  left: 100vw;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  padding: max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+}
 .piano-screen {
   position: fixed;
   inset: 0;
