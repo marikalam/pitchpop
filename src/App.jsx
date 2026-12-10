@@ -393,9 +393,10 @@ function langMode(profile) {
   return screenLang(profile) === 'ja' ? 'ja' : 'en-ja';
 }
 function LangButton({ profile }) {
-  const [mode, setMode] = useState(() => langMode(profile));
+  // Read fresh every time, so it always matches the screens (a setting
+  // synced from another phone changes both).
+  const mode = langMode(profile);
   const [open, setOpen] = useState(false);
-  useEffect(() => setMode(langMode(profile)), [profile]);
   useEffect(() => {
     if (!open) return undefined;
     const close = () => setOpen(false);
@@ -407,7 +408,6 @@ function LangButton({ profile }) {
     setScreenLang(profile, id === 'ja' ? 'ja' : 'en');
     setSpeechLanguage(id === 'en' ? 'en' : 'ja');
     setScreenLanguage(id === 'ja' ? 'ja' : 'en');
-    setMode(id);
     setOpen(false);
     window.dispatchEvent(new Event('pitchpop-lang-changed'));
   }
