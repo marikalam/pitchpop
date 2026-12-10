@@ -379,7 +379,7 @@ function AppHeader({
 }
 
 // The voice's language for the player on screen, on every page: a small
-// EN / 日本語 button in the header (also in Players & colors).
+// EN / 日本語 button in the header.
 // Three ways: English; 日本語 (screens and voice); or English screens
 // with the Japanese voice (for bilingual families).
 const LANG_MODES = [
