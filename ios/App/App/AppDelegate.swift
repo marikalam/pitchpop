@@ -17,10 +17,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let center = NotificationCenter.default
         center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
             let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-            if raw == AVAudioSession.InterruptionType.ended.rawValue { AppDelegate.keepAudible() }
+            if raw == AVAudioSession.InterruptionType.ended.rawValue { AppDelegate.switchSoundBackOn() }
         }
         center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
-            AppDelegate.keepAudible()
+            AppDelegate.switchSoundBackOn()
         }
         return true
     }
@@ -28,12 +28,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // Puts the audio session's category back the way PitchPop needs it:
     // playing even on silent, mixed with other apps' audio. Also run each
     // time PitchPop comes back to the screen (SceneDelegate), since a phone
-    // call, Siri or another app can change it while PitchPop is away. It
-    // only sets the category - like MathPop - and leaves turning the
-    // session on to the web view when it plays; activating it from here
-    // as well could leave the web view's sound silent.
+    // call, Siri or another app can change it while PitchPop is away.
     static func keepAudible() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+    }
+
+    // Back in front (from another app, or the phone waking up) or after a
+    // call / alarm: switch the sound back on, as MathPop does, so the web
+    // view's sound isn't left silent. Mixed with other apps, so it doesn't
+    // stop the car's music.
+    static func switchSoundBackOn() {
+        keepAudible()
+        try? AVAudioSession.sharedInstance().setActive(true)
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
