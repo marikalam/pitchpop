@@ -16,8 +16,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    // Back in front (from another app, or the screen turned back on).
     func sceneDidBecomeActive(_ scene: UIScene) {
-        AppDelegate.keepAudible()
+        AppDelegate.switchSoundBackOn()
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

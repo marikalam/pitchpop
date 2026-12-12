@@ -266,6 +266,7 @@ export function setMuted(on) {
   if (on) newSound();
   muted = on;
   setSoundOff(on);
+  if (!on) wakeAfterUnmute();
   if (shared && shared.state !== 'closed') (on ? shared.suspend() : shared.resume()).catch(() => {});
   announceState();
 }
@@ -277,9 +278,96 @@ export function soundState() {
   return shared && shared.state !== 'closed' && shared.state !== 'running' ? 'blocked' : 'on';
 }
 
+// ---------- Coming back from the background (MathPop's fix) ----------
+// After PitchPop goes to the background (another app, the lock screen, the
+// phone falling asleep), iOS can leave its audio context silent for good -
+// even when it says it's 'running' again - and resuming it doesn't help.
+// MathPop fixed the same thing this way, and its sound always comes back:
+// the first tap after coming back throws the old context away, makes a new
+// one inside that tap (iOS only lets sound start inside a tap) and plays a
+// moment of silence on it, which switches the sound on. The tap's own
+// sound (Play on Scales, a piano key...) then plays on the new context:
+// every sound asks audioContext() for the context each time it plays.
+let stale = false;
+function markStale() {
+  stale = true;
+}
+
+function playSilence(ctx) {
+  try {
+    const silence = ctx.createBufferSource();
+    silence.buffer = ctx.createBuffer(1, 1, 22050);
+    silence.connect(ctx.destination);
+    silence.start(0);
+  } catch {
+    /* ignore */
+  }
+}
+
+function freshenAudio() {
+  stale = false;
+  const old = shared;
+  shared = null;
+  if (old) {
+    // Whatever was still playing on the old one is stopped with it.
+    playing.forEach((stop) => stop());
+    playing = new Set();
+    try {
+      old.close().catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+  playSilence(audioContext());
+}
+
+function onTap() {
+  // Only once PitchPop's sound has been used: a tap that plays nothing
+  // mustn't start the sound (and stop the car's music). Muted: nothing to
+  // wake; switching the sound back on does it (setMuted).
+  if (!shared || muted) return;
+  const state = shared.state;
+  const settled = performance.now() - sharedBorn > 3000;
+  if (stale || state === 'closed' || state === 'interrupted' || (state !== 'running' && settled)) {
+    freshenAudio();
+  } else if (state !== 'running') {
+    // A brand-new context still starting up: wake it, inside the tap.
+    wakeContext(shared);
+    playSilence(shared);
+  }
+}
+
+// Switching the sound back on (the speaker button, a tap) after PitchPop
+// was in the background: start fresh, as above.
+function wakeAfterUnmute() {
+  if (shared && stale) freshenAudio();
+}
+
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', wakeAudio, true);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) wakeAudio();
+    if (document.visibilityState === 'hidden') {
+      markStale();
+      return;
+    }
+    wakeAudio();
+    // The phone's voice can be left stuck mid-sentence too, so nothing
+    // more is ever said: clear it.
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      }
+    } catch {
+      /* ignore */
+    }
   });
+  window.addEventListener('pagehide', markStale);
+  document.addEventListener('freeze', markStale);
+  // The iPhone app: Capacitor's own "went to the background" signal.
+  document.addEventListener('pause', markStale);
+  // Before anything else handles the tap, so the tap's own sound plays on
+  // the woken (or new) context. touchend too: it's the part of a tap iOS
+  // trusts most to start sound.
+  document.addEventListener('pointerdown', onTap, true);
+  document.addEventListener('touchend', onTap, true);
 }
