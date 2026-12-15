@@ -1136,17 +1136,26 @@ export default function App() {
   // a voice just naming letters with no real connection to the chord.
   // `soundId` ties the steps together: if anything else starts playing
   // meanwhile, the notes don't follow.
-  async function announceColor(color, soundId) {
+  // After a mistake (`missed`), a player who types the notes hears the
+  // chord right after its name, so its sound sticks with the name.
+  async function announceColor(color, soundId, missed = false) {
+    const chordAfter = async (wait) => {
+      if (!missed || !isCurrent(soundId)) return;
+      await new Promise((r) => later(r, wait));
+      if (isCurrent(soundId)) engineRef.current.playChord(color.notes);
+    };
     // A player who types the notes next: just the color's name - no notes
     // said or played, so they find them by ear.
     if (typesNotes(profile)) {
       await speakColorName(color.name, { asColor: true });
+      await chordAfter(250);
       return;
     }
     // Get the notes ready while the name is said, so they follow at once.
     engineRef.current.getNoteSequenceBuffer(color.notes);
     await speakColorName(color.name);
     if (!isCurrent(soundId)) return;
+    // (The notes end on the chord already.)
     engineRef.current.playNoteSequence(color.notes);
   }
 
@@ -1310,7 +1319,7 @@ export default function App() {
       setAnswerCorrect(true);
       const soundId = newSound();
       playCorrectChime();
-      later(() => announceColor(currentColor, soundId), 350);
+      later(() => announceColor(currentColor, soundId, true), 350);
       setView('play-feedback');
       return;
     }
@@ -1370,7 +1379,7 @@ export default function App() {
     // see comebackQueue.)
     playWrongBuzz();
     setTries({ out: [color.name], reveal: true });
-    later(() => announceColor(currentColor, soundId), 600);
+    later(() => announceColor(currentColor, soundId, true), 600);
   }
 
   function hearAgainFromFeedback() {
