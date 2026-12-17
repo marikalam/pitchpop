@@ -22,6 +22,25 @@ if (!String.prototype.replaceAll) {
   };
 }
 
+// iOS 15.0-15.3 (the iPhone 6s, 7 and SE can stay on these).
+if (!Array.prototype.findLastIndex) {
+  // eslint-disable-next-line no-extend-native
+  Array.prototype.findLastIndex = function findLastIndex(test, self) {
+    for (let i = this.length - 1; i >= 0; i -= 1) if (test.call(self, this[i], i, this)) return i;
+    return -1;
+  };
+}
+if (!Array.prototype.findLast) {
+  // eslint-disable-next-line no-extend-native
+  Array.prototype.findLast = function findLast(test, self) {
+    const i = this.findLastIndex(test, self);
+    return i < 0 ? undefined : this[i];
+  };
+}
+if (!Object.hasOwn) {
+  Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+}
+
 if (!Array.prototype.at) {
   // eslint-disable-next-line no-extend-native
   Array.prototype.at = function at(i) {
