@@ -4,6 +4,14 @@ import { weekProgress } from './progress.js';
 import { practiceStats } from './practiceLog.js';
 import { earnSticker } from './stickerStore.js';
 import { colorLabel, noteText, screenLanguage, t } from './i18n.js';
+import { noteWeek } from './noteStats.js';
+// A Single Notes key for people: 'E4' -> E, 'C4' -> middle C, 'C5' -> high C.
+export function keyLabel(key) {
+  if (key === 'C4') return t('middle C');
+  if (key === 'C5') return t('high C');
+  return noteText(key.slice(0, -1));
+}
+
 
 // "Today's practice" on the home page: a short list for each player made
 // from their history (the colors they mix up, the notes they missed in
@@ -134,6 +142,17 @@ export function todayPlan({
         target: PITCH_ROUNDS_A_DAY,
         done: notesToday >= PITCH_ROUNDS_A_DAY,
       });
+      // Note twins: the two notes mixed up most this week, on their own.
+      const { pair } = noteWeek(playerId);
+      if (pair) {
+        items.push({
+          id: 'note-twins',
+          icon: 'target',
+          title: t('Note twins: {a} or {b}?', { a: keyLabel(pair.a), b: keyLabel(pair.b) }),
+          sub: t('Mixed up {n} times this week · get 10 in a row', { n: pair.count }),
+          done: timesToday(doneToday, 'note-twins') >= 1,
+        });
+      }
     }
   }
 

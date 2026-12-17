@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { allowRotation, keepPortrait } from './orientation.js';
-import Icon from './Icon.jsx';
+import { keepPortrait, lockLandscape } from './orientation.js';
 
-// A playable two-octave keyboard (plus the top C), shown full screen once
-// the phone is turned sideways. Several fingers can play at once, and the
+// A playable two-octave keyboard (plus the top C), full screen and
+// sideways: the app turns itself to landscape, and where it can't (the
+// website, or before the turn finishes) the keyboard is drawn turned on
+// its side, so nobody has to turn the phone. Several fingers can play at once, and the
 // octave buttons slide the keyboard up or down.
 const WHITE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // White keys (by index within an octave) that have a black key to their right.
@@ -53,9 +54,9 @@ export default function Piano({ engine, onClose }) {
   const [showLabels, setShowLabels] = useState(loadShowLabels);
   const { whites, blacks } = useMemo(() => buildKeys(startOctave), [startOctave]);
 
-  // The rest of PitchPop stays portrait; only this screen may turn.
+  // The rest of PitchPop stays portrait; this screen is landscape.
   useEffect(() => {
-    allowRotation();
+    lockLandscape();
     return keepPortrait;
   }, []);
 
@@ -101,27 +102,10 @@ export default function Piano({ engine, onClose }) {
     onContextMenu: (e) => e.preventDefault(),
   });
 
-  if (!landscape) {
-    return (
-      <div className="piano-screen piano-rotate">
-        <button className="piano-done" onClick={onClose}>
-          ← Back
-        </button>
-        <div className="piano-rotate-body">
-          <div className="piano-rotate-phone" aria-hidden="true">
-            <Icon name="phone" />
-          </div>
-          <h2 className="screen-title">Turn your phone sideways</h2>
-          <p className="screen-sub">The piano appears when you hold your phone the long way.</p>
-        </div>
-      </div>
-    );
-  }
-
   const whiteWidth = 100 / whites.length;
 
   return (
-    <div className="piano-screen">
+    <div className={`piano-screen${landscape ? '' : ' piano-turned'}`}>
       <div className="piano-toolbar">
         <button className="piano-done" onClick={onClose}>
           ← Done

@@ -200,12 +200,50 @@ export function audioContext() {
   playOutLoud();
   if (!shared || shared.state === 'closed') {
     shared = new (window.AudioContext || window.webkitAudioContext)();
+    sharedBorn = performance.now();
     shared.addEventListener?.('statechange', announceState);
     if (muted) shared.suspend().catch(() => {});
     announceState();
   }
   wakeContext(shared);
+  if (!lastClock || lastClock.ctx !== shared) lastClock = { ctx: shared, t: shared.currentTime, wall: performance.now() };
   return shared;
+}
+
+// For a tap that starts playing (Sheet Music, the metronome): a context the
+// iPhone left paused or interrupted (after PitchPop was closed and opened
+// again, a call...) can stay silent however often it's resumed, so it's
+// swapped for a new one, made inside the tap so the iPhone lets it play.
+// A context can also say 'running' while its clock has stopped (iPhone,
+// after the app comes back): then too it's swapped.
+let lastClock = null;
+function clockStuck(ctx) {
+  const now = { ctx, t: ctx.currentTime, wall: performance.now() };
+  const before = lastClock;
+  lastClock = now;
+  if (!before || before.ctx !== ctx || ctx.state !== 'running') return false;
+  const wall = (now.wall - before.wall) / 1000;
+  return wall > 0.5 && now.t - before.t < wall * 0.2;
+}
+// Only a context that's been around a while: a new one is still starting
+// up (older iPhones take a moment), and swapping it again would lose it.
+let sharedBorn = 0;
+export function freshAudioContext() {
+  if (
+    !muted &&
+    shared &&
+    shared.state !== 'closed' &&
+    performance.now() - sharedBorn > 3000 &&
+    (shared.state !== 'running' || clockStuck(shared))
+  ) {
+    try {
+      shared.close();
+    } catch {
+      /* ignore */
+    }
+    shared = null;
+  }
+  return audioContext();
 }
 
 // Resumes the context if it's paused (unless muted); never waits more

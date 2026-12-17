@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { deleteSheet, listSheets, saveSheet, scanSheet, sheetImageUrl, uploadSheetImage } from './cloud.js';
-import { newSound, playBuffer, wakeContext } from './soundBus.js';
+import { freshAudioContext, newSound, playBuffer, wakeContext } from './soundBus.js';
 import Icon from './Icon.jsx';
 
 // Sheet Music (the owner's account only): take a photo of a page of sheet
@@ -14,8 +14,9 @@ import Icon from './Icon.jsx';
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
-const SPEEDS = [0.5, 0.75, 1, 1.25];
-const LOOKAHEAD_S = 0.3;
+// The speed slider: 10% (super slow) to 150%.
+const MIN_SPEED = 0.1;
+const MAX_SPEED = 1.5;
 
 // "F#4" -> 66 (middle C = C4 = 60), and back.
 export function noteMidi(name) {
@@ -47,8 +48,9 @@ function pieceTimeline(piece) {
     const starts = events.map((e) => (e.m - 1) * bar + e.b);
     const first = Math.min(0, ...starts);
     events.forEach((e, ei) => {
-      const midis = e.n.map(noteMidi).filter((x) => x != null);
-      if (midis.length) notes.push({ at: starts[ei] - first + from, d: e.d, h: e.h, midis, pi, ei });
+      const names = e.n.filter((x) => noteMidi(x) != null);
+      const midis = names.map(noteMidi);
+      if (midis.length) notes.push({ at: starts[ei] - first + from, d: e.d, h: e.h, midis, names, pi, ei });
     });
     const ms = events.map((e) => e.m);
     for (let m = Math.min(...ms); m <= Math.max(...ms); m++) bars.push({ at: Math.max(from, (m - 1) * bar - first + from), pi, m });
@@ -99,7 +101,9 @@ export default function SheetMusic({ engine }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const fileRef = useRef(null);
+  const photoRef = useRef(null);
   const addingTo = useRef(null);
+  const photoFor = useRef(null); // the page a photo is being added to
 
   useEffect(() => {
     listSheets()
@@ -150,7 +154,38 @@ export default function SheetMusic({ engine }) {
     }
   }
 
-  const input = <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} hidden />;
+  // A page whose notes came in without its photo: the whole photo, as
+  // taken (its measures are marked on the whole photo).
+  async function onPagePhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    const pi = photoFor.current;
+    if (!file || !open || pi == null) return;
+    setProblem('');
+    try {
+      const src = URL.createObjectURL(file);
+      const img = await loadImage(src);
+      const whole = { x0: 0, y0: 0, x1: 1, y1: 1 };
+      const big = cropTo(img, whole, 2000, 0.85);
+      const thumb = cropTo(img, whole, 360, 0.6);
+      URL.revokeObjectURL(src);
+      const image = await uploadSheetImage(big);
+      if (!image) throw new Error('upload');
+      const data = { ...open.data, pages: open.data.pages.map((p, i) => (i === pi ? { ...p, image } : p)) };
+      const saved = await saveSheet({ id: open.id, title: open.title, data, thumb: open.thumb || thumb });
+      setOpen(saved);
+      setPieces((list) => list.map((p) => (p.id === saved.id ? saved : p)));
+    } catch {
+      setProblem('The photo couldn’t be added. Check the internet and try again.');
+    }
+  }
+
+  const input = (
+    <>
+      <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} hidden />
+      <input ref={photoRef} type="file" accept="image/*" onChange={onPagePhoto} hidden />
+    </>
+  );
 
   if (photo) {
     return (
@@ -202,6 +237,11 @@ export default function SheetMusic({ engine }) {
             setProblem('');
           }}
           onAddPage={() => pickPhoto(open)}
+          onAddPhoto={(pi) => {
+            photoFor.current = pi;
+            setProblem('');
+            photoRef.current?.click();
+          }}
           onRename={(title) => update({ title })}
           onChangeData={(data) => update({ data })}
           onDelete={async () => {
@@ -209,7 +249,7 @@ export default function SheetMusic({ engine }) {
             newSound();
             await deleteSheet(
               open.id,
-              (open.data.pages || []).map((p) => p.image).filter(Boolean),
+              (open.data.pages || []).map((p) => p.image).filter((path) => path && !path.startsWith('data:')),
             ).catch(() => null);
             setPieces((list) => list.filter((p) => p.id !== open.id));
             setOpen(null);
@@ -322,7 +362,7 @@ function Cropper({ src, onCancel, onDone }) {
   );
 }
 
-function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onChangeData, onDelete }) {
+function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, onRename, onChangeData, onDelete }) {
   const { notes, bars, length } = useMemo(() => pieceTimeline(piece.data), [piece]);
   const baseBpm = piece.data.bpm || 90;
   const [speed, setSpeed] = useState(1);
@@ -356,8 +396,9 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
     newSound();
   }
 
+  // when 0: right now.
   function sound(ctx, midi, when, dur, volume) {
-    const releaseAt = when + Math.max(0.12, dur * 0.95);
+    const releaseAt = (when || ctx.currentTime) + Math.max(0.12, dur * 0.95);
     if (engine.playPianoNote(ctx, midi, { when, volume, releaseAt })) return;
     engine.getToneBuffer(midiFreq(midi)).then((buf) => playBuffer(ctx, buf, volume * 0.8, when, { releaseAt }));
   }
@@ -367,42 +408,47 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
     return i < 0 ? notes.length : i;
   };
 
+  // Timed by the page's own clock (not the audio clock, which an iPhone can
+  // leave paused): each note sounds the moment it's due, like the chords
+  // elsewhere in PitchPop.
   async function play(from = pos) {
     stop();
     const range = loopBeats(settings.current.loop);
     let start = from >= length - 0.01 ? 0 : from;
     if (range && (start < range[0] || start >= range[1])) start = range[0];
+    // A new audio context if the phone left the old one paused (made here,
+    // inside the tap, before anything waits).
+    freshAudioContext();
     const ctx = engine.ensureAudio();
     await wakeContext(ctx);
-    const r = { ctx, startCtx: ctx.currentTime + 0.08, startBeat: start, next: firstAt(start) };
+    const r = { ctx, t0: performance.now() + 60, startBeat: start, next: firstAt(start) };
     run.current = r;
-    const beatAt = (t) => r.startBeat + (t - r.startCtx) / secPerBeat();
+    const beatNow = () => r.startBeat + (performance.now() - r.t0) / 1000 / secPerBeat();
+    r.beatNow = beatNow;
     r.timer = setInterval(() => {
-      const horizon = ctx.currentTime + LOOKAHEAD_S;
       const span = loopBeats(settings.current.loop);
-      for (let guard = 0; guard < 4; guard++) {
-        const until = beatAt(horizon);
-        const stopAt = span ? Math.min(until, span[1]) : until;
-        while (r.next < notes.length && notes[r.next].at <= stopAt && !(span && notes[r.next].at >= span[1] - 0.001)) {
-          const n = notes[r.next];
-          r.next += 1;
-          const { hands: h } = settings.current;
-          if (h !== 'both' && n.h !== h) continue;
-          const when = Math.max(ctx.currentTime, r.startCtx + (n.at - r.startBeat) * secPerBeat());
-          const dur = Math.min(n.d, span ? span[1] - n.at : n.d) * secPerBeat();
-          n.midis.forEach((m) => sound(ctx, m, when, dur, n.h === 'L' ? 0.55 : 0.7));
-        }
-        // Looping: at the loop's end, back to its start.
-        if (span && until >= span[1]) {
-          r.startCtx += (span[1] - r.startBeat) * secPerBeat();
-          r.startBeat = span[0];
-          r.next = firstAt(span[0]);
-        } else break;
+      let now = beatNow();
+      // Looping: at the loop's end, back to its start.
+      if (span && now >= span[1]) {
+        r.t0 = performance.now() - ((now - span[1]) * secPerBeat() * 1000);
+        r.startBeat = span[0];
+        r.next = firstAt(span[0]);
+        now = beatNow();
       }
-    }, 25);
+      while (r.next < notes.length && notes[r.next].at <= now + 0.001 && !(span && notes[r.next].at >= span[1] - 0.001)) {
+        const n = notes[r.next];
+        r.next += 1;
+        // A note more than a beat late (the phone was busy): skipped.
+        if (now - n.at > 1) continue;
+        const { hands: h } = settings.current;
+        if (h !== 'both' && n.h !== h) continue;
+        const dur = Math.min(n.d, span ? span[1] - n.at : n.d) * secPerBeat();
+        n.midis.forEach((m) => sound(ctx, m, 0, dur, n.h === 'L' ? 0.55 : 0.7));
+      }
+    }, 10);
     const tick = () => {
       if (run.current !== r) return;
-      const b = beatAt(ctx.currentTime);
+      const b = beatNow();
       if (b >= length + 0.5) {
         stop();
         setPlaying(false);
@@ -419,6 +465,19 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
   function pause() {
     stop();
     setPlaying(false);
+  }
+
+  // A new speed, at once and without a break: the music carries on from
+  // the beat it's on.
+  function changeSpeed(value) {
+    const next = Math.round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, value)) * 100) / 100;
+    const r = run.current;
+    if (r?.beatNow) {
+      r.startBeat = r.beatNow();
+      r.t0 = performance.now();
+    }
+    settings.current = { ...settings.current, speed: next };
+    setSpeed(next);
   }
 
   // Carry on at once with a new speed or loop.
@@ -477,6 +536,11 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
         }}
       />
       {problem && <p className="sheets-problem">{problem}</p>}
+      {current && !piece.data.pages[current.pi]?.image && (
+        <button className="pill-btn-secondary pill-btn-full" onClick={() => onAddPhoto(current.pi)}>
+          Add the page photo
+        </button>
+      )}
       {current && (
         <PageView
           page={piece.data.pages[current.pi]}
@@ -502,6 +566,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
         aria-label="Measure"
         onChange={(e) => goToBar(Number(e.target.value))}
       />
+      <ScoreView notes={notes} bars={bars} bar={bar} barEnd={barEnd} pos={pos} hands={hands} beats={barLength(piece.data.pages[current?.pi ?? 0] || {})} />
       <PianoKeys low={low} high={high} lit={lit} />
       <div className="sheet-controls">
         <button className="pill-btn-secondary" onClick={() => goToBar(loop ? loop.from : 0)} aria-label="Back to the start">
@@ -511,23 +576,28 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
           {playing ? 'Pause' : '▶︎ Play'}
         </button>
       </div>
-      <div className="sheet-row">
-        <span className="sheet-label">Speed</span>
-        <div className="sheet-choices" role="radiogroup" aria-label="Speed">
-          {SPEEDS.map((s) => (
-            <button
-              key={s}
-              role="radio"
-              aria-checked={speed === s}
-              className={`sheet-choice${speed === s ? ' sheet-choice-on' : ''}`}
-              onClick={() => {
-                setSpeed(s);
-                restartWith({ speed: s });
-              }}
-            >
-              {s === 1 ? 'Normal' : `${Math.round(s * 100)}%`}
-            </button>
-          ))}
+      <div className="sheet-speed">
+        <div className="sheet-speed-head">
+          <span className="sheet-label">Speed</span>
+          <b>{Math.round(speed * 100)}%</b>
+        </div>
+        <div className="metronome-row">
+          <button className="practice-step" onClick={() => changeSpeed(speed - 0.05)} disabled={speed <= MIN_SPEED + 0.001} aria-label="Slower">
+            −
+          </button>
+          <input
+            className="metronome-slider sheet-speed-slider"
+            type="range"
+            min={MIN_SPEED * 100}
+            max={MAX_SPEED * 100}
+            step="5"
+            value={Math.round(speed * 100)}
+            onChange={(e) => changeSpeed(Number(e.target.value) / 100)}
+            aria-label="Speed"
+          />
+          <button className="practice-step" onClick={() => changeSpeed(speed + 0.05)} disabled={speed >= MAX_SPEED - 0.001} aria-label="Faster">
+            +
+          </button>
         </div>
       </div>
       <div className="sheet-row">
@@ -600,7 +670,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onRename, onCh
           piece={piece}
           onPlay={(midi) => {
             const ctx = engine.ensureAudio();
-            wakeContext(ctx).then(() => sound(ctx, midi, ctx.currentTime + 0.02, 0.8, 0.8));
+            wakeContext(ctx).then(() => sound(ctx, midi, 0, 0.8, 0.8));
           }}
           onChange={changeNote}
           onClose={() => setFixing(false)}
@@ -650,7 +720,9 @@ function PageView({ page, bars, pi, current, loop, onTapMeasure }) {
   useEffect(() => {
     let alive = true;
     setUrl(null);
-    if (page?.image) sheetImageUrl(page.image).then((u) => alive && setUrl(u));
+    // A page photo saved with the piece itself (data:...), or kept in storage.
+    if (page?.image?.startsWith('data:')) setUrl(page.image);
+    else if (page?.image) sheetImageUrl(page.image).then((u) => alive && setUrl(u));
     return () => {
       alive = false;
     };
@@ -751,6 +823,105 @@ function NoteFixer({ bar, notes, onPlay, onChange, onClose }) {
         </div>
       )}
     </div>
+  );
+}
+
+// The music on a staff: this measure and the next, right hand on the
+// upper staff and left hand on the lower one (in treble clef when its
+// notes are all from middle C up, as on the page). The notes sounding now
+// are colored like their keys (blue right, orange left) with their letter;
+// a line follows the beat.
+const LETTER_STEP = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const stepOf = (name) => LETTER_STEP[name[0]] + 7 * Number(name.slice(-1));
+const E4 = stepOf('E4');
+const G2 = stepOf('G2');
+function ScoreView({ notes, bars, bar, barEnd, pos, hands, beats }) {
+  if (!bars.length) return null;
+  const W = 360;
+  const half = 4;
+  const staves = { R: 84, L: 164 }; // bottom line of each staff
+  const shown = [bar, bar + 1].filter((i) => i < bars.length);
+  const mw = (W - 16) / 2;
+  const colorOf = (h) => (h === 'L' ? '#ff922b' : '#4c6ef5');
+  const parts = [];
+  shown.forEach((bi, k) => {
+    const x0 = 8 + k * mw;
+    const start = bars[bi].at;
+    const end = barEnd(bi);
+    const inner0 = x0 + 14;
+    const innerW = mw - 24;
+    const xAt = (beat) => inner0 + ((beat - start) / Math.max(beats, end - start)) * innerW;
+    const mine = notes.filter((n) => n.at >= start - 0.001 && n.at < end - 0.001);
+    const lowTreble = mine.filter((n) => n.h === 'L').every((n) => n.midis.every((m) => m >= 60));
+    const bottomStep = { R: E4, L: lowTreble ? E4 : G2 };
+    // Barlines and the measure number.
+    parts.push(<line key={`bl${bi}`} x1={x0 + mw} y1={staves.R - 32} x2={x0 + mw} y2={staves.L} stroke="#1d2140" strokeWidth="1" />);
+    parts.push(
+      <text key={`mn${bi}`} x={x0 + 4} y={12} fontSize="9" fill="#8a94a8">
+        {bars[bi].m}
+      </text>,
+    );
+    parts.push(
+      <text key={`cl${bi}`} x={x0 + 3} y={staves.L - 36} fontSize="7" fill="#8a94a8">
+        {lowTreble ? 'treble' : 'bass'}
+      </text>,
+    );
+    mine.forEach((n, ni) => {
+      const x = xAt(n.at);
+      const now = n.at <= pos + 0.001 && pos < n.at + n.d && (hands === 'both' || n.h === hands);
+      const past = n.at + n.d <= pos;
+      const fill = now ? colorOf(n.h) : past ? '#9aa3b5' : '#1d2140';
+      const bottomY = staves[n.h];
+      const ys = n.names.map((name) => bottomY - (stepOf(name) - bottomStep[n.h]) * half);
+      n.names.forEach((name, j) => {
+        const step = stepOf(name) - bottomStep[n.h];
+        const y = ys[j];
+        // Ledger lines below or above the staff.
+        for (let l = -2; l >= step; l -= 2) parts.push(<line key={`lb${bi}-${ni}-${j}-${l}`} x1={x - 7} x2={x + 7} y1={bottomY - l * half} y2={bottomY - l * half} stroke="#1d2140" strokeWidth="1" />);
+        for (let l = 10; l <= step; l += 2) parts.push(<line key={`la${bi}-${ni}-${j}-${l}`} x1={x - 7} x2={x + 7} y1={bottomY - l * half} y2={bottomY - l * half} stroke="#1d2140" strokeWidth="1" />);
+        const acc = name.slice(1, -1);
+        if (acc) parts.push(<text key={`ac${bi}-${ni}-${j}`} x={x - 12} y={y + 3} fontSize="10" fill={fill}>{acc.replace(/#/g, '♯').replace(/b/g, '♭')}</text>);
+        parts.push(
+          <ellipse
+            key={`nh${bi}-${ni}-${j}`}
+            cx={x}
+            cy={y}
+            rx="4.6"
+            ry="3.4"
+            transform={`rotate(-20 ${x} ${y})`}
+            fill={n.d >= 2 ? '#fff' : fill}
+            stroke={fill}
+            strokeWidth="1.4"
+          />,
+        );
+        if (now) parts.push(<text key={`nm${bi}-${ni}-${j}`} x={x + 7} y={y - 4} fontSize="8.5" fontWeight="700" fill={fill}>{name.slice(0, -1).replace('#', '♯').replace(/b/, '♭')}</text>);
+      });
+      // One stem per note or chord: up for the right hand, down for the left.
+      const top = Math.min(...ys);
+      const low = Math.max(...ys);
+      if (n.d < 4) {
+        parts.push(
+          n.h === 'R' ? (
+            <line key={`st${bi}-${ni}`} x1={x + 4.3} x2={x + 4.3} y1={low} y2={top - 22} stroke={fill} strokeWidth="1.1" />
+          ) : (
+            <line key={`st${bi}-${ni}`} x1={x - 4.3} x2={x - 4.3} y1={top} y2={low + 22} stroke={fill} strokeWidth="1.1" />
+          ),
+        );
+      }
+    });
+    // The beat line.
+    if (pos >= start && pos < end) parts.push(<line key="now" x1={xAt(pos)} x2={xAt(pos)} y1={14} y2={staves.L + 30} stroke="#fab005" strokeWidth="2" opacity="0.7" />);
+  });
+  const lines = [];
+  ['R', 'L'].forEach((h) => {
+    for (let l = 0; l < 5; l++) lines.push(<line key={`${h}${l}`} x1="8" x2={W - 8} y1={staves[h] - l * 8} y2={staves[h] - l * 8} stroke="#1d2140" strokeWidth="0.8" />);
+  });
+  return (
+    <svg className="sheet-score" viewBox={`0 0 ${W} 206`} role="img" aria-label="The notes on the staff">
+      <line x1="8" x2="8" y1={staves.R - 32} y2={staves.L} stroke="#1d2140" strokeWidth="1.4" />
+      {lines}
+      {parts}
+    </svg>
   );
 }
 

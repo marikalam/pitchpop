@@ -7,6 +7,7 @@ import ProgressDots from './ProgressDots.jsx';
 import Icon from './Icon.jsx';
 import Rainbow from './Rainbow.jsx';
 import { SpeakerIcon } from './icons.jsx';
+import { recordNote } from './noteStats.js';
 
 // Single notes: the level after the white-key chord colors (set per player
 // in Players & colors), as Part 2 of Pitch Practice: after the usual round
@@ -84,6 +85,8 @@ export default function SingleNotes({
   // Where to keep a round left part way (localStorage), so opening it
   // again carries on at the next question with the same score.
   saveKey = null,
+  // Whose notes these are (noteStats.js: the Progress page, Note twins).
+  playerId = null,
 }) {
   const [saved] = useState(() => {
     if (!saveKey) return null;
@@ -103,6 +106,9 @@ export default function SingleNotes({
   const [correctCount, setCorrectCount] = useState(saved?.correctCount || 0);
   const [outcomes, setOutcomes] = useState(saved?.outcomes || {});
   const [done, setDone] = useState(false);
+  // The warm-up keyboard before the round: tap a key to hear it.
+  const [warm, setWarm] = useState(false);
+  const [warmKey, setWarmKey] = useState(null);
   const item = queue[roundIndex];
   const isChord = item.type === 'chord';
   const target = isChord ? null : item.k;
@@ -122,13 +128,13 @@ export default function SingleNotes({
     play();
   }
 
-  // Each new note plays by itself.
+  // Each new note plays by itself (not while warming up).
   useEffect(() => {
-    if (done) return undefined;
+    if (done || warm) return undefined;
     const id = setTimeout(hear, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roundIndex, queue, done]);
+  }, [roundIndex, done, warm]);
 
   useEffect(() => () => newSound(), []);
 
@@ -148,7 +154,26 @@ export default function SingleNotes({
     if (answered) return;
     const correct = isChord ? k === item.color.name : k === target;
     setAnswered({ key: k, correct });
+    const firstTry = !(roundIndex in outcomes);
     setOutcomes((o) => ({ ...o, [roundIndex]: correct }));
+    if (!isChord && firstTry) {
+      const keyName = (i) => `${KEYS[i].letter}${KEYS[i].octave}`;
+      recordNote(playerId, keyName(target), keyName(k));
+      // Missed: the same note comes back a few questions later, to try
+      // again while it's fresh.
+      if (!correct) {
+        setQueue((q) => {
+          for (let j = roundIndex + 3; j <= Math.min(q.length - 1, roundIndex + 5); j++) {
+            if (q[j].type !== 'note' || q[j].again) continue;
+            if (q[j - 1]?.k === item.k || q[j + 1]?.k === item.k) continue;
+            const nextQ = [...q];
+            nextQ[j] = { type: 'note', k: item.k, again: true };
+            return nextQ;
+          }
+          return q;
+        });
+      }
+    }
     const soundId = newSound();
     if (correct) {
       playCorrectChime();
@@ -247,10 +272,67 @@ export default function SingleNotes({
   const rightName = isChord ? cap(item.color.name) : name(target);
   const pickedName = answered && (isChord ? cap(answered.key) : name(answered.key));
 
+  const noAnswers = !Object.keys(outcomes).length && !answered;
+  if (warm) {
+    return (
+      <div className="ns-screen sn-screen">
+        {part && <span className="sn-part">{t(part)}</span>}
+        <h2 className="screen-title ns-title">{t('Warm up: hear each note')}</h2>
+        <p className="screen-sub">{t('Tap the keys and listen. Start the round when you’re ready.')}</p>
+        <p className={`sn-warm-name${warmKey === null ? '' : ' sn-warm-name-on'}`} aria-live="polite">
+          {warmKey === null ? ' ' : name(warmKey)}
+        </p>
+        <div className="tn-piano ns-piano sn-piano">
+          {KEYS.map((k, i) => (
+            <button
+              key={i}
+              className={`tn-key ns-key-${k.letter}${warmKey === i ? ' ns-key-right' : ''}`}
+              onClick={() => {
+                newSound();
+                setWarmKey(i);
+                engine.playPitch(k.letter, k.octave);
+              }}
+              aria-label={name(i)}
+            >
+              <span className="tn-key-letter">{k.letter}</span>
+            </button>
+          ))}
+          {KEYS.map((k, i) =>
+            BLACK_AFTER.includes(k.letter) && i < KEYS.length - 1 ? (
+              <span key={`${i}#`} className="tn-black ns-black" style={{ '--k': i + 1 }} aria-hidden="true" />
+            ) : null,
+          )}
+        </div>
+        <button
+          className="pill-btn-primary pill-btn-full sn-warm-go"
+          onClick={() => {
+            newSound();
+            setWarm(false);
+            setWarmKey(null);
+          }}
+        >
+          {t('Start the round')} →
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="ns-screen sn-screen">
       <ProgressDots current={roundIndex + 1} total={rounds} outcomes={outcomes} />
       {part && <span className="sn-part">{t(part)}</span>}
+      {noAnswers && roundIndex === 0 && (
+        <button
+          className="sn-warm-link"
+          onClick={() => {
+            newSound();
+            setWarm(true);
+          }}
+        >
+          <Icon name="keys" /> {t('Warm up first: hear each note')}
+        </button>
+      )}
+      {item.again && !answered && <span className="sn-again">{t('This one came back: try it again!')}</span>}
       <h2 className="screen-title ns-title">{t(isChord ? 'Which color is this chord?' : 'What note did you hear?')}</h2>
       {/* Like Pitch Practice: tap the rainbow to hear it again. */}
       <button
@@ -339,6 +421,157 @@ export default function SingleNotes({
             {t('Next')} →
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Note twins: the two notes a player mixed up most this week (noteStats.js),
+// on their own: one of the two plays, they tap it, until 10 in a row (or 30
+// tries). Only the two keys can be tapped. pair: key names ('E4', 'F4').
+const TWIN_GOAL = 10;
+const TWIN_MAX = 30;
+export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, stickerSlot }) {
+  const ks = pair.map((n) => KEYS.findIndex((k) => `${k.letter}${k.octave}` === n)).filter((i) => i >= 0);
+  const pick = (prev) => {
+    // Never the same one more than three times running.
+    const last = prev.slice(-3);
+    if (last.length === 3 && last.every((x) => x === last[0])) return ks.find((x) => x !== last[0]);
+    return ks[Math.floor(Math.random() * ks.length)];
+  };
+  const [history, setHistory] = useState(() => [pick([])]);
+  const [streak, setStreak] = useState(0);
+  const [best, setBest] = useState(0);
+  const [tries, setTries] = useState(0);
+  const [right, setRight] = useState(0);
+  const [answered, setAnswered] = useState(null);
+  const [done, setDone] = useState(false);
+  const target = history[history.length - 1];
+  const name = (k) => (k === 0 ? t('middle C') : k === KEYS.length - 1 ? t('high C') : noteText(KEYS[k].letter));
+  const play = (k = target) => engine.playPitch(KEYS[k].letter, KEYS[k].octave);
+
+  useEffect(() => {
+    if (done) return undefined;
+    const id = setTimeout(() => {
+      newSound();
+      play();
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history.length, done]);
+  useEffect(() => () => newSound(), []);
+
+  function answer(k) {
+    if (answered || done) return;
+    const correct = k === target;
+    newSound();
+    if (correct) playCorrectChime();
+    else playWrongBuzz();
+    const nextStreak = correct ? streak + 1 : 0;
+    const nextTries = tries + 1;
+    setAnswered({ key: k, correct });
+    setStreak(nextStreak);
+    setBest((b) => Math.max(b, nextStreak));
+    setTries(nextTries);
+    if (correct) setRight((r) => r + 1);
+    // A miss: hear both, the one tapped and then the right one.
+    if (!correct) {
+      later(() => play(k), 500);
+      later(() => play(target), 1500);
+    }
+    later(
+      () => {
+        if (nextStreak >= TWIN_GOAL || nextTries >= TWIN_MAX) {
+          setDone(true);
+          onComplete?.(right + (correct ? 1 : 0), nextTries);
+          return;
+        }
+        setAnswered(null);
+        setHistory((h) => [...h, pick(h)]);
+      },
+      correct ? 1100 : 2800,
+    );
+  }
+
+  if (done) {
+    const won = best >= TWIN_GOAL;
+    return (
+      <div className="complete-wrap">
+        <div className="complete-emoji">
+          <Icon name={won ? 'party' : 'target'} />
+        </div>
+        <h2 className="screen-title">{won ? t('10 in a row!') : t('Good practice!')}</h2>
+        <p className="screen-sub">
+          {t('{a} or {b}: best {best} in a row.', { a: name(ks[0]), b: name(ks[1]), best })}
+        </p>
+        {(stickerSlot || ((then) => then))(
+          <button
+            className="pill-btn-primary"
+            onClick={() => {
+              setHistory([pick([])]);
+              setStreak(0);
+              setBest(0);
+              setTries(0);
+              setRight(0);
+              setAnswered(null);
+              setDone(false);
+            }}
+          >
+            {t('Play again')} →
+          </button>,
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="ns-screen sn-screen">
+      <span className="sn-part">{t('Note twins')}</span>
+      <h2 className="screen-title ns-title">{t('{a} or {b}?', { a: name(ks[0]), b: name(ks[1]) })}</h2>
+      <button
+        className="rainbow-play-wrap rainbow-play-wrap-compact sn-rainbow"
+        onClick={() => {
+          newSound();
+          play();
+        }}
+        aria-label="Hear the note again"
+      >
+        <Rainbow colors={rainbowColors} activeName={null} visible pretty />
+        <span className="rainbow-center-btn">
+          <SpeakerIcon />
+        </span>
+      </button>
+      <div className="ns-answer">
+        <p className={`note-feedback-text ns-key-prompt${answered ? (answered.correct ? ' note-feedback-correct' : '') : ' ns-key-prompt-ask'}`} aria-live="polite">
+          {answered
+            ? answered.correct
+              ? t('Yes! {n} in a row', { n: streak })
+              : t('That was {right}. Listen: {picked}, then {right}.', { right: name(target), picked: name(answered.key) })
+            : t('{n} in a row · get to 10', { n: streak })}
+        </p>
+        <div className="tn-piano ns-piano sn-piano">
+          {KEYS.map((k, i) => {
+            const on = ks.includes(i);
+            const isRight = answered && i === target;
+            const isWrong = answered && !answered.correct && i === answered.key;
+            return (
+              <button
+                key={i}
+                className={`tn-key ns-key-${k.letter}${isRight ? ' ns-key-right' : ''}${isWrong ? ' tn-key-wrong' : ''}${on ? '' : ' sn-key-off'}`}
+                onClick={() => on && answer(i)}
+                disabled={!on || !!answered}
+                aria-label={name(i)}
+              >
+                <span className="tn-key-letter">{k.letter}</span>
+              </button>
+            );
+          })}
+          {KEYS.map((k, i) =>
+            BLACK_AFTER.includes(k.letter) && i < KEYS.length - 1 ? (
+              <span key={`${i}#`} className="tn-black ns-black" style={{ '--k': i + 1 }} aria-hidden="true" />
+            ) : null,
+          )}
+        </div>
       </div>
     </div>
   );

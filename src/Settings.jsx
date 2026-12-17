@@ -5,7 +5,6 @@ import { firstDay, streakFor } from './streak.js';
 import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
 import { setTypesNotes, typesNotes } from './typeNotes.js';
 import { inSingleNotes, inTinyTots, setSingleNotes, setSingleNotesStyle, setTinyTots } from './tinyTots.js';
-import { setVoiceLang, voiceLang } from './voiceLang.js';
 import { takeExpiredEmailLink } from './appLink.js';
 import {
   CLEF_MODES,
@@ -216,7 +215,6 @@ export function PlayerSettingsCard({
     setSingleNotes(profile.id, next === 'parts');
     setSingleNotesStyle(profile.id, 'parts');
   }
-  const [voice, setVoice] = useState(() => voiceLang(profile.id));
   const [readLetters, setReadLetters] = useState(() => readingLetters(profile.id));
   const [readClef, setReadClef] = useState(() => readingClef(profile.id));
   const [readLevel, setReadLevel] = useState(() => readingLevel(profile.id));
@@ -268,20 +266,6 @@ export function PlayerSettingsCard({
           onChange={(e) => onUpdate({ name: e.target.value })}
           aria-label={`${profile.name} name`}
         />
-        {/* The voice, small: tap to switch English / 日本語 (colors,
-            notes in ドレミ and results in Japanese). */}
-        <button
-          className="voice-pill"
-          type="button"
-          onClick={() => {
-            const next = voice === 'ja' ? 'en' : 'ja';
-            setVoice(next);
-            setVoiceLang(profile.id, next);
-          }}
-          aria-label={`Voice: ${voice === 'ja' ? 'Japanese' : 'English'}. Tap to switch.`}
-        >
-          <Icon name="speech" /> {voice === 'ja' ? '日本語' : 'EN'}
-        </button>
       </div>
       <PlayerHistory days={playDays} onSignIn={onSignIn} />
 

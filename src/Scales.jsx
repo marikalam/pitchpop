@@ -43,7 +43,7 @@ export function keyboardStart(lowest) {
   return WHITE_PCS.includes(((lowest % 12) + 12) % 12) ? lowest : lowest - 1;
 }
 
-export function Keyboard({ notes, rh, lh, active, range }) {
+export function Keyboard({ notes, rh = [], lh = [], active, range }) {
   const now = new Set([].concat(active ?? []));
   const W = 24;
   const H = 92;
@@ -65,7 +65,7 @@ export function Keyboard({ notes, rh, lh, active, range }) {
   const centerX = (midi) => (isBlack(midi) ? blackX(midi) + 7 : x0(midi) + W / 2);
   const width = whites.length * W;
   return (
-    <svg viewBox={`0 -46 ${width} ${H + 92}`} className="scale-keys" role="img" aria-label="The scale on a keyboard">
+    <svg viewBox={rh.length || lh.length ? `0 -46 ${width} ${H + 92}` : `0 -2 ${width} ${H + 4}`} className="scale-keys" role="img" aria-label="The scale on a keyboard">
       {whites.map((m) => (
         <rect
           key={m}

@@ -1,5 +1,5 @@
 import { noteText } from './i18n.js';
-import { audioContext, currentSound, isMuted, later, outputFor, playBuffer, soundOutput, wakeContext } from './soundBus.js';
+import { audioContext, currentSound, freshAudioContext, isMuted, later, outputFor, playBuffer, soundOutput, wakeContext } from './soundBus.js';
 import { freqMidi, loadPianoSamples, pianoSample } from './pianoSamples.js';
 
 // Sharps are for the Piano screen's black keys; everything else uses the
@@ -233,7 +233,15 @@ export class PianoEngine {
   }
 
   ensureAudio() {
-    this.ctx = audioContext();
+    // Inside a tap, a stuck context (after the app was closed and opened
+    // again) is swapped for a new one that plays.
+    let tap = false;
+    try {
+      tap = !!navigator.userActivation?.isActive;
+    } catch {
+      /* ignore */
+    }
+    this.ctx = tap ? freshAudioContext() : audioContext();
     return this.ctx;
   }
 

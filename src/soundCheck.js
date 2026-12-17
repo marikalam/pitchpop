@@ -21,16 +21,18 @@ export const isIPhoneWebsite =
 // button is 1/16).
 export const LOW_VOLUME = 0.07;
 
-// Calls onVolume(volume) now and whenever it changes (also after the app
-// comes back to the front). Returns a function that stops watching.
+// Calls onVolume(volume, live) now and whenever it changes (also after the
+// app comes back to the front). `live` is true for a change the phone just
+// reported (the volume buttons); a reading taken while PitchPop's sound is
+// idle can be out of date (the phone may report 0 with the volume up). Returns a function that stops watching.
 export function watchVolume(onVolume) {
   if (!DeviceVolume) return () => {};
   const read = () =>
     DeviceVolume.getVolume()
-      .then(({ volume }) => onVolume(volume))
+      .then(({ volume }) => onVolume(volume, false))
       .catch(() => {});
   read();
-  const listener = DeviceVolume.addListener('change', ({ volume }) => onVolume(volume));
+  const listener = DeviceVolume.addListener('change', ({ volume }) => onVolume(volume, true));
   const onVisible = () => {
     if (document.visibilityState === 'visible') read();
   };

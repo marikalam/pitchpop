@@ -118,9 +118,9 @@ function exerciseBar(ex, b) {
   return { label: `Bar ${b + 1} of ${list.length}`, notes: list[b], rh: fingers.rh, lh: fingers.lh };
 }
 
-// One bar: its keys on a keyboard with each hand's fingers (each key once),
-// the key sounding now lit, and the notes and fingers in order below (the
-// one sounding now, `activeIndex`, lit too).
+// One bar: its keys lit on a keyboard (the key sounding now brighter), and
+// the notes with each hand's fingers in order below (the one sounding now,
+// `activeIndex`, lit too).
 function BarView({ bar, active, activeIndex }) {
   const shift = 7 * Math.floor(Math.min(...bar.notes) / 7);
   const keys = [];
@@ -132,8 +132,6 @@ function BarView({ bar, active, activeIndex }) {
       <div className="hanon-pattern-title">{bar.label}</div>
       <Keyboard
         notes={keys.map((k) => ({ midi: positionMidi(k.pos - shift, 60) }))}
-        rh={keys.map((k) => k.rh)}
-        lh={keys.map((k) => k.lh)}
         active={active === undefined ? undefined : positionMidi(active - shift, 60)}
       />
       <table className="scales-table">
@@ -174,7 +172,7 @@ function BarView({ bar, active, activeIndex }) {
 
 export default function Hanon({ engine }) {
   const [choice, setChoice] = useState(loadChoice);
-  // What's playing: false, 'all' (the whole exercise) or 'part'.
+  // What's playing: false or 'all' (the whole exercise).
   const [playing, setPlaying] = useState(false);
   // The note sounding in the shown part: { bar, pos }.
   const [active, setActive] = useState(null);
@@ -259,15 +257,6 @@ export default function Hanon({ engine }) {
     playNotes('all', notes, true);
   }
 
-  function playPart() {
-    const notes = part.bars.flatMap((bar, b) =>
-      bar.chord
-        ? [{ rh: bar.notes, lh: bar.lhNotes, bar: b, pos: bar.notes[0] }]
-        : bar.notes.map((p, i) => ({ rh: [p], lh: [p], bar: b, pos: p, i })),
-    );
-    playNotes('part', notes, true);
-  }
-
   return (
     <div className="scales hanon">
       <p className="hanon-intro">
@@ -330,18 +319,11 @@ export default function Hanon({ engine }) {
             </button>
           ))}
         </div>
-        <div className="hanon-part-head">
-          <p className="hanon-part-text">{part.text}</p>
-          <button className="hanon-part-play" onClick={playPart}>
-            {playing === 'part' ? '■ Stop' : '▶\uFE0E Hear this part'}
-          </button>
-        </div>
+        <p className="hanon-part-text">{part.text}</p>
         {part.bars.map((bar, b) => (
           <BarView
             key={`${choice.n}-${partId}-${b}`}
             bar={bar}
-            active={playing === 'part' && active?.bar === b ? active.pos : undefined}
-            activeIndex={playing === 'part' && active?.bar === b ? active.i : undefined}
           />
         ))}
         <p className="scales-note">

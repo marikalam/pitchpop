@@ -83,5 +83,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>PitchPop uses the camera to take a photo of a page of sheet music, so it can play the notes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PitchPop opens a photo of a page of sheet music you pick, so it can play the notes.</string>
 </dict>
 </plist>

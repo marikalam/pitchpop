@@ -11,6 +11,11 @@ export function keepPortrait() {
   if (isNative) ScreenOrientation.lock({ orientation: 'portrait' }).catch(() => {});
 }
 
+// The piano: turned sideways for them (the phone doesn't need turning).
+export function lockLandscape() {
+  if (isNative) ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {});
+}
+
 export function allowRotation() {
   if (isNative) ScreenOrientation.unlock().catch(() => {});
 }

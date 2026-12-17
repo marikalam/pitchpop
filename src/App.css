@@ -2048,6 +2048,20 @@ body {
 }
 
 /* ---------- Piano (full screen, landscape) ---------- */
+.piano-screen.piano-turned {
+  /* Held upright: the keyboard drawn on its side (top of the keyboard at
+     the phone's right edge). */
+  inset: auto;
+  top: 0;
+  left: 100vw;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  padding: max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+}
 .piano-screen {
   position: fixed;
   inset: 0;
@@ -9732,3 +9746,40 @@ body:has(.newcolor) .brand-row {
   font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
   cursor: pointer;
 }
+.sheet-score { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 6px 16px -12px rgba(20, 30, 70, 0.5); }
+.sheet-speed { display: flex; flex-direction: column; gap: 8px; }
+.sheet-speed-head { display: flex; align-items: baseline; justify-content: space-between; }
+.sheet-speed-head b { font: 700 20px 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--ink); }
+.sheet-speed .metronome-row { display: flex; align-items: center; gap: 10px; }
+.sheet-speed-slider { flex: 1; }
+/* Single Notes: warm-up, a note coming back, Note twins' unused keys. */
+.sn-warm-link { appearance: none; align-self: center; border: none; background: #edf2ff; color: #364fc7; border-radius: 999px; padding: 6px 14px; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.sn-warm-name { margin: 0; min-height: 30px; text-align: center; font: 700 24px 'Fredoka', ui-rounded, system-ui, sans-serif; color: #364fc7; }
+.sn-warm-go { margin-top: 10px; }
+.sn-again { align-self: center; padding: 4px 12px; border-radius: 999px; background: #fff4e6; color: #a34d00; font: 600 13.5px 'IBM Plex Sans', sans-serif; }
+.tn-key.sn-key-off { opacity: 0.35; }
+.prog-note-name { flex: none; width: 74px; font-weight: 600; color: var(--ink); font-size: 14px; }
+.prog-note-tricky { color: #d9480f; }
+.prog-note-flag { color: #d9480f; font-weight: 700; font-size: 12px; }
+.prog-note-hint { margin: 6px 0 10px; font-size: 13px; }
+
+/* The header's practice buttons (HeaderPractice in PracticeBadge.jsx):
+   ▶ start / ⏸ pause, and ■ end while a practice is on. */
+.head-practice { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.head-practice-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8ce99a, #2f9e44);
+  box-shadow: 0 2px 8px rgba(23, 58, 102, 0.18);
+  color: #fff;
+  cursor: pointer;
+}
+.head-practice-btn.head-practice-running { background: linear-gradient(135deg, #74c0fc, #4c6ef5); }
+.head-practice-btn.head-practice-stop { background: #fff; color: #e03131; }
