@@ -58,6 +58,8 @@ import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statRoundDone } from './stats.js';
 import StatsScreen, { UsersCard } from './StatsScreen.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
+import PayingCard from './PayingCard.jsx';
+import ReviewsCard from './ReviewsCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
 import GiftsCard from './GiftsCard.jsx';
@@ -1921,7 +1923,14 @@ export default function App() {
               </button>
             ))}
           </div>
-          {statsApp === 'mathpop' ? <MathPopStats topicName={mathpopTopic} gradeName={mathpopGrade} /> : <StatsScreen />}
+          {statsApp === 'mathpop' ? (
+            <>
+              <PayingCard />
+              <MathPopStats topicName={mathpopTopic} gradeName={mathpopGrade} />
+            </>
+          ) : (
+            <StatsScreen />
+          )}
           {Capacitor.isNativePlatform() && (
             // Only the owner sees this page: try the paywall on this iPhone.
             <div className="try-pay">
@@ -2272,6 +2281,8 @@ export default function App() {
               <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
           {statsViewer && <UsersCard onOpenStats={() => setView('stats')} />}
           {statsViewer && <MoneyCard app="pitchpop" />}
+          {statsViewer && <ReviewsCard />}
+          {statsViewer && <PayingCard />}
           {statsViewer && <GiftsCard />}
             </>
           )}
