@@ -195,10 +195,13 @@ function announceState() {
 }
 
 export function audioContext() {
+  // Sound off: a silent stand-in (muteGuard.js) that never touches the
+  // phone's audio, so Spotify in the car keeps playing. Not kept.
+  if (muted) return new (window.AudioContext || window.webkitAudioContext)();
   // Every sound makes sure it plays out loud (silent switch or not): iOS
   // can put the setting back (a call, another app) while PitchPop waits.
   playOutLoud();
-  if (!shared || shared.state === 'closed') {
+  if (!shared || shared.state === 'closed' || shared.__silent) {
     shared = new (window.AudioContext || window.webkitAudioContext)();
     sharedBorn = performance.now();
     shared.addEventListener?.('statechange', announceState);
@@ -266,7 +269,22 @@ export function setMuted(on) {
   if (on) newSound();
   muted = on;
   setSoundOff(on);
-  if (shared && shared.state !== 'closed') (on ? shared.suspend() : shared.resume()).catch(() => {});
+  // Off: close the sound completely (and leave Now Playing), so the
+  // iPhone lets go of the audio and the car's Bluetooth. On: a new one is
+  // made with the next sound.
+  if (on && shared) {
+    shared.close().catch(() => {});
+    shared = null;
+    named = false;
+    try {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = null;
+        navigator.mediaSession.playbackState = 'none';
+      }
+    } catch {
+      /* ignore */
+    }
+  } else if (shared && shared.state !== 'closed') shared.resume().catch(() => {});
   announceState();
 }
 

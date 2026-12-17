@@ -74,7 +74,20 @@ if (typeof window !== 'undefined') {
       if (off) return Promise.resolve();
       return resume.apply(this, args);
     };
+    // While sound is off, the app gets a silent stand-in that never
+    // touches the phone's audio at all: even a paused real one can make
+    // iPhone switch audio on and grab the car's Bluetooth from Spotify.
+    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const Wrapped = function (...args) {
+      if (off && Offline) {
+        const quiet = new Offline(1, 2205, 22050);
+        Object.defineProperty(quiet, 'state', { get: () => 'suspended' });
+        quiet.__silent = true;
+        quiet.resume = () => Promise.resolve();
+        quiet.suspend = () => Promise.resolve();
+        quiet.close = () => Promise.resolve();
+        return quiet;
+      }
       const ctx = new Ctx(...args);
       contexts.add(ctx);
       // Some browsers start a context running on their own a moment later.
