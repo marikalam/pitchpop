@@ -34,7 +34,7 @@ import { typesNotes } from './typeNotes.js';
 import { buildSmartRound, checkPairFor, comebackQueue } from './smartRound.js';
 import Piano from './Piano.jsx';
 import PracticeMode, { readPracticeTimer, showTimerTab, startPracticeNow, stopPractice } from './PracticeMode.jsx';
-import PracticeBadge, { EndPracticeButton } from './PracticeBadge.jsx';
+import PracticeBadge, { EndPracticeButton, HeaderPractice } from './PracticeBadge.jsx';
 import MusicTheory from './MusicTheory.jsx';
 import MethodInfo from './MethodInfo.jsx';
 import Scales from './Scales.jsx';
@@ -364,6 +364,11 @@ function AppHeader({
           </button>
           <div className="nav-row-right">
             <SoundNotice />
+            {/* ▶ / ⏸ and ■ for the practice timer, on every screen but home
+                (which has its own big Start / Pause / End buttons). */}
+            {onOpenPractice && !hideProfile && user && (
+              <HeaderPractice profile={profile} nameOf={(id) => profiles.find((p) => p.id === id)?.name || ''} />
+            )}
             {onOpenPractice && <PracticeBadge onOpen={onOpenPractice} />}
           </div>
         </div>
@@ -1481,6 +1486,22 @@ export default function App() {
     if (view === 'practice') window.dispatchEvent(new Event('pitchpop-show-timer'));
     else openTool('practice');
   };
+
+  // The header's ■ button: end the practice the way the home page's End
+  // practice button does (Practice Mode's end screen saves the minutes).
+  const endFromHeaderRef = useRef(null);
+  endFromHeaderRef.current = (playerId) => {
+    if (playerId && playerId !== profile && profiles.some((p) => p.id === playerId)) {
+      changeProfile(playerId, true);
+    }
+    setEndPracticeOnOpen(true);
+    openPracticeFromBadge();
+  };
+  useEffect(() => {
+    const onEnd = (e) => endFromHeaderRef.current(e.detail);
+    window.addEventListener('pitchpop-end-practice', onEnd);
+    return () => window.removeEventListener('pitchpop-end-practice', onEnd);
+  }, []);
 
   // The screen PitchPop was on when it went into the background, saved
   // then so it can come back to it (Scales, Hanon...) even if the iPhone
