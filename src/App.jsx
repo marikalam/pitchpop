@@ -39,7 +39,7 @@ import MusicTheory from './MusicTheory.jsx';
 import MethodInfo from './MethodInfo.jsx';
 import Scales from './Scales.jsx';
 import Hanon from './Hanon.jsx';
-import { canViewStats, deleteCloudProfile, getUser, loadCloudProfiles, onAuthEvent, rememberedAccount, saveCloudProfile, signInFromLink } from './cloud.js';
+import { canViewStats, deleteCloudProfile, getUser, loadCloudProfiles, onAuthEvent, rememberedAccount, saveCloudProfile, saveFamilyPlace, signInFromLink } from './cloud.js';
 import { listenForAppLinks, listenForWidgetLinks } from './appLink.js';
 import { SoundNotice } from './SoundButton.jsx';
 import SoundOffButton from './SoundOffButton.jsx';
@@ -1488,6 +1488,21 @@ export default function App() {
     if (view === 'practice') window.dispatchEvent(new Event('pitchpop-show-timer'));
     else openTool('practice');
   };
+
+  // Roughly where this family plays from (time zone and region), for the
+  // owner's per-family stats.
+  useEffect(() => {
+    if (!cloudUser?.id) return;
+    const platform = !Capacitor.isNativePlatform()
+      ? 'web'
+      : Math.min(window.screen.width, window.screen.height) >= 600
+        ? 'ipad'
+        : 'iphone';
+    const version = Capacitor.isNativePlatform()
+      ? CapacitorApp.getInfo().then((i) => `${i.version} (${i.build})`).catch(() => null)
+      : Promise.resolve(null);
+    version.then((v) => saveFamilyPlace(cloudUser.id, platform, v));
+  }, [cloudUser?.id]);
 
   // The header's ■ button: end the practice the way the home page's End
   // practice button does (Practice Mode's end screen saves the minutes).

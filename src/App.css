@@ -9783,3 +9783,9 @@ body:has(.newcolor) .brand-row {
 }
 .head-practice-btn.head-practice-running { background: linear-gradient(135deg, #74c0fc, #4c6ef5); }
 .head-practice-btn.head-practice-stop { background: #fff; color: #e03131; }
+
+/* Stats: each family, tap for its players (StatsScreen.jsx FamilyDetails). */
+.stats-family-head { appearance: none; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; border: none; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stats-players { list-style: none; margin: 8px 0 4px; padding: 0 0 0 10px; border-left: 3px solid #dbe4ff; display: flex; flex-direction: column; gap: 10px; }
+.stats-player { display: flex; flex-direction: column; gap: 1px; font-size: 14px; color: var(--ink-dim); }
+.stats-player b { color: var(--ink); font-size: 15px; }
