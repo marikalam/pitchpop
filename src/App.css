@@ -9763,26 +9763,6 @@ body:has(.newcolor) .brand-row {
 .prog-note-flag { color: #d9480f; font-weight: 700; font-size: 12px; }
 .prog-note-hint { margin: 6px 0 10px; font-size: 13px; }
 
-/* The header's practice buttons (HeaderPractice in PracticeBadge.jsx):
-   ▶ start / ⏸ pause, and ■ end while a practice is on. */
-.head-practice { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.head-practice-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #8ce99a, #2f9e44);
-  box-shadow: 0 2px 8px rgba(23, 58, 102, 0.18);
-  color: #fff;
-  cursor: pointer;
-}
-.head-practice-btn.head-practice-running { background: linear-gradient(135deg, #74c0fc, #4c6ef5); }
-.head-practice-btn.head-practice-stop { background: #fff; color: #e03131; }
 
 /* Stats: each family, tap for its players (StatsScreen.jsx FamilyDetails). */
 .stats-family-head { appearance: none; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; border: none; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
