@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadAppleSales, loadMoneyProgress, loadStats, loadStoreStats } from "./cloud.js";
+import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadStats, loadStoreStats } from "./cloud.js";
 
 // PitchPop stats (Account -> PitchPop stats, for the accounts listed in
 // supabase/pitchpop_stats.sql): how much the app is used, added up from
@@ -287,27 +287,97 @@ function shortDate(iso) {
     : "–";
 }
 
-// The family accounts: email, when they joined, last sign-in, players.
-function Families({ families }) {
+// "America/Los_Angeles" -> "Los Angeles"; with the region: "Los Angeles · US".
+function placeName(place) {
+  if (!place) return null;
+  const city = (place.timeZone || "").split("/").pop().replace(/_/g, " ");
+  return [city, place.region && countryName(place.region)].filter(Boolean).join(" · ") || null;
+}
+
+const DEVICE = { iphone: "iPhone", ipad: "iPad", web: "Website" };
+
+function ago(iso) {
+  if (!iso) return "never";
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
+
+function hours(minutes) {
+  if (!minutes) return "0 min";
+  return minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 6) / 10} h`;
+}
+
+// Each family account: where from (time zone and region), the device, and
+// for each player rounds, accuracy, practice time, days played, stickers
+// and when they last played. Tap a family to see its players. Other
+// families' children show as Player 1, 2... (supabase/family_details.sql)
+function FamilyDetails() {
+  const [families, setFamilies] = useState(undefined);
+  const [open, setOpen] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadFamilyStats().then((f) => live && setFamilies(f));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (families === undefined) return null;
+  if (!families) return null;
+  const places = {};
+  families.forEach((f) => {
+    const k = (f.place?.region && countryName(f.place.region)) || (f.place ? "Region not set" : "Not known yet");
+    places[k] = (places[k] || 0) + 1;
+  });
   return (
-    <section className="stats-card">
-      <h3 className="stats-card-title">Family accounts ({families.length})</h3>
-      {families.length === 0 ? (
-        <p className="stats-empty">Nothing yet</p>
-      ) : (
+    <>
+      <BarList title="Families by region" rows={sortedRows(places)} />
+      <section className="stats-card">
+        <h3 className="stats-card-title">Each family ({families.length})</h3>
+        <p className="stats-note">Most recently active first. Tap one to see its players. Where they&rsquo;re from shows after they next open the app.</p>
         <ul className="stats-families">
-          {families.map((f) => (
-            <li key={f.email} className="stats-family">
-              <span className="stats-family-email">{f.email}</span>
-              <span className="stats-family-meta">
-                Joined {shortDate(f.joined)} · last in {shortDate(f.lastSignIn)}{" "}
-                · {f.players} {f.players === 1 ? "player" : "players"}
-              </span>
-            </li>
-          ))}
+          {families.map((f) => {
+            const where = placeName(f.place);
+            const isOpen = open === f.email;
+            return (
+              <li key={f.email} className="stats-family">
+                <button type="button" className="stats-family-head" onClick={() => setOpen(isOpen ? null : f.email)} aria-expanded={isOpen}>
+                  <span className="stats-family-email">{f.email}</span>
+                  <span className="stats-family-meta">
+                    {where || "Place not known yet"}
+                    {f.place?.platform ? ` · ${DEVICE[f.place.platform] || f.place.platform}` : ""}
+                    {f.place?.version ? ` ${f.place.version}` : ""}
+                  </span>
+                  <span className="stats-family-meta">
+                    Joined {shortDate(f.joined)} · played {ago(f.lastActive)} · {f.players.length} {f.players.length === 1 ? "player" : "players"}
+                  </span>
+                </button>
+                {isOpen && (
+                  <ul className="stats-players">
+                    {f.players.map((p) => (
+                      <li key={p.name} className="stats-player">
+                        <b>{p.name}</b>
+                        <span>
+                          {p.rounds7} rounds this week · {p.rounds} recent rounds
+                          {p.answered ? ` · ${Math.round((p.correct / p.answered) * 100)}% right` : ""}
+                        </span>
+                        <span>
+                          Practice: {hours(p.minutes7)} this week · {hours(p.minutes)} in all ({p.practices} {p.practices === 1 ? "time" : "times"})
+                        </span>
+                        <span>
+                          {p.daysPlayed} days played · {p.stickers} stickers · last played {ago(p.lastActive)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
-      )}
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -701,7 +771,7 @@ export default function StatsScreen() {
             title="Language"
             rows={sortedRows(stats.languages, LANG_NAMES)}
           />
-          <Families families={stats.families || []} />
+          <FamilyDetails />
         </>
       )}
       </div>
