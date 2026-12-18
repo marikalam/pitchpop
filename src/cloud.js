@@ -406,9 +406,11 @@ export async function claimLivePractice(profileId, device, state, takeOver) {
 export async function sendStatEvents(events) {
   try {
     const { error } = await supabase.from('pitchpop_events').insert(events);
-    return !error;
+    if (!error) return 'sent';
+    // Postgres data errors (22..., 23...) and PostgREST request errors.
+    return /^(22|23|PGRST1)/.test(error.code || '') ? 'refused' : 'offline';
   } catch {
-    return false;
+    return 'offline';
   }
 }
 
