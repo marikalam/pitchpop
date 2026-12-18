@@ -78,7 +78,19 @@ begin
   if not pitchpop_can_view_stats() then
     raise exception 'not allowed';
   end if;
-  with ev as (select * from pitchpop_events where day >= since)
+  -- Users are devices that played. A website "opened" only counts when it
+  -- came in together with a finished round (stats.js sends them in one go,
+  -- so they share the same time): before 18 Dec 2026 the website sent
+  -- "opened" as soon as the page loaded, so link previews, bots and quick
+  -- bounces were counted as users. Those website "opened"s aren't counted.
+  -- The iPhone and iPad app's "opened" counts as before.
+  with pe as (
+    select * from pitchpop_events x
+    where not (x.event = 'open' and x.platform = 'web' and not exists (
+      select 1 from pitchpop_events r
+      where r.event = 'round' and r.platform = 'web' and r.at = x.at))
+  ),
+  ev as (select * from pe where day >= since)
   select jsonb_build_object(
     'since', since,
     'totals', (
@@ -91,11 +103,11 @@ begin
         'answered', coalesce(sum(total) filter (where event = 'round'), 0)
       ) from ev
     ),
-    'allTimeInstalls', (select count(*) from pitchpop_events where event = 'open' and new_install),
+    'allTimeInstalls', (select count(*) from pe where event = 'open' and new_install),
     -- All-time totals for the Downloads card in Players & colors.
     'allTime', jsonb_build_object(
-      'appInstalls', (select count(*) from pitchpop_events where event = 'open' and new_install and platform <> 'web'),
-      'webVisitors', (select count(*) from pitchpop_events where event = 'open' and new_install and platform = 'web'),
+      'appInstalls', (select count(*) from pe where event = 'open' and new_install and platform <> 'web'),
+      'webVisitors', (select count(*) from pe where event = 'open' and new_install and platform = 'web'),
       'accounts', (select count(*) from auth.users),
       'families', (select count(distinct owner_id) from pitchpop_profiles)
     ),
