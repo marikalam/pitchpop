@@ -9807,3 +9807,8 @@ body:has(.newcolor) .brand-row {
 @media (prefers-reduced-motion: reduce) {
   .home-hero-sticker > * { animation: none; }
 }
+
+/* Sign-up: first and last name side by side. */
+.auth-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-name-row .auth-field { min-width: 0; }
+.auth-name-row input { width: 100%; box-sizing: border-box; }
