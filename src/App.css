@@ -5772,9 +5772,27 @@ body {
   background: linear-gradient(135deg, #ff8787, #e8590c);
   box-shadow: 0 10px 20px -12px #e8590c;
 }
-/* On a smaller iPhone, "End · 12 min", so Pause, End and Stickers fit. */
-@media (max-width: 385px) {
+/* "End · 12 min" (not "End practice"), so Pause, End and Stickers (with
+   its waiting-sticker badge) always fit in one row on a phone. */
+.home-end-word {
+  display: none;
+}
+@media (min-width: 600px) {
   .home-end-word {
+    display: inline;
+  }
+}
+/* The smallest iPhones: a little tighter still. */
+@media (max-width: 360px) {
+  .home-fit .home-hero-actions {
+    gap: 6px;
+  }
+  .home-fit .home-hero-actions .home-practice {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  /* During a practice, the sticker book is just its icon (and badge). */
+  .home-hero-actions:has(.home-practice-end) .home-stickers-word {
     display: none;
   }
 }

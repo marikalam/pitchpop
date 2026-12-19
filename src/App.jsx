@@ -2451,7 +2451,9 @@ export default function App() {
                     <Icon name="notebook" />
                   </span>
                   {/* Shorter during a practice, to fit beside End practice. */}
-                  {t(['running', 'paused'].includes(readPracticeTimer().status) ? 'Stickers' : 'Sticker book')}
+                  <span className="home-stickers-word">
+                    {t(['running', 'paused'].includes(readPracticeTimer().status) ? 'Stickers' : 'Sticker book')}
+                  </span>
                   {cloudUser && pendingStickers(profile) > 0 && (
                     <span className="home-stickers-badge" aria-label={`${pendingStickers(profile)} waiting`}>
                       <Icon name="gift" /> {pendingStickers(profile)}
