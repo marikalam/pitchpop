@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { loadMyGifts } from './cloud.js';
+import { loadMyGifts, loadPaidSince } from './cloud.js';
 
 // PitchPop Family: the paid plan, sold in the iPhone app through Apple and
 // RevenueCat - a monthly or yearly subscription (with a free week) or a
@@ -14,12 +14,12 @@ import { loadMyGifts } from './cloud.js';
 // the Progress page and more than one player.
 //
 // Everyone who had PitchPop before it went paid keeps everything free:
-// accounts made before PAID_SINCE, phones that were already using it then,
+// accounts made before payments started (paidSince()), phones that were already using it then,
 // and Apple IDs that first downloaded a build before FIRST_PAID_BUILD.
 //
 // RevenueCat keys (public SDK keys, safe in the app):
 //  - REVENUECAT_IOS_KEY (appl_...): the real App Store. Used by TestFlight
-//    and App Store builds. Until it and PAID_SINCE are set, there's no plan
+//    and App Store builds. Until it is set and payments are on (Settings -> Owner), there's no plan
 //    and everything stays open.
 //  - REVENUECAT_TEST_KEY (test_...): RevenueCat's Test Store, for trying the
 //    paywall without the App Store. RevenueCat makes release builds
@@ -29,10 +29,34 @@ import { loadMyGifts } from './cloud.js';
 //    paywall shows.
 export const REVENUECAT_IOS_KEY = 'appl_KHWfQWLfxPNyoCQgFffKQrZXCZK';
 export const REVENUECAT_TEST_KEY = 'test_pULWpDLJNNYYTQuLJYChWdXNWnt';
-// Payments are off for now (null): PitchPop is completely free for
-// everyone, with no paywall and nothing locked. Set back to '2026-11-04'
-// to turn PitchPop Family on again (families from before then stay free).
+// The day payments started, or null when they're off (PitchPop is then
+// completely free for everyone, with no paywall and nothing locked). The
+// owner turns payments on and off in Settings -> Owner -> Payments
+// (plus_config.pitchpop_paid_since): the app asks the server each time it
+// starts and keeps the answer on the phone, so it works offline.
+// PAID_SINCE is only used until the server has answered once.
 export const PAID_SINCE = null; // 'YYYY-MM-DD'
+const PAID_KEY = 'pitchpop-paid-since-v2';
+export function paidSince() {
+  try {
+    const saved = localStorage.getItem(PAID_KEY);
+    if (saved !== null) return saved || null;
+  } catch {
+    /* ignore */
+  }
+  return PAID_SINCE;
+}
+async function checkPaidSince() {
+  const since = await loadPaidSince();
+  if (since === undefined) return; // offline: keep what we had
+  const before = paidSince();
+  try {
+    localStorage.setItem(PAID_KEY, since || '');
+  } catch {
+    /* ignore */
+  }
+  if (before !== (since || null)) window.dispatchEvent(new Event('pitchpop-plan-changed'));
+}
 export const FIRST_PAID_BUILD = 211; // the first App Store build with payments
 export const ENTITLEMENT = 'pitchpop_pro';
 export const FREE_COLORS = 3;
@@ -69,35 +93,49 @@ export function setTryingPayments(on) {
 }
 
 export const plansOn = () =>
-  Capacitor.isNativePlatform() && !!apiKey() && (TEST_STORE || !!PAID_SINCE || tryingPayments());
+  Capacitor.isNativePlatform() && !!apiKey() && (TEST_STORE || !!paidSince() || tryingPayments());
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-// This phone was using PitchPop before it went paid: decided once, the
-// first time this version runs.
-function phoneGrandfathered() {
+// The day this phone first ran PitchPop, noted once. A phone that was
+// already using PitchPop before this was added counts as from long ago.
+const FIRST_SEEN_KEY = 'pitchpop-first-seen-v1';
+function firstSeen() {
   try {
-    const saved = localStorage.getItem(GRANDFATHER_KEY);
-    if (saved !== null) return saved === '1';
-    const before = !PAID_SINCE || today() < PAID_SINCE;
-    const used = ['pitchpop-welcome-seen-v1', 'pitchpop-profiles-v1', 'pitchpop-practice-log-v1', 'pitchpop-streak-days-v1'].some(
-      (k) => localStorage.getItem(k) !== null,
-    );
-    const yes = before || used;
-    localStorage.setItem(GRANDFATHER_KEY, yes ? '1' : '0');
-    return yes;
+    let d = localStorage.getItem(FIRST_SEEN_KEY);
+    if (!d) {
+      const used = ['pitchpop-welcome-seen-v1', 'pitchpop-profiles-v1', 'pitchpop-practice-log-v1', 'pitchpop-streak-days-v1'].some(
+        (k) => localStorage.getItem(k) !== null,
+      );
+      d = used ? '2000-01-01' : today();
+      localStorage.setItem(FIRST_SEEN_KEY, d);
+    }
+    return d;
   } catch {
-    return false;
+    return today();
   }
 }
 
-// Run at startup, so a new phone is judged before it's used.
+// This phone was using PitchPop before payments started. (Phones that an
+// older version already marked as from before stay that way.)
+function phoneGrandfathered() {
+  try {
+    if (localStorage.getItem(GRANDFATHER_KEY) === '1') return true;
+  } catch {
+    /* ignore */
+  }
+  const since = paidSince();
+  return !since || firstSeen() < since;
+}
+
+// Run at startup, so a new phone is dated before it's used.
 export function notePhone() {
-  phoneGrandfathered();
+  firstSeen();
 }
 
 function accountGrandfathered(user) {
-  return !!(user?.created_at && PAID_SINCE && user.created_at.slice(0, 10) < PAID_SINCE);
+  const since = paidSince();
+  return !!(user?.created_at && since && user.created_at.slice(0, 10) < since);
 }
 
 // The last thing RevenueCat said (kept so it works offline):
@@ -116,8 +154,9 @@ export function freeForever(user) {
   return phoneGrandfathered() || accountGrandfathered(user);
 }
 
-// PitchPop Family given free by the owner to this family account
-// (plus_gifts), as last checked (kept so it works offline).
+// PitchPop Family given free to this family account, as last checked
+// (kept so it works offline): a gift from the owner (plus_gifts), a studio
+// family's email (pitchpop_studio_emails), or the owner's own account.
 const GIFT_KEY = 'pitchpop-gift-v1';
 export function giftedPlan(user) {
   if (!user?.id) return false;
@@ -220,6 +259,7 @@ let currentUserId = null;
 // a cancellation, a purchase on another phone).
 export async function startPlans(user) {
   checkGift(user);
+  await checkPaidSince();
   if (!plansOn()) return;
   try {
     const { Purchases } = await sdk();
