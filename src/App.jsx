@@ -34,12 +34,12 @@ import { typesNotes } from './typeNotes.js';
 import { buildSmartRound, checkPairFor, comebackQueue } from './smartRound.js';
 import Piano from './Piano.jsx';
 import PracticeMode, { readPracticeTimer, showTimerTab, startPracticeNow, stopPractice } from './PracticeMode.jsx';
-import PracticeBadge, { EndPracticeButton, HeaderPractice } from './PracticeBadge.jsx';
+import PracticeBadge, { EndPracticeButton } from './PracticeBadge.jsx';
 import MusicTheory from './MusicTheory.jsx';
 import MethodInfo from './MethodInfo.jsx';
 import Scales from './Scales.jsx';
 import Hanon from './Hanon.jsx';
-import { canViewStats, deleteCloudProfile, getUser, loadCloudProfiles, onAuthEvent, rememberedAccount, saveCloudProfile, signInFromLink } from './cloud.js';
+import { canViewStats, deleteCloudProfile, getUser, loadCloudProfiles, onAuthEvent, rememberedAccount, saveCloudProfile, saveFamilyPlace, signInFromLink } from './cloud.js';
 import { listenForAppLinks, listenForWidgetLinks } from './appLink.js';
 import { SoundNotice } from './SoundButton.jsx';
 import SoundOffButton from './SoundOffButton.jsx';
@@ -58,6 +58,8 @@ import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statRoundDone } from './stats.js';
 import StatsScreen, { UsersCard } from './StatsScreen.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
+import PayingCard from './PayingCard.jsx';
+import ReviewsCard from './ReviewsCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
 import GiftsCard from './GiftsCard.jsx';
@@ -364,11 +366,6 @@ function AppHeader({
           </button>
           <div className="nav-row-right">
             <SoundNotice />
-            {/* ▶ / ⏸ and ■ for the practice timer, on every screen but home
-                (which has its own big Start / Pause / End buttons). */}
-            {onOpenPractice && !hideProfile && user && (
-              <HeaderPractice profile={profile} nameOf={(id) => profiles.find((p) => p.id === id)?.name || ''} />
-            )}
             {onOpenPractice && <PracticeBadge onOpen={onOpenPractice} />}
           </div>
         </div>
@@ -1487,21 +1484,20 @@ export default function App() {
     else openTool('practice');
   };
 
-  // The header's ■ button: end the practice the way the home page's End
-  // practice button does (Practice Mode's end screen saves the minutes).
-  const endFromHeaderRef = useRef(null);
-  endFromHeaderRef.current = (playerId) => {
-    if (playerId && playerId !== profile && profiles.some((p) => p.id === playerId)) {
-      changeProfile(playerId, true);
-    }
-    setEndPracticeOnOpen(true);
-    openPracticeFromBadge();
-  };
+  // Roughly where this family plays from (time zone and region), for the
+  // owner's per-family stats.
   useEffect(() => {
-    const onEnd = (e) => endFromHeaderRef.current(e.detail);
-    window.addEventListener('pitchpop-end-practice', onEnd);
-    return () => window.removeEventListener('pitchpop-end-practice', onEnd);
-  }, []);
+    if (!cloudUser?.id) return;
+    const platform = !Capacitor.isNativePlatform()
+      ? 'web'
+      : Math.min(window.screen.width, window.screen.height) >= 600
+        ? 'ipad'
+        : 'iphone';
+    const version = Capacitor.isNativePlatform()
+      ? CapacitorApp.getInfo().then((i) => `${i.version} (${i.build})`).catch(() => null)
+      : Promise.resolve(null);
+    version.then((v) => saveFamilyPlace(cloudUser.id, platform, v));
+  }, [cloudUser?.id]);
 
   // The screen PitchPop was on when it went into the background, saved
   // then so it can come back to it (Scales, Hanon...) even if the iPhone
@@ -1921,7 +1917,14 @@ export default function App() {
               </button>
             ))}
           </div>
-          {statsApp === 'mathpop' ? <MathPopStats topicName={mathpopTopic} gradeName={mathpopGrade} /> : <StatsScreen />}
+          {statsApp === 'mathpop' ? (
+            <>
+              <PayingCard />
+              <MathPopStats topicName={mathpopTopic} gradeName={mathpopGrade} />
+            </>
+          ) : (
+            <StatsScreen />
+          )}
           {Capacitor.isNativePlatform() && (
             // Only the owner sees this page: try the paywall on this iPhone.
             <div className="try-pay">
@@ -2272,6 +2275,8 @@ export default function App() {
               <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
           {statsViewer && <UsersCard onOpenStats={() => setView('stats')} />}
           {statsViewer && <MoneyCard app="pitchpop" />}
+          {statsViewer && <ReviewsCard />}
+          {statsViewer && <PayingCard />}
           {statsViewer && <GiftsCard />}
             </>
           )}
@@ -2446,7 +2451,9 @@ export default function App() {
                     <Icon name="notebook" />
                   </span>
                   {/* Shorter during a practice, to fit beside End practice. */}
-                  {t(['running', 'paused'].includes(readPracticeTimer().status) ? 'Stickers' : 'Sticker book')}
+                  <span className="home-stickers-word">
+                    {t(['running', 'paused'].includes(readPracticeTimer().status) ? 'Stickers' : 'Sticker book')}
+                  </span>
                   {cloudUser && pendingStickers(profile) > 0 && (
                     <span className="home-stickers-badge" aria-label={`${pendingStickers(profile)} waiting`}>
                       <Icon name="gift" /> {pendingStickers(profile)}

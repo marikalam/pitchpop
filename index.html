@@ -38,6 +38,50 @@
   <body>
     <div id="root"></div>
     <script>
+      // If PitchPop can't start on this phone (an older iPhone whose
+      // browser is missing something), show what went wrong and a Try again
+      // button instead of a blank black screen. Plain old JavaScript, so
+      // it runs on any iPhone. main.jsx sets __pitchpopStarted once the app
+      // is on screen.
+      (function () {
+        var problems = [];
+        function show() {
+          if (window.__pitchpopStarted || document.getElementById('pp-oops')) return;
+          var box = document.createElement('div');
+          box.id = 'pp-oops';
+          box.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#f4f6fb;color:#1c2540;font:16px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center');
+          var h = document.createElement('b');
+          h.style.fontSize = '20px';
+          h.textContent = 'PitchPop needs one more try';
+          var p = document.createElement('p');
+          p.style.margin = '0';
+          p.textContent = 'Please take a screenshot of this screen and send it, so it can be fixed for this iPhone.';
+          var d = document.createElement('pre');
+          d.setAttribute('style', 'margin:0;max-width:100%;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#5b6478;background:#fff;border-radius:12px;padding:10px');
+          d.textContent = (problems.join('\n') || 'It did not finish opening.') + '\n' + navigator.userAgent;
+          var b = document.createElement('button');
+          b.textContent = 'Try again';
+          b.setAttribute('style', 'border:none;border-radius:999px;background:#4a7cf5;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;padding:12px 28px');
+          b.onclick = function () { location.reload(); };
+          box.appendChild(h); box.appendChild(p); box.appendChild(d); box.appendChild(b);
+          document.body.appendChild(box);
+        }
+        window.__pitchpopShowProblem = function (text) {
+          problems.push(String(text).slice(0, 300));
+          show();
+        };
+        window.addEventListener('error', function (e) {
+          if (window.__pitchpopStarted) return;
+          // Only the app's code failing counts (not a picture or font).
+          var el = e && e.target;
+          if (el && el.tagName && el.tagName !== 'SCRIPT') return;
+          problems.push(String((e && e.message) || (el && el.src) || 'error').slice(0, 300));
+          setTimeout(show, 2500);
+        }, true);
+        setTimeout(show, 12000);
+      })();
+    </script>
+    <script>
       // An email link's sign-in details arrive after "#"; Supabase reads
       // them and then clears them. Keep a copy first, so a link from an
       // email sent by the iPhone app can hand them to the app (appLink.js).

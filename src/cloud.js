@@ -128,14 +128,15 @@ export async function signIn(email, password) {
   return data.user;
 }
 
-export async function signUp(email, password) {
+export async function signUp(email, password, { firstName = '', lastName = '' } = {}) {
   // Without emailRedirectTo, the confirmation link goes to the project's
   // Site URL setting instead of back to PitchPop.
   const { data, error } = await supabase.auth
     .signUp({
       email,
       password,
-      options: { emailRedirectTo: emailLinkUrl() },
+      // The grown-up's name, so the owner can see who each family is.
+      options: { emailRedirectTo: emailLinkUrl(), data: { first_name: firstName, last_name: lastName } },
     })
     .catch((err) => ({ error: err }));
   if (error) throw friendlyError(error);
@@ -574,4 +575,33 @@ export async function scanSheet(imageBase64) {
     throw new Error(code);
   }
   return data;
+}
+
+// Which device and app version a family uses, for the owner's per-family
+// stats. (No location.) Saved for the signed-in family, at most once a day
+// per phone.
+export async function saveFamilyPlace(userId, platform, appVersion) {
+  try {
+    const stamp = `${userId}|${platform}|${appVersion}|${new Date().toDateString()}`;
+    if (localStorage.getItem(PLACE_KEY) === stamp) return;
+    const { error } = await supabase.from('pitchpop_family_places').upsert({
+      owner_id: userId,
+      platform,
+      app_version: appVersion && String(appVersion).slice(0, 20),
+      updated_at: new Date().toISOString(),
+    });
+    if (!error) localStorage.setItem(PLACE_KEY, stamp);
+  } catch {
+    /* next time */
+  }
+}
+
+// The owner's per-family stats (players' rounds, practice, place).
+export async function loadFamilyStats() {
+  try {
+    const { data, error } = await supabase.rpc('pitchpop_family_stats');
+    return error ? null : data;
+  } catch {
+    return null;
+  }
 }

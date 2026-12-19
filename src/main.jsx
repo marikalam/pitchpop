@@ -20,13 +20,44 @@ import '@fontsource/ibm-plex-mono/500.css';
 import './App.css';
 // Click sound disabled
 
-keepPortrait();
-playOpeningSound();
+// Never let the opening jingle or the rotation lock stop the app from
+// showing.
+try {
+  keepPortrait();
+  playOpeningSound();
+} catch {
+  /* the app opens without them */
+}
+
+// If something on screen fails to draw, show what went wrong (and a Try
+// again button, from index.html) instead of a blank black screen.
+class StartSafely extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    window.__pitchpopStarted = false;
+    window.__pitchpopShowProblem?.(`${error?.message || error}\n${(error?.stack || '').split('\n').slice(0, 3).join('\n')}`);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
-    <EmailHandoff />
-    <SoundNotices />
+    <StartSafely>
+      <App />
+      <EmailHandoff />
+      <SoundNotices />
+    </StartSafely>
   </React.StrictMode>
 );
+// On screen: the "can't start" note in index.html isn't needed.
+requestAnimationFrame(() => {
+  if (document.getElementById('root')?.childElementCount) window.__pitchpopStarted = true;
+});
+setTimeout(() => {
+  if (document.getElementById('root')?.childElementCount) window.__pitchpopStarted = true;
+}, 3000);

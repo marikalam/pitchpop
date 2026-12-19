@@ -5772,9 +5772,27 @@ body {
   background: linear-gradient(135deg, #ff8787, #e8590c);
   box-shadow: 0 10px 20px -12px #e8590c;
 }
-/* On a smaller iPhone, "End · 12 min", so Pause, End and Stickers fit. */
-@media (max-width: 385px) {
+/* "End · 12 min" (not "End practice"), so Pause, End and Stickers (with
+   its waiting-sticker badge) always fit in one row on a phone. */
+.home-end-word {
+  display: none;
+}
+@media (min-width: 600px) {
   .home-end-word {
+    display: inline;
+  }
+}
+/* The smallest iPhones: a little tighter still. */
+@media (max-width: 360px) {
+  .home-fit .home-hero-actions {
+    gap: 6px;
+  }
+  .home-fit .home-hero-actions .home-practice {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  /* During a practice, the sticker book is just its icon (and badge). */
+  .home-hero-actions:has(.home-practice-end) .home-stickers-word {
     display: none;
   }
 }
@@ -9763,23 +9781,34 @@ body:has(.newcolor) .brand-row {
 .prog-note-flag { color: #d9480f; font-weight: 700; font-size: 12px; }
 .prog-note-hint { margin: 6px 0 10px; font-size: 13px; }
 
-/* The header's practice buttons (HeaderPractice in PracticeBadge.jsx):
-   ▶ start / ⏸ pause, and ■ end while a practice is on. */
-.head-practice { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.head-practice-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #8ce99a, #2f9e44);
-  box-shadow: 0 2px 8px rgba(23, 58, 102, 0.18);
-  color: #fff;
-  cursor: pointer;
+
+/* Stats: each family, tap for its players (StatsScreen.jsx FamilyDetails). */
+.stats-family-head { appearance: none; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; border: none; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stats-players { list-style: none; margin: 8px 0 4px; padding: 0 0 0 10px; border-left: 3px solid #dbe4ff; display: flex; flex-direction: column; gap: 10px; }
+.stats-player { display: flex; flex-direction: column; gap: 1px; font-size: 14px; color: var(--ink-dim); }
+.stats-player b { color: var(--ink); font-size: 15px; }
+
+/* Home: the greeting's stickers swing and float gently, like the music
+   notes around Practice Mode's timer. (The sticker inside moves, so each
+   keeps its own tilt and size.) */
+.home-hero-sticker > * {
+  transform-origin: 50% 15%;
+  animation: hero-sticker-swing 3.2s ease-in-out infinite;
 }
-.head-practice-btn.head-practice-running { background: linear-gradient(135deg, #74c0fc, #4c6ef5); }
-.head-practice-btn.head-practice-stop { background: #fff; color: #e03131; }
+.home-hero-sticker-1 > * { animation-duration: 3.7s; animation-delay: -1.1s; }
+.home-hero-sticker-2 > * { animation-duration: 2.9s; animation-delay: -0.6s; }
+.home-hero-sticker-3 > * { animation-duration: 3.4s; animation-delay: -1.9s; }
+@keyframes hero-sticker-swing {
+  0%, 100% { transform: translateY(0) rotate(-9deg); }
+  25% { transform: translateY(-5px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(9deg); }
+  75% { transform: translateY(-3px) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-sticker > * { animation: none; }
+}
+
+/* Sign-up: first and last name side by side. */
+.auth-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-name-row .auth-field { min-width: 0; }
+.auth-name-row input { width: 100%; box-sizing: border-box; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadAppleSales, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
+import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
 import './mathpopStats.css';
 
 // MathPop stats (Account -> MathPop stats, for the accounts listed in
@@ -426,6 +426,96 @@ function ProgressCard() {
   );
 }
 
+const DEVICE = { iphone: 'iPhone', ipad: 'iPad', web: 'Website' };
+
+function ago(iso) {
+  if (!iso) return 'never';
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${days} days ago`;
+}
+
+const pct = (right, of) => (of ? ` · ${Math.round((right / of) * 100)}% right` : '');
+
+// One line of what the whole family has done: Daily Math sheets, rounds
+// and days played.
+function familyUsage(f) {
+  const sum = (k) => f.players.reduce((n, p) => n + (p[k] || 0), 0);
+  if (!sum('sheets') && !sum('rounds') && !sum('games')) return "Hasn't played yet";
+  return `${sum('sheets7')} Daily Math this week (${sum('sheets')} in all) · ${sum('rounds7')} rounds this week (${sum('rounds')} in all) · played on ${Math.max(0, ...f.players.map((p) => p.daysPlayed || 0))}+ days`;
+}
+
+// Each family account: the grown-up's name (from sign-up), the device, and
+// for each player their grade, rounds, Daily Math sheets, accuracy, games,
+// days played, stickers and when they last played. Tap a family to see its
+// players. Other families' children show as Player 1, 2...
+// (supabase/family_details.sql)
+function FamilyDetails({ gradeName }) {
+  const [families, setFamilies] = useState(undefined);
+  const [open, setOpen] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadFamilyStats().then((f) => live && setFamilies(f));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!families) return null;
+  return (
+    <>
+      <section className="stats-card">
+        <h3 className="stats-card-title">Each family ({families.length})</h3>
+        <p className="stats-note">Most recently active first. Tap one to see its players. The device shows after they next open the app.</p>
+        <ul className="stats-families">
+          {families.map((f) => {
+            const isOpen = open === f.email;
+            return (
+              <li key={f.email} className="stats-family">
+                <button type="button" className="stats-family-head" onClick={() => setOpen(isOpen ? null : f.email)} aria-expanded={isOpen}>
+                  {f.name && <span className="stats-family-email">{f.name}</span>}
+                  <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
+                  <span className="stats-family-meta">
+                    {f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : 'Device not known yet'}
+                    {f.place?.version ? ` ${f.place.version}` : ''}
+                  </span>
+                  <span className="stats-family-meta">
+                    Joined {shortDate(f.joined)} · played {ago(f.lastActive)} · {f.players.length} {f.players.length === 1 ? 'player' : 'players'}
+                  </span>
+                  <span className="stats-family-meta">{familyUsage(f)}</span>
+                </button>
+                {isOpen && (
+                  <ul className="stats-players">
+                    {f.players.map((p) => (
+                      <li key={p.name} className="stats-player">
+                        <b>
+                          {p.name}
+                          {p.grade ? ` · ${gradeName(p.grade)}` : ''}
+                        </b>
+                        <span>
+                          Daily Math: {p.sheets7} this week · {p.sheets} in all{pct(p.sheetRight, p.sheetOf)}
+                          {p.sheetSecs ? ` · about ${p.sheetSecs} s a sheet` : ''}
+                        </span>
+                        <span>
+                          Rounds: {p.rounds7} this week · {p.rounds} in all{pct(p.correct, p.answered)}
+                          {p.games ? ` · ${p.games} games` : ''}
+                        </span>
+                        <span>
+                          {p.daysPlayed} days played · {p.stickers} stickers · last played {ago(p.lastActive)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  );
+}
+
 export default function StatsScreen({ topicName, gradeName }) {
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(undefined);
@@ -544,6 +634,7 @@ export default function StatsScreen({ topicName, gradeName }) {
           <BarList title="Language" rows={sortedRows(stats.languages, LANG_NAMES)} />
         </>
       )}
+      <FamilyDetails gradeName={gradeName} />
       </div>
     </div>
   );
