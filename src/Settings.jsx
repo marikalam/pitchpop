@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { usesBlackKeys } from './blackKeys.js';
+import DeleteAccount from './DeleteAccount.jsx';
 import { deleteAccount, requestPasswordReset, signIn, signOut, signUp, updatePassword } from './cloud.js';
 import { firstDay, streakFor } from './streak.js';
 import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
@@ -662,12 +663,6 @@ export function AccountScreen({
   }
 
   async function handleDeleteAccount() {
-    if (
-      !window.confirm(`Delete the account for ${user.email}? All players and their progress will be deleted.`) ||
-      !window.confirm('Are you really sure? This can’t be undone.')
-    ) {
-      return;
-    }
     setBusy(true);
     setError('');
     try {
@@ -762,9 +757,7 @@ export function AccountScreen({
           Sign out
         </button>
         {error && <div className="auth-error">{error}</div>}
-        <button className="account-delete" onClick={handleDeleteAccount} disabled={busy}>
-          {busy ? 'Deleting…' : 'Delete account'}
-        </button>
+        <DeleteAccount email={user.email} lost="All its players and their progress will be deleted." busy={busy} onDelete={handleDeleteAccount} />
       </div>
     );
   }
