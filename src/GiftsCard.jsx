@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadFamilyAccounts, setPlusGift } from './cloud.js';
 
-// For the owner (Players & colors, stats viewers only): every family
+// For the owner (Settings -> Owner, stats viewers only): every family
 // account by email, with switches to give MathPop Plus and PitchPop
 // Family free (supabase/plus_gifts.sql). A gift turns the plan on in
 // that app the next time the family opens it, on every device.

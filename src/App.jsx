@@ -63,6 +63,8 @@ import ReviewsCard from './ReviewsCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
 import GiftsCard from './GiftsCard.jsx';
+import PitchPopPlanCard from './PitchPopPlanCard.jsx';
+import UsageCard from './UsageCard.jsx';
 import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
 import Melo from './Melo.jsx';
@@ -2273,11 +2275,14 @@ export default function App() {
           {activeSettingsTab === 'owner' && statsViewer && (
             <>
               <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
+          {/* The same owner cards, in the same order, as MathPop's Owner tab. */}
           {statsViewer && <UsersCard onOpenStats={() => setView('stats')} />}
+          {statsViewer && <UsageCard />}
           {statsViewer && <MoneyCard app="pitchpop" />}
-          {statsViewer && <ReviewsCard />}
           {statsViewer && <PayingCard />}
+          {statsViewer && <PitchPopPlanCard />}
           {statsViewer && <GiftsCard />}
+          {statsViewer && <ReviewsCard />}
             </>
           )}
         </div>

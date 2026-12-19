@@ -612,3 +612,15 @@ export async function loadFamilyStats() {
     return null;
   }
 }
+
+// The day PitchPop payments started (null: off), set by the owner in
+// Settings -> Owner -> Payments (plus_config.pitchpop_paid_since).
+// undefined when it can't be checked (offline). Anyone can read it.
+export async function loadPaidSince() {
+  try {
+    const { data, error } = await supabase.from('plus_config').select('pitchpop_paid_since').eq('id', 1).maybeSingle();
+    return error ? undefined : (data?.pitchpop_paid_since ?? null);
+  } catch {
+    return undefined;
+  }
+}

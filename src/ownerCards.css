@@ -1,5 +1,5 @@
-/* The owner's cards (PayingCard.jsx, ReviewsCard.jsx), the same in
-   MathPop and PitchPop. */
+/* The owner's cards (PayingCard.jsx, ReviewsCard.jsx, PitchPopPlanCard.jsx,
+   UsageCard.jsx), the same in MathPop and PitchPop. */
 .pay-card,
 .rev-card {
   display: flex;
@@ -188,4 +188,107 @@
 .rev-meta {
   font-size: 12px;
   color: var(--ink-dim);
+}
+
+/* PitchPop payments (PitchPopPlanCard.jsx) and Top families (UsageCard.jsx). */
+.plan-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f3f5;
+  color: #495057;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.plan-switch span {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ced4da;
+  position: relative;
+  transition: background 0.15s;
+}
+.plan-switch span::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.plan-switch-on {
+  background: #d3f9d8;
+  color: #2b8a3e;
+}
+.plan-switch-on span {
+  background: #2b8a3e;
+}
+.plan-switch-on span::after {
+  transform: translateX(14px);
+}
+.plan-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.plan-emails,
+.plan-studio {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+}
+.plan-emails {
+  resize: vertical;
+}
+.plan-add,
+.plan-row-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-row-foot {
+  justify-content: space-between;
+}
+.plan-row-foot .pay-link {
+  align-self: auto;
+  padding: 0 4px;
+}
+.plan-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+.plan-tabs .pay-btn {
+  background: #f1f3f5;
+  color: #495057;
+}
+.plan-tabs .plan-tab-on {
+  background: #eef1ff;
+  color: #3b4cca;
+}
+.usage-rank {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #eef1ff;
+  color: #3b4cca;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
