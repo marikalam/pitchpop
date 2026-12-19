@@ -287,13 +287,6 @@ function shortDate(iso) {
     : "–";
 }
 
-// "America/Los_Angeles" -> "Los Angeles"; with the region: "Los Angeles · US".
-function placeName(place) {
-  if (!place) return null;
-  const city = (place.timeZone || "").split("/").pop().replace(/_/g, " ");
-  return [city, place.region && countryName(place.region)].filter(Boolean).join(" · ") || null;
-}
-
 const DEVICE = { iphone: "iPhone", ipad: "iPad", web: "Website" };
 
 function ago(iso) {
@@ -317,7 +310,7 @@ function familyUsage(f) {
   return `${sum("rounds7")} rounds this week (${sum("rounds")} recent) · practice ${hours(sum("minutes7"))} this week, ${hours(sum("minutes"))} in all · played on ${Math.max(0, ...f.players.map((p) => p.daysPlayed || 0))}+ days`;
 }
 
-// Each family account: where from (time zone and region), the device, and
+// Each family account: the grown-up's name (from sign-up), the device, and
 // for each player rounds, accuracy, practice time, days played, stickers
 // and when they last played. Tap a family to see its players. Other
 // families' children show as Player 1, 2... (supabase/family_details.sql)
@@ -333,28 +326,21 @@ function FamilyDetails() {
   }, []);
   if (families === undefined) return null;
   if (!families) return null;
-  const places = {};
-  families.forEach((f) => {
-    const k = (f.place?.region && countryName(f.place.region)) || (f.place ? "Region not set" : "Not known yet");
-    places[k] = (places[k] || 0) + 1;
-  });
   return (
     <>
-      <BarList title="Families by region" rows={sortedRows(places)} />
       <section className="stats-card">
         <h3 className="stats-card-title">Each family ({families.length})</h3>
-        <p className="stats-note">Most recently active first. Tap one to see its players. Where they&rsquo;re from shows after they next open the app.</p>
+        <p className="stats-note">Most recently active first. Tap one to see its players. The device shows after they next open the app.</p>
         <ul className="stats-families">
           {families.map((f) => {
-            const where = placeName(f.place);
             const isOpen = open === f.email;
             return (
               <li key={f.email} className="stats-family">
                 <button type="button" className="stats-family-head" onClick={() => setOpen(isOpen ? null : f.email)} aria-expanded={isOpen}>
-                  <span className="stats-family-email">{f.email}</span>
+                  {f.name && <span className="stats-family-email">{f.name}</span>}
+                  <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
                   <span className="stats-family-meta">
-                    {where || "Place not known yet"}
-                    {f.place?.platform ? ` · ${DEVICE[f.place.platform] || f.place.platform}` : ""}
+                    {f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : "Device not known yet"}
                     {f.place?.version ? ` ${f.place.version}` : ""}
                   </span>
                   <span className="stats-family-meta">

@@ -27,3 +27,8 @@ grant select, insert, update on public.pitchpop_family_places to authenticated;
 -- and in all), practices, days played, stickers and when they last played.
 -- Other families' children show as Player 1, 2...
 -- (Full definition: see the pitchpop_family_details migration.)
+
+-- Later (migration family_stats_names_no_location): no location. The
+-- time_zone, region and lang columns were dropped; the places table keeps
+-- only the device and app version. Each family shows the grown-up's first
+-- and last name from sign-up (user metadata first_name / last_name).
