@@ -314,6 +314,25 @@ function familyUsage(f) {
 // for each player rounds, accuracy, practice time, days played, stickers
 // and when they last played. Tap a family to see its players. Other
 // families' children show as Player 1, 2... (supabase/family_details.sql)
+// How often a family plays, for the color by each family: very often
+// (played in the last 3 days and a good amount this week), now and then
+// (played in the last 2 weeks), not lately, or never.
+const ACTIVITY = [
+  ["hot", "Plays a lot"],
+  ["warm", "Plays now and then"],
+  ["cold", "Not lately"],
+  ["none", "Never played"],
+];
+function activity(f) {
+  const sum = (k) => f.players.reduce((n, p) => n + (p[k] || 0), 0);
+  if (!f.lastActive) return "none";
+  const days = (Date.now() - new Date(f.lastActive).getTime()) / 86400000;
+  const week = sum("rounds7") + Math.round(sum("minutes7") / 10);
+  if (days <= 3 && week >= 5) return "hot";
+  if (days <= 14) return "warm";
+  return "cold";
+}
+
 function FamilyDetails() {
   const [families, setFamilies] = useState(undefined);
   const [open, setOpen] = useState(null);
@@ -330,12 +349,20 @@ function FamilyDetails() {
     <>
       <section className="stats-card">
         <h3 className="stats-card-title">Each family ({families.length})</h3>
-        <p className="stats-note">Most recently active first. Tap one to see its players. The device shows after they next open the app.</p>
+        <p className="stats-note">Newest sign-ups first, colored by how often they play. Tap one to see its players. The device shows after they next open the app.</p>
+        <div className="stats-activity-key">
+          {ACTIVITY.map(([k, label]) => (
+            <span key={k} className={`stats-activity stats-activity-${k}`}>
+              <i aria-hidden="true" /> {label} ({families.filter((f) => activity(f) === k).length})
+            </span>
+          ))}
+        </div>
         <ul className="stats-families">
-          {families.map((f) => {
+          {[...families].sort((a, b) => (b.joined || "").localeCompare(a.joined || "")).map((f) => {
             const isOpen = open === f.email;
+            const level = activity(f);
             return (
-              <li key={f.email} className="stats-family">
+              <li key={f.email} className={`stats-family stats-family-${level}`}>
                 <button type="button" className="stats-family-head" onClick={() => setOpen(isOpen ? null : f.email)} aria-expanded={isOpen}>
                   {f.name && <span className="stats-family-email">{f.name}</span>}
                   <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>

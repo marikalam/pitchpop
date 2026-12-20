@@ -9938,3 +9938,13 @@ body:has(.newcolor) .brand-row {
   background: none;
   color: #e0a3a5;
 }
+
+/* Stats: each family colored by how often it plays (StatsScreen.jsx). */
+.stats-activity-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; font-size: 13px; color: var(--ink-dim); }
+.stats-activity { display: inline-flex; align-items: center; gap: 6px; }
+.stats-activity i { width: 10px; height: 10px; border-radius: 50%; background: var(--activity); }
+.stats-activity-hot, .stats-family-hot { --activity: #2f9e44; --activity-bg: #ebfbee; }
+.stats-activity-warm, .stats-family-warm { --activity: #f59f00; --activity-bg: #fff9db; }
+.stats-activity-cold, .stats-family-cold { --activity: #adb5bd; --activity-bg: #f8f9fa; }
+.stats-activity-none, .stats-family-none { --activity: #e03131; --activity-bg: #fff5f5; }
+.stats-families .stats-family { padding: 8px 10px; border-left: 5px solid var(--activity); border-radius: 10px; background: var(--activity-bg); }
