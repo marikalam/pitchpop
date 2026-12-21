@@ -7,7 +7,9 @@ import './mathpopStats.css';
 // anonymous events (stats.js). Big numbers first, then the family
 // accounts that signed up (with their emails), then one bar chart a day,
 // then what's played.
-const RANGES = [7, 30, 90];
+// Everything since the stats began (Oct 21, 2026; the server keeps up to
+// a year), instead of picking 7, 30 or 90 days.
+const ALL_DAYS = Math.min(365, Math.ceil((Date.now() - Date.parse('2026-10-21T00:00:00')) / 86400000) + 1);
 const PLATFORM_NAMES = { iphone: 'iPhone', ipad: 'iPad', web: 'Website' };
 const LANG_NAMES = { en: 'English', ja: '日本語' };
 
@@ -95,7 +97,7 @@ function Signups({ signups, days }) {
         )}
       </div>
       <p className="stats-note signups-note">
-        {signups.total} {signups.total === 1 ? 'family account' : 'family accounts'} · {signups.newInRange} new in the last {days} days
+        {signups.total} {signups.total === 1 ? 'family account' : 'family accounts'}
       </p>
       {list.length === 0 ? (
         <p className="stats-empty">No sign-ups yet</p>
@@ -155,7 +157,7 @@ function AppStore({ store, days }) {
               <Tile value={t.page_view ? `${Math.round((downloads / t.page_view) * 100)}%` : '–'} label="page → download" />
             </div>
             <p className="stats-note">
-              Last {days} days, up to {shortDate(`${store.through}T12:00:00`)}. {store.allTime?.download || 0} downloads in all. Apple’s numbers run a day or
+              Since the start, up to {shortDate(`${store.through}T12:00:00`)}. {store.allTime?.download || 0} downloads in all. Apple’s numbers run a day or
               two behind.
             </p>
           </>
@@ -191,7 +193,7 @@ const DAYS = 30;
 // week, and a graph of that total over time (growing, or staying the
 // same) with the devices playing each day under it.
 export function UsersCard({ onOpenStats }) {
-  const [days, setDays] = useState(30);
+  const days = ALL_DAYS;
   const [stats, setStats] = useState(undefined);
   useEffect(() => {
     let live = true;
@@ -230,13 +232,6 @@ export function UsersCard({ onOpenStats }) {
           {trend === 'up' ? '▲' : trend === 'down' ? '▼' : '●'} +{week} this week
           <small>{lastWeek} the week before</small>
         </span>
-      </div>
-      <div className="stats-range" role="radiogroup" aria-label="How far back">
-        {[30, 90].map((r) => (
-          <button key={r} type="button" role="radio" aria-checked={days === r} className={`stats-range-btn${days === r ? ' stats-range-btn-active' : ''}`} onClick={() => setDays(r)}>
-            {r} days
-          </button>
-        ))}
       </div>
       {line.length > 1 && (
         <svg className="users-graph" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Users went from ${line[0]} to ${line[line.length - 1]} in ${days} days`}>
@@ -544,7 +539,7 @@ function FamilyDetails({ gradeName }) {
 }
 
 export default function StatsScreen({ topicName, gradeName }) {
-  const [days, setDays] = useState(30);
+  const days = ALL_DAYS;
   const [stats, setStats] = useState(undefined);
   const [signups, setSignups] = useState(undefined);
   const [store, setStore] = useState(undefined);
@@ -575,20 +570,6 @@ export default function StatsScreen({ topicName, gradeName }) {
       <ProgressCard />
       {/* Everything else, shown straight away. */}
       <div className="stats-more">
-      <div className="stats-range" role="radiogroup" aria-label="Time range">
-        {RANGES.map((r) => (
-          <button
-            key={r}
-            type="button"
-            role="radio"
-            aria-checked={days === r}
-            className={`stats-range-btn${days === r ? ' stats-range-btn-active' : ''}`}
-            onClick={() => setDays(r)}
-          >
-            {r} days
-          </button>
-        ))}
-      </div>
 
       {stats === undefined && <p className="screen-sub">Loading…</p>}
       {stats === null && (
