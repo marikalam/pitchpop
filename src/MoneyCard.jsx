@@ -6,7 +6,7 @@ import { loadMoneyProgress } from './cloud.js';
 // card is in MathPop (Players & grades) and PitchPop (Players & colors),
 // each showing its own app first: all-time downloads, then since the paid
 // plan started, how many are still in their free week, how many finished
-// it, and how many families pay (the family plan covers both apps).
+// it, and how many families pay (each app is paid for separately).
 const NAMES = { mathpop: 'MathPop', pitchpop: 'PitchPop' };
 
 function Tile({ value, label, strong = false }) {
