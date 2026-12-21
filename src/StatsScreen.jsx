@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { areaName } from "./area.js";
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadStats, loadStoreStats } from "./cloud.js";
 
 // PitchPop stats (Account -> PitchPop stats, for the accounts listed in
@@ -351,7 +352,7 @@ function FamilyDetails() {
     <>
       <section className="stats-card">
         <h3 className="stats-card-title">Each family ({families.length})</h3>
-        <p className="stats-note">Newest sign-ups first, colored by how often they play. Tap one to see its players. The device shows after they next open the app.</p>
+        <p className="stats-note">Newest sign-ups first, colored by how often they play. Tap one to see its players. The area (from the phone's time zone) and device show after they next open the app.</p>
         <div className="stats-activity-key">
           {ACTIVITY.map(([k, label]) => (
             <span key={k} className={`stats-activity stats-activity-${k}`}>
@@ -369,7 +370,7 @@ function FamilyDetails() {
                   {f.name && <span className="stats-family-email">{f.name}</span>}
                   <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
                   <span className="stats-family-meta">
-                    {f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : "Device not known yet"}
+                    {areaName(f.place?.timeZone, f.place?.region) ? `${areaName(f.place.timeZone, f.place.region)} · ` : ""}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : "Device not known yet"}
                     {f.place?.version ? ` ${f.place.version}` : ""}
                   </span>
                   <span className="stats-family-meta">

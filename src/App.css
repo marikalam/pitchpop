@@ -9948,3 +9948,6 @@ body:has(.newcolor) .brand-row {
 .stats-activity-cold, .stats-family-cold { --activity: #adb5bd; --activity-bg: #f8f9fa; }
 .stats-activity-none, .stats-family-none { --activity: #e03131; --activity-bg: #fff5f5; }
 .stats-families .stats-family { padding: 8px 10px; border-left: 5px solid var(--activity); border-radius: 10px; background: var(--activity-bg); }
+/* Settings -> Owner: just the families on Hawaii time. */
+.gift-hawaii { margin: 6px 0 2px; border: 1px solid #d0d7e8; border-radius: 999px; padding: 6px 12px; background: #fff; color: #1c2540; font: 600 13px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.gift-hawaii-on { background: #e7f5ff; border-color: #74c0fc; color: #1864ab; }
