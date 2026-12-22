@@ -5,7 +5,7 @@
 // t('Great job!') is 'すごいね！' in Japanese and 'Great job!' otherwise.
 // Kids' Japanese: mostly hiragana, simple words.
 import { touchSettings } from './settingsClock.js';
-import { DO_RE_MI, doReMiOn } from './noteNames.js';
+import { DO_RE_MI, doReMiOn, katakanaOn } from './noteNames.js';
 
 const KEY = 'pitchpop-screen-lang-v1';
 let current = 'en';
@@ -78,7 +78,7 @@ export function colorLabel(name = '') {
 // A note's letter to show: "C", Do (Do Re Mi players), or ド (sharps and
 // flats kept: ド♯).
 export function noteText(letter = '') {
-  if (current !== 'ja') return doReMiOn() ? (DO_RE_MI[letter.charAt(0)] || letter.charAt(0)) + letter.slice(1) : letter;
+  if (current !== 'ja' && !katakanaOn()) return doReMiOn() ? (DO_RE_MI[letter.charAt(0)] || letter.charAt(0)) + letter.slice(1) : letter;
   return (SOLFEGE[letter.charAt(0)] || letter.charAt(0)) + letter.slice(1);
 }
 
