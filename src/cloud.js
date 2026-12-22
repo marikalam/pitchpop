@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { phoneArea } from './area.js';
 import { createClient } from '@supabase/supabase-js';
 
 // Publishable (client-side) key - safe to ship in the browser. Row-level
@@ -583,16 +584,19 @@ export async function scanSheet(imageBase64) {
   return data;
 }
 
-// Which device and app version a family uses, for the owner's per-family
-// stats. (No location.) Saved for the signed-in family, at most once a day
+// Which device and app version a family uses, and its general area (the
+// phone's time zone and region setting, never GPS), for the owner's lists. Saved for the signed-in family, at most once a day
 // per phone.
 export async function saveFamilyPlace(userId, platform, appVersion) {
   try {
-    const stamp = `${userId}|${platform}|${appVersion}|${new Date().toDateString()}`;
+    const { timeZone, region } = phoneArea();
+    const stamp = `${userId}|${platform}|${appVersion}|${timeZone}|${region}|${new Date().toDateString()}`;
     if (localStorage.getItem(PLACE_KEY) === stamp) return;
     const { error } = await supabase.from('pitchpop_family_places').upsert({
       owner_id: userId,
       platform,
+      time_zone: timeZone,
+      region,
       app_version: appVersion && String(appVersion).slice(0, 20),
       updated_at: new Date().toISOString(),
     });

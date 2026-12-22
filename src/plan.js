@@ -29,10 +29,11 @@ import { loadMyGifts } from './cloud.js';
 //    paywall shows.
 export const REVENUECAT_IOS_KEY = 'appl_KHWfQWLfxPNyoCQgFffKQrZXCZK';
 export const REVENUECAT_TEST_KEY = 'test_pULWpDLJNNYYTQuLJYChWdXNWnt';
-// Payments are off for now (null): PitchPop is completely free for
-// everyone, with no paywall and nothing locked. Set back to '2026-11-04'
-// to turn PitchPop Family on again (families from before then stay free).
-export const PAID_SINCE = null; // 'YYYY-MM-DD'
+// Payments on from this day: new families need PitchPop Family (with a
+// free week). Every family account made before it, and every phone that
+// was already using PitchPop, keeps everything free. (null = PitchPop
+// completely free for everyone.)
+export const PAID_SINCE = '2026-12-22'; // 'YYYY-MM-DD'
 export const FIRST_PAID_BUILD = 211; // the first App Store build with payments
 export const ENTITLEMENT = 'pitchpop_pro';
 export const FREE_COLORS = 3;
