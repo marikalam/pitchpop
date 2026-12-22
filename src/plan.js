@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { loadMyGifts, reportPlan } from './cloud.js';
+import { isHawaii, phoneArea } from './area.js';
 
 // PitchPop Family: the paid plan, sold in the iPhone app through Apple and
 // RevenueCat - a monthly or yearly subscription (with a free week) or a
@@ -111,8 +112,20 @@ export function savedPlan() {
   }
 }
 
-// Has PitchPop Family because they had PitchPop before it was paid.
+// Families in Hawaii (the phone set to Hawaii time) get everything free:
+// for the students of a music studio there.
+export function freeInHawaii() {
+  if (TEST_STORE || tryingPayments()) return false;
+  return isHawaii(phoneArea().timeZone);
+}
+
+// Has PitchPop Family because they had PitchPop before it was paid, or
+// play from Hawaii.
 export function freeForever(user) {
+  if (!plansOn() || TEST_STORE || tryingPayments()) return false;
+  return freeForeverWithoutHawaii(user) || freeInHawaii();
+}
+export function freeForeverWithoutHawaii(user) {
   if (!plansOn() || TEST_STORE || tryingPayments()) return false;
   return phoneGrandfathered() || accountGrandfathered(user);
 }
