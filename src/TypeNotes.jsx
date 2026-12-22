@@ -1,3 +1,4 @@
+import { keyText } from './noteNames.js';
 import { useEffect, useRef, useState } from 'react';
 import { colorWord, t } from './i18n.js';
 import { bassOctave, noteLabel, playCorrectChime, playWrongBuzz } from './piano.js';
@@ -116,7 +117,7 @@ export default function TypeNotes({ color, engine, onNext, nextLabel }) {
               aria-label={letter}
             >
               {lit && <span className="tn-key-num">{litAt + 1}</span>}
-              <span className="tn-key-letter">{letter}</span>
+              <span className="tn-key-letter">{keyText(letter)}</span>
             </button>
           );
         })}

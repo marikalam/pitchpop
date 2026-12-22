@@ -1,3 +1,4 @@
+import { DO_RE_MI, DO_RE_MI_SOUNDS, doReMiOn } from './noteNames.js';
 import { audioContext, currentSound, isCurrent, isMuted } from './soundBus.js';
 
 const ensureAudio = audioContext;
@@ -216,6 +217,7 @@ const NOTE_NAME_MS = 1300;
 
 export async function speakNoteName(letter) {
   if (lang === 'ja') return speakJapanese(JA_NOTES[letter] || letter, NOTE_NAME_MS);
+  if (doReMiOn() && DO_RE_MI[letter]) return speak(`${DO_RE_MI[letter]}.`, `${DO_RE_MI_SOUNDS[letter]}.`, NOTE_NAME_MS);
   await speak(`${letter}.`, `${LETTER_SOUNDS[letter] || letter}.`, NOTE_NAME_MS);
 }
 

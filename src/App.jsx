@@ -70,6 +70,7 @@ import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
 import { usesBlackKeys } from './blackKeys.js';
+import { noteNames, setNoteNames, setNoteNamesNow } from './noteNames.js';
 import { colorLabel, colorWord, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
 import { loadPracticeLog } from './practiceLog.js';
 import Icon from './Icon.jsx';
@@ -414,6 +415,14 @@ function LangButton({ profile }) {
     setOpen(false);
     window.dispatchEvent(new Event('pitchpop-lang-changed'));
   }
+  // Note names: C D E, or Do Re Mi (Japanese already shows ドレミ).
+  const names = noteNames(profile);
+  function pickNames(value) {
+    setNoteNames(profile, value);
+    setNoteNamesNow(value);
+    setOpen(false);
+    window.dispatchEvent(new Event('pitchpop-lang-changed'));
+  }
   return (
     <span className="lang-wrap" onPointerDown={(e) => e.stopPropagation()}>
       <button className="lang-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Language" onClick={() => setOpen((o) => !o)}>
@@ -427,6 +436,18 @@ function LangButton({ profile }) {
               <span>{m.sub}</span>
             </button>
           ))}
+          {mode !== 'ja' && (
+            <>
+              <div className="lang-heading">Note names</div>
+              <div className="lang-names">
+                {[['letters', 'C D E'], ['doremi', 'Do Re Mi']].map(([id, label]) => (
+                  <button key={id} role="menuitemradio" aria-checked={names === id} className={`lang-name${names === id ? ' lang-item-on' : ''}`} onClick={() => pickNames(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </span>
@@ -787,6 +808,8 @@ export default function App() {
   setSpeechLanguage(voiceLang(profile));
   // The screens too (i18n.js): English, or Japanese for this player.
   setScreenLanguage(screenLang(profile));
+  // Note names too: C D E, or Do Re Mi (noteNames.js).
+  setNoteNamesNow(noteNames(profile));
   const profileColorNames = planOK ? currentProfile.colors : currentProfile.colors.slice(0, FREE_COLORS);
   const streak = streakFor(streakDays[profile]);
 
