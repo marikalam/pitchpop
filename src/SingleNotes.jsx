@@ -1,3 +1,4 @@
+import { keyText } from './noteNames.js';
 import { useEffect, useRef, useState } from 'react';
 import { colorLabel, noteText, t } from './i18n.js';
 import { playCorrectChime, playWrongBuzz } from './piano.js';
@@ -294,7 +295,7 @@ export default function SingleNotes({
               }}
               aria-label={name(i)}
             >
-              <span className="tn-key-letter">{k.letter}</span>
+              <span className="tn-key-letter">{keyText(k.letter)}</span>
             </button>
           ))}
           {KEYS.map((k, i) =>
@@ -405,7 +406,7 @@ export default function SingleNotes({
                   disabled={!!answered}
                   aria-label={name(i)}
                 >
-                  <span className="tn-key-letter">{k.letter}</span>
+                  <span className="tn-key-letter">{keyText(k.letter)}</span>
                 </button>
               );
             })}
@@ -562,7 +563,7 @@ export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, sticke
                 disabled={!on || !!answered}
                 aria-label={name(i)}
               >
-                <span className="tn-key-letter">{k.letter}</span>
+                <span className="tn-key-letter">{keyText(k.letter)}</span>
               </button>
             );
           })}

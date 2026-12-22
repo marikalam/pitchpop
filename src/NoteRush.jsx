@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from './i18n.js';
+import { noteText, t } from './i18n.js';
 import { playWrongBuzz } from './piano.js';
 import { newSound } from './soundBus.js';
 import { buildNoteQueue, lettersFor, readingClef, readingLetters, readingLevel } from './noteReading.js';
@@ -208,7 +208,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       playWrongBuzz();
       g.combo = 0;
       setCombo(0);
-      showFlash(t('It was {letter}', { letter: target.note.letter }), 'miss');
+      showFlash(t('It was {letter}', { letter: noteText(target.note.letter) }), 'miss');
       drain();
     }
   }

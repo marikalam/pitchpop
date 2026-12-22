@@ -1,3 +1,4 @@
+import { keyText } from './noteNames.js';
 import { useEffect, useMemo, useState } from 'react';
 import { keepPortrait, lockLandscape } from './orientation.js';
 
@@ -146,7 +147,7 @@ export default function Piano({ engine, onClose }) {
           >
             {showLabels && (
               <span className="piano-label">
-                {key.note}
+                {keyText(key.note)}
                 {key.note === 'C' && <sub>{key.octave}</sub>}
               </span>
             )}

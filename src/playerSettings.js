@@ -15,6 +15,7 @@ const MAPS = {
   letters: 'pitchpop-notespeller-my-notes-v1',
   voice: 'pitchpop-voice-lang-v1',
   screens: 'pitchpop-screen-lang-v1',
+  noteNames: 'pitchpop-note-names-v1',
   closet: 'pitchpop-melo-closet-v1',
 };
 // Never changed on this phone: any phone's settings win over these.
