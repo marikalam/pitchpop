@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { loadMyGifts } from './cloud.js';
+import { loadMyGifts, reportPlan } from './cloud.js';
 
 // PitchPop Family: the paid plan, sold in the iPhone app through Apple and
 // RevenueCat - a monthly or yearly subscription (with a free week) or a
@@ -177,7 +177,28 @@ async function checkStore(Purchases) {
   }
 }
 
+// The owner can see PitchPop the way a free family does, on this device
+// only (Settings -> Owner -> View as free). Their own plan is unchanged.
+const PREVIEW_FREE_KEY = 'pitchpop-preview-free-v1';
+export function previewFree() {
+  try {
+    return localStorage.getItem(PREVIEW_FREE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+export function setPreviewFree(on) {
+  try {
+    if (on) localStorage.setItem(PREVIEW_FREE_KEY, '1');
+    else localStorage.removeItem(PREVIEW_FREE_KEY);
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new Event('pitchpop-plan-changed'));
+}
+
 export function hasPlan(user) {
+  if (previewFree() && user?.id) return false;
   if (!plansOn()) return true;
   if (!TEST_STORE && !tryingPayments() && storeClosed()) return true;
   if (freeForever(user)) return true;
@@ -209,8 +230,24 @@ function remember(customerInfo) {
     /* ignore */
   }
   window.dispatchEvent(new Event('pitchpop-plan-changed'));
+  if (currentUserId) {
+    const key = JSON.stringify([currentUserId, ent?.periodType, ent?.productIdentifier, ent?.expirationDate, ent?.willRenew, !!ent]);
+    if (key !== lastReported) {
+      lastReported = key;
+      reportPlan({
+        p_active: !!ent,
+        p_period: ent?.periodType || null,
+        p_product: ent?.productIdentifier || null,
+        p_started: ent?.originalPurchaseDate || ent?.latestPurchaseDate || null,
+        p_expires: ent?.expirationDate || null,
+        p_will_renew: ent ? !!ent.willRenew : null,
+        p_sandbox: ent ? !!ent.isSandbox : null,
+      });
+    }
+  }
   return plan.active;
 }
+let lastReported = '';
 
 let configured = false;
 let currentUserId = null;
