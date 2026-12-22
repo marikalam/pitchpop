@@ -59,6 +59,7 @@ import { statAppOpened, statRoundDone } from './stats.js';
 import StatsScreen, { UsersCard } from './StatsScreen.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
 import PayingCard from './PayingCard.jsx';
+import TrialCard from './TrialCard.jsx';
 import ReviewsCard from './ReviewsCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import MoneyCard from './MoneyCard.jsx';
@@ -2277,6 +2278,7 @@ export default function App() {
           {statsViewer && <MoneyCard app="pitchpop" />}
           {statsViewer && <ReviewsCard />}
           {statsViewer && <PayingCard />}
+            {statsViewer && <TrialCard />}
           {statsViewer && <GiftsCard />}
             </>
           )}
