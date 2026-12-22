@@ -8218,17 +8218,18 @@ body {
 }
 .lang-names {
   display: flex;
-  gap: 6px;
-  padding: 4px 4px 2px;
+  gap: 4px;
+  padding: 4px 2px 2px;
 }
 .lang-name {
   flex: 1;
   border: 0;
   background: transparent;
-  padding: 10px 8px;
+  padding: 10px 4px;
   border-radius: 12px;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
+  white-space: nowrap;
   font-weight: 700;
   color: #2a2140;
   cursor: pointer;

@@ -385,7 +385,7 @@ function AppHeader({
 // with the Japanese voice (for bilingual families).
 const LANG_MODES = [
   { id: 'en', label: 'English', sub: 'English screens and voice' },
-  { id: 'ja', label: '日本語', sub: '画面も声も日本語' },
+  { id: 'ja', label: '日本語', sub: '画面も声も日本語 · おんぷは ドレミ' },
   { id: 'en-ja', label: 'English + 日本語の声', sub: 'English screens, Japanese voice' },
 ];
 function langMode(profile) {
@@ -412,7 +412,7 @@ function LangButton({ profile }) {
     setOpen(false);
     window.dispatchEvent(new Event('pitchpop-lang-changed'));
   }
-  // Note names: C D E, or Do Re Mi (Japanese already shows ドレミ).
+  // Note names: C D E, Do Re Mi, or ドレミ (Japanese always shows ドレミ).
   const names = noteNames(profile);
   function pickNames(value) {
     setNoteNames(profile, value);
@@ -437,7 +437,7 @@ function LangButton({ profile }) {
             <>
               <div className="lang-heading">Note names</div>
               <div className="lang-names">
-                {[['letters', 'C D E'], ['doremi', 'Do Re Mi']].map(([id, label]) => (
+                {[['letters', 'C D E'], ['doremi', 'Do Re Mi'], ['katakana', 'ドレミ']].map(([id, label]) => (
                   <button key={id} role="menuitemradio" aria-checked={names === id} className={`lang-name${names === id ? ' lang-item-on' : ''}`} onClick={() => pickNames(id)}>
                     {label}
                   </button>
