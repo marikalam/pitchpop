@@ -507,6 +507,17 @@ export async function loadStoreStats(days) {
 // The owner's stats for the other app (MathPop and PitchPop share one
 // account and database): a server function by name, null if not allowed
 // (the server lets only the stats viewers in) or offline.
+// Tells the server this family's PitchPop Family plan as RevenueCat last
+// said (so the owner sees who's in the free week: pitchpop_trial_families).
+// Only when signed in; quietly does nothing offline.
+export async function reportPlan(plan) {
+  try {
+    await supabase.rpc('report_pitchpop_plan', plan);
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function ownerRpc(name, args) {
   try {
     const { data, error } = await supabase.rpc(name, args);

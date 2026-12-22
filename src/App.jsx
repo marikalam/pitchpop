@@ -51,19 +51,16 @@ import { dayKey, loadStreakDays, recordStreakDay, streakFor } from './streak.js'
 import { setKeepRecords } from './records.js';
 import { startHistorySync } from './historySync.js';
 import { practiceElsewhere, startLivePractice } from './livePractice.js';
-import { FREE_COLORS, hasPlan, notePhone, plansOn, setTryingPayments, startPlans, tryingPayments } from './plan.js';
+import { FREE_COLORS, hasPlan, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statRoundDone } from './stats.js';
-import StatsScreen, { UsersCard } from './StatsScreen.jsx';
+import StatsScreen from './StatsScreen.jsx';
+import OwnerPanel from './OwnerPanel.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
 import PayingCard from './PayingCard.jsx';
-import TrialCard from './TrialCard.jsx';
-import ReviewsCard from './ReviewsCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
-import MoneyCard from './MoneyCard.jsx';
-import GiftsCard from './GiftsCard.jsx';
 import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
 import Melo from './Melo.jsx';
@@ -688,6 +685,9 @@ export default function App() {
   // the app comes back or the internet does: a check made with no
   // internet (in the car, say) used to hide the stats until a restart.
   const [statsViewer, setStatsViewer] = useState(false);
+  // The owner seeing PitchPop as a free family (Settings -> Owner).
+  const viewingFree = statsViewer && previewFree();
+  const changePreviewFree = (on) => setPreviewFree(on);
   // The settings page's tab, remembered on this device; an owner-only tab
   // when this isn't the owner shows Players.
   const [statsApp, setStatsApp] = useState('pitchpop');
@@ -2272,15 +2272,7 @@ export default function App() {
             </>
           )}
           {activeSettingsTab === 'owner' && statsViewer && (
-            <>
-              <p className="screen-sub">How PitchPop is doing. Only you see these.</p>
-          {statsViewer && <UsersCard onOpenStats={() => setView('stats')} />}
-          {statsViewer && <MoneyCard app="pitchpop" />}
-          {statsViewer && <ReviewsCard />}
-          {statsViewer && <PayingCard />}
-            {statsViewer && <TrialCard />}
-          {statsViewer && <GiftsCard />}
-            </>
+            <OwnerPanel app="pitchpop" viewingFree={viewingFree} onPreviewFree={changePreviewFree} onOpenStats={() => setView('stats')} />
           )}
         </div>
       </div>
