@@ -1,3 +1,4 @@
+import { keyText } from './noteNames.js';
 import { useEffect, useRef, useState } from 'react';
 import { colorLabel, noteText, t } from './i18n.js';
 import { playCorrectChime, playWrongBuzz } from './piano.js';
@@ -360,7 +361,7 @@ export default function NoteSpeller({ engine, playerId, onComplete, stickerSlot 
           {answered ? (
             answered.correct ? (
               <>
-                <Icon name="party" /> Yes! That's {target.letter}.{correctCount <= CROWN_AT ? ` ${t('Up Melo goes!')}` : ''}
+                <Icon name="party" /> Yes! That's {noteText(target.letter)}.{correctCount <= CROWN_AT ? ` ${t('Up Melo goes!')}` : ''}
               </>
             ) : (
               t("That's {right}. You tapped {picked}.", { right: noteText(target.letter), picked: noteText(answered.picked) })
@@ -436,7 +437,7 @@ export default function NoteSpeller({ engine, playerId, onComplete, stickerSlot 
                 disabled={!!answered || !offered}
                 aria-label={`${letter}${octave}`}
               >
-                <span className="tn-key-letter">{letter}</span>
+                <span className="tn-key-letter">{keyText(letter)}</span>
                 {letter === 'C' && octave === 4 && <span className="ns-middle-c" aria-hidden="true" />}
               </button>
             );

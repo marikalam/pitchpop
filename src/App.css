@@ -8208,6 +8208,31 @@ body {
 .lang-item-on {
   background: #efeaff;
 }
+.lang-heading {
+  margin: 6px 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid #eee8f6;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7a6a92;
+}
+.lang-names {
+  display: flex;
+  gap: 6px;
+  padding: 4px 4px 2px;
+}
+.lang-name {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 10px 8px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2a2140;
+  cursor: pointer;
+}
 
 /* Stats: the one number to watch, at the top (StatsScreen.jsx). */
 .progress-card {
