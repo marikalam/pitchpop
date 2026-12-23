@@ -8,8 +8,9 @@ import './ownerCards.css';
 
 // Settings -> Owner, only for the owner (the stats viewers). The same file
 // in MathPop and PitchPop, so both apps show the same cards in the same
-// order: see the app as a free family, users, who pays, who's in a free
-// trial, money, reviews, gifts.
+// order, each showing only that app: see the app as a free family, users,
+// who's in a free trial (and, in PitchPop, who pays), who pays for MathPop
+// Plus, money, reviews, gifts.
 const NAMES = {
   mathpop: { app: 'MathPop', plan: 'Plus', free: 'one sheet and one game a day, the Plus offer' },
   pitchpop: { app: 'PitchPop', plan: 'PitchPop Family', free: 'the free colors and the PitchPop Family offer' },
@@ -34,11 +35,11 @@ export default function OwnerPanel({ app, viewingFree, onPreviewFree, onOpenStat
         </button>
       </section>
       <UsersCard onOpenStats={onOpenStats} />
-      <PayingCard />
-      <TrialCard />
+      <TrialCard app={app} />
+      {app === 'mathpop' && <PayingCard />}
       <MoneyCard app={app} />
-      <ReviewsCard />
-      <GiftsCard />
+      <ReviewsCard app={app} />
+      <GiftsCard app={app} />
     </div>
   );
 }
