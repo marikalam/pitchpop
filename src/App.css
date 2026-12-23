@@ -10076,16 +10076,6 @@ body:has(.newcolor) .brand-row {
   color: #5a4a78;
 }
 
-/* The note names dropdown (C D E / Do Re Mi / ドレミ), next to EN. */
-.notes-menu {
-  width: 210px;
-}
-.notes-heading {
-  margin: 4px 12px 2px;
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* The iPhone's status bar (clock, battery) sits over the page, which
    scrolls under it: a strip in the page's color keeps what scrolls up from
    showing through the clock. */
@@ -10112,4 +10102,9 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   letter-spacing: 0.02em;
   font-weight: 600;
   font-size: 13px;
+}
+
+/* The language button stays on one line (EN·あ wrapped on small phones). */
+.lang-btn {
+  white-space: nowrap;
 }
