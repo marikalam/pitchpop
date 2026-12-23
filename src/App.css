@@ -480,7 +480,7 @@ body {
 }
 
 .option-notes {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', ui-monospace, monospace;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -717,7 +717,7 @@ body {
 }
 
 .answer-notes {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', ui-monospace, monospace;
   font-size: 14px;
   letter-spacing: 0.06em;
   opacity: 0.85;
@@ -807,7 +807,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', ui-monospace, monospace;
   font-weight: 700;
   font-size: 13px;
   box-shadow: var(--shadow-sm);
@@ -836,7 +836,7 @@ body {
 }
 
 .result-chip-counts {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', ui-monospace, monospace;
   font-weight: 600;
   font-size: 13px;
   opacity: 0.9;
@@ -976,7 +976,7 @@ body {
 }
 
 .pad-notes {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.06em;
   opacity: 0.82;
@@ -10076,16 +10076,6 @@ body:has(.newcolor) .brand-row {
   color: #5a4a78;
 }
 
-/* The note names dropdown (C D E / Do Re Mi / ドレミ), next to EN. */
-.notes-menu {
-  width: 210px;
-}
-.notes-heading {
-  margin: 4px 12px 2px;
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* The iPhone's status bar (clock, battery) sits over the page, which
    scrolls under it: a strip in the page's color keeps what scrolls up from
    showing through the clock. */
@@ -10104,3 +10094,17 @@ body:has(.newcolor) .brand-row {
 /* Plan rows: Apple's free week under the price. */
 .paywall-option-row { flex-wrap: wrap; row-gap: 2px; }
 .paywall-trial { flex-basis: 100%; text-align: left; color: #2b8a3e; font-size: 13px; font-weight: 700; }
+
+/* Note names in katakana (ドレミ): the Japanese font at a matching weight,
+   without the wide spacing meant for letters. */
+html[data-notes='katakana'] :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes),
+html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) {
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* The language button stays on one line (EN·あ wrapped on small phones). */
+.lang-btn {
+  white-space: nowrap;
+}
