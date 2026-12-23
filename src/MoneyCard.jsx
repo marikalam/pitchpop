@@ -39,7 +39,6 @@ export default function MoneyCard({ app }) {
   const dash = data === undefined ? '…' : '–';
   const appPaying = paying ? paying[app] : null;
   const rate = a && paying && a.trialDone ? `${Math.round((appPaying / a.trialDone) * 100)}%` : '–';
-  const other = app === 'mathpop' ? 'pitchpop' : 'mathpop';
   return (
     <section className="stats-card money-card">
       <h3 className="stats-card-title">Downloads &amp; money · just for you</h3>
@@ -51,11 +50,9 @@ export default function MoneyCard({ app }) {
         <Tile value={appPaying ?? dash} label={`paying in ${NAMES[app]}`} strong />
         <Tile value={rate} label="free week → paying" strong />
       </div>
-      {paying && (
+      {a && (
         <p className="stats-note">
-          Both apps: <strong>{paying.families}</strong> paying {paying.families === 1 ? 'family' : 'families'} ({paying.monthly} monthly,{' '}
-          {paying.yearly} yearly, {paying.lifetime} lifetime; {paying[other]} through {NAMES[other]}). {a?.accounts ?? 0} family accounts made
-          since paid started; {a?.founders ?? 0} founding accounts keep {NAMES[app]} free.
+          {a.accounts ?? 0} family accounts made since paid started; {a.founders ?? 0} founding accounts keep {NAMES[app]} free.
         </p>
       )}
       {app === 'pitchpop' && (

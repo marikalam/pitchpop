@@ -160,7 +160,7 @@ function AppReviews({ app, open, onToggle }) {
   );
 }
 
-export default function ReviewsCard() {
+export default function ReviewsCard({ app }) {
   const [apps, setApps] = useState(undefined);
   const [open, setOpen] = useState(null);
   useEffect(() => {
@@ -176,7 +176,7 @@ export default function ReviewsCard() {
       {apps === undefined && <p className="stats-empty">Loading…</p>}
       {apps === null && <p className="stats-empty">Couldn’t reach the App Store. Check the internet connection.</p>}
       {apps &&
-        apps.map((a) => <AppReviews key={a.id} app={a} open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} />)}
+        apps.filter((a) => !app || a.name.toLowerCase() === app).map((a) => <AppReviews key={a.id} app={a} open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} />)}
       <p className="stats-note">From Apple’s App Store, store by store. New ratings can take a day to show.</p>
     </section>
   );

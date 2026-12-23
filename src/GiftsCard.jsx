@@ -10,7 +10,7 @@ import FamilyTimeline from './FamilyTimeline.jsx';
 const place = (r) => placeName({ city: r.city, cityRegion: r.city_region, timeZone: r.time_zone, region: r.region });
 const kids = (r) => [...new Set([...(r.pitchpop_players || []), ...(r.mathpop_players || [])])].join(', ');
 
-export default function GiftsCard() {
+export default function GiftsCard({ app: only }) {
   const [rows, setRows] = useState(null);
   const [find, setFind] = useState('');
   const [busy, setBusy] = useState(null);
@@ -37,13 +37,13 @@ export default function GiftsCard() {
     if (ok) setRows((list) => list.map((r) => (r.id === row.id ? { ...r, [field]: give } : r)));
     setBusy(null);
   }
-  const gifted = (rows || []).filter((r) => r.mathpop_gift || r.pitchpop_gift).length;
+  const gifted = (rows || []).filter((r) => (only ? r[`${only}_gift`] : r.mathpop_gift || r.pitchpop_gift)).length;
   return (
     <section className="gift-card" aria-labelledby="gift-title">
       <button type="button" className="gift-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span>
-          <h3 id="gift-title">Give Plus free</h3>
-          <small>Pick a family's email and turn on MathPop Plus or PitchPop Family for free.</small>
+          <h3 id="gift-title">{only === 'pitchpop' ? 'Give PitchPop Family free' : 'Give Plus free'}</h3>
+          <small>Pick a family's email and turn on {only === 'pitchpop' ? 'PitchPop Family' : only === 'mathpop' ? 'MathPop Plus' : 'MathPop Plus or PitchPop Family'} for free.</small>
         </span>
         <b aria-hidden="true">{open ? '−' : '+'}</b>
       </button>
@@ -69,7 +69,7 @@ export default function GiftsCard() {
                   <small>
                     {place(r) ? `${place(r)} · ` : ''}
                     Joined {new Date(r.created_at).toLocaleDateString()}
-                    {r.mathpop_paid_until && new Date(r.mathpop_paid_until) > new Date() ? ' · paying for Plus' : ''}
+                    {only !== 'pitchpop' && r.mathpop_paid_until && new Date(r.mathpop_paid_until) > new Date() ? ' · paying for Plus' : ''}
                   </small>
                   <small className="gift-tap">{showing === r.id ? 'Hide what they do' : 'Tap to see what they do'}</small>
                 </button>
@@ -77,7 +77,7 @@ export default function GiftsCard() {
                   {[
                     ['mathpop', 'MathPop Plus'],
                     ['pitchpop', 'PitchPop Family'],
-                  ].map(([app, name]) => (
+                  ].filter(([app]) => !only || app === only).map(([app, name]) => (
                     <button key={app} type="button" className={`gift-btn${r[`${app}_gift`] ? ' gift-on' : ''}`} aria-pressed={!!r[`${app}_gift`]} disabled={busy === `${r.id}:${app}`} onClick={() => toggle(r, app)}>
                       {r[`${app}_gift`] ? `${name}: free` : `Give ${name}`}
                     </button>
@@ -86,7 +86,7 @@ export default function GiftsCard() {
                 {showing === r.id && (
                   <FamilyTimeline
                     email={r.email}
-                    apps={['pitchpop', 'mathpop']}
+                    apps={only === 'pitchpop' ? ['pitchpop'] : only === 'mathpop' ? ['mathpop'] : ['mathpop', 'pitchpop']}
                   />
                 )}
               </li>
