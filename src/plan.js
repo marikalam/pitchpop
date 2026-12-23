@@ -1,13 +1,14 @@
 import { Capacitor } from '@capacitor/core';
-import { loadMyGifts, reportPlan } from './cloud.js';
+import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
+import { loadMyGifts, loadMyPitchPopPlan, verifyPitchPopPurchase } from './cloud.js';
 import { isHawaii, phoneArea } from './area.js';
 
-// PitchPop Family: the paid plan, sold in the iPhone app through Apple and
-// RevenueCat - a monthly or yearly subscription (with a free week) or a
-// one-time lifetime unlock. Any of them turns on the RevenueCat
-// entitlement ENTITLEMENT. It's tied to the family account (the RevenueCat
-// app user id is the account's id), so it covers every child on every
-// phone signed in to it.
+// PitchPop Family: the paid plan, sold in the iPhone app straight through
+// Apple (StoreKit 2, the same way MathPop sells Plus; no RevenueCat): a
+// monthly or yearly subscription (with Apple's free week) or a one-time
+// lifetime unlock. Each purchase is checked with Apple by the
+// verify-pitchpop edge function and saved to the family account
+// (pitchpop_paid), so it covers every child on every phone signed in to it.
 //
 // Free for everyone: Pitch Practice with the first FREE_COLORS colors,
 // Explore, Piano, Tiny Tots, Practice Mode, Music Theory and the sticker
@@ -17,32 +18,18 @@ import { isHawaii, phoneArea } from './area.js';
 // Everyone who had PitchPop before it went paid keeps everything free:
 // accounts made before PAID_SINCE, phones that were already using it then,
 // and Apple IDs that first downloaded a build before FIRST_PAID_BUILD.
-//
-// RevenueCat keys (public SDK keys, safe in the app):
-//  - REVENUECAT_IOS_KEY (appl_...): the real App Store. Used by TestFlight
-//    and App Store builds. Until it and PAID_SINCE are set, there's no plan
-//    and everything stays open.
-//  - REVENUECAT_TEST_KEY (test_...): RevenueCat's Test Store, for trying the
-//    paywall without the App Store. RevenueCat makes release builds
-//    (TestFlight, App Store) crash on purpose with this key, so it's only
-//    used by a build made with VITE_RC_TEST_STORE=1 and run from Xcode in
-//    Debug. That build also skips the "already had PitchPop" rule, so the
-//    paywall shows.
-export const REVENUECAT_IOS_KEY = 'appl_KHWfQWLfxPNyoCQgFffKQrZXCZK';
-export const REVENUECAT_TEST_KEY = 'test_pULWpDLJNNYYTQuLJYChWdXNWnt';
+export const PLAN_PRODUCTS = { yearly: 'pitchpop_yearly', monthly: 'pitchpop_monthly', lifetime: 'pitchpop_lifetime' };
+const PRODUCT_IDS = Object.values(PLAN_PRODUCTS);
 // Payments on from this day: new families need PitchPop Family (with a
 // free week). Every family account made before it, and every phone that
 // was already using PitchPop, keeps everything free. (null = PitchPop
 // completely free for everyone.)
 export const PAID_SINCE = '2026-12-22'; // 'YYYY-MM-DD'
 export const FIRST_PAID_BUILD = 211; // the first App Store build with payments
-export const ENTITLEMENT = 'pitchpop_pro';
 export const FREE_COLORS = 3;
 export const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 export const PRIVACY_URL = 'https://marikalam.github.io/apps/pitchpop/privacy.html';
 
-const TEST_STORE = import.meta.env.VITE_RC_TEST_STORE === '1';
-const apiKey = () => (TEST_STORE ? REVENUECAT_TEST_KEY : REVENUECAT_IOS_KEY);
 
 const GRANDFATHER_KEY = 'pitchpop-grandfathered-v1';
 const PLAN_KEY = 'pitchpop-plan-v1';
@@ -66,12 +53,11 @@ export function setTryingPayments(on) {
   } catch {
     /* ignore */
   }
-  // Start again, so RevenueCat connects (or not) from scratch.
+  // Start again, so the plan is checked (or not) from scratch.
   window.location.reload();
 }
 
-export const plansOn = () =>
-  Capacitor.isNativePlatform() && !!apiKey() && (TEST_STORE || !!PAID_SINCE || tryingPayments());
+export const plansOn = () => Capacitor.isNativePlatform() && (!!PAID_SINCE || tryingPayments());
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -102,8 +88,8 @@ function accountGrandfathered(user) {
   return !!(user?.created_at && PAID_SINCE && user.created_at.slice(0, 10) < PAID_SINCE);
 }
 
-// The last thing RevenueCat said (kept so it works offline):
-// { active, lifetime, expires, willRenew, original, checkedAt }.
+// The last known plan (kept so it works offline):
+// { active, lifetime, expires, willRenew, trial, original, checkedAt }.
 export function savedPlan() {
   try {
     return JSON.parse(localStorage.getItem(PLAN_KEY)) || {};
@@ -115,18 +101,18 @@ export function savedPlan() {
 // Families in Hawaii (the phone set to Hawaii time) get everything free:
 // for the students of a music studio there.
 export function freeInHawaii() {
-  if (TEST_STORE || tryingPayments()) return false;
+  if (tryingPayments()) return false;
   return isHawaii(phoneArea().timeZone);
 }
 
 // Has PitchPop Family because they had PitchPop before it was paid, or
 // play from Hawaii.
 export function freeForever(user) {
-  if (!plansOn() || TEST_STORE || tryingPayments()) return false;
+  if (!plansOn() || tryingPayments()) return false;
   return freeForeverWithoutHawaii(user) || freeInHawaii();
 }
 export function freeForeverWithoutHawaii(user) {
-  if (!plansOn() || TEST_STORE || tryingPayments()) return false;
+  if (!plansOn() || tryingPayments()) return false;
   return phoneGrandfathered() || accountGrandfathered(user);
 }
 
@@ -155,12 +141,11 @@ async function checkGift(user) {
   if (before !== !!gifts.pitchpop) window.dispatchEvent(new Event('pitchpop-plan-changed'));
 }
 
-// When the App Store can't offer the plans at all (RevenueCat's
-// configuration error 23, or an offering with nothing in it: the plans
-// not approved by Apple yet, an agreement not signed), nobody could buy
-// PitchPop Family, so nothing is locked until it can. Remembered on the
-// phone; checked again every time RevenueCat connects. (Not for the
-// owner's "Try payments" switch, which is for seeing the paywall.)
+// When the App Store can't offer the plans at all (the plans not approved
+// by Apple yet, an agreement not signed), nobody could buy PitchPop
+// Family, so nothing is locked until it can. Remembered on the phone;
+// checked again every time the plan is checked. (Not for the owner's "Try
+// payments" switch, which is for seeing the paywall.)
 const STORE_CLOSED_KEY = 'pitchpop-store-closed-v1';
 function storeClosed() {
   try {
@@ -179,14 +164,11 @@ function setStoreClosed(closed) {
   }
   if (before !== closed) window.dispatchEvent(new Event('pitchpop-plan-changed'));
 }
-async function checkStore(Purchases) {
+async function checkStore() {
   try {
-    const offerings = await Purchases.getOfferings();
-    setStoreClosed(!(offerings?.current?.availablePackages || []).length);
-  } catch (err) {
-    // No internet: leave it as it was. A setup problem: open everything.
-    const code = String(err?.code ?? '');
-    if (code === '23' || code === '5' || /configuration/i.test(err?.message || '')) setStoreClosed(true);
+    setStoreClosed(!(await storeProducts()).length);
+  } catch {
+    // No internet: leave it as it was.
   }
 }
 
@@ -213,88 +195,103 @@ export function setPreviewFree(on) {
 export function hasPlan(user) {
   if (previewFree() && user?.id) return false;
   if (!plansOn()) return true;
-  if (!TEST_STORE && !tryingPayments() && storeClosed()) return true;
+  if (!tryingPayments() && storeClosed()) return true;
   if (freeForever(user)) return true;
   if (giftedPlan(user)) return true;
   const plan = savedPlan();
   if (plan.active) return true;
-  if (!TEST_STORE && !tryingPayments() && FIRST_PAID_BUILD && plan.original && Number(plan.original) < FIRST_PAID_BUILD) return true;
+  if (!tryingPayments() && FIRST_PAID_BUILD && plan.original && Number(plan.original) < FIRST_PAID_BUILD) return true;
   return false;
 }
 
-// The RevenueCat plugins, loaded when first needed. (Hands back the
-// modules: awaiting a Capacitor plugin object itself trips its proxy.)
-const sdk = () => import('@revenuecat/purchases-capacitor');
-const ui = () => import('@revenuecat/purchases-capacitor-ui');
+// The plans as the App Store sells them here (localized prices).
+async function storeProducts() {
+  const { products } = await NativePurchases.getProducts({ productIdentifiers: PRODUCT_IDS, productType: PURCHASE_TYPE.SUBS });
+  return products || [];
+}
 
-function remember(customerInfo) {
-  const ent = customerInfo?.entitlements?.active?.[ENTITLEMENT];
-  const plan = {
-    active: !!ent,
-    lifetime: !!ent && !ent.expirationDate,
-    expires: ent?.expirationDate || null,
-    willRenew: !!ent?.willRenew,
-    original: customerInfo?.originalApplicationVersion || null,
-    checkedAt: Date.now(),
-  };
+function remember(plan) {
+  const saved = { ...plan, checkedAt: Date.now() };
+  const before = JSON.stringify({ ...savedPlan(), checkedAt: 0 });
   try {
-    localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+    localStorage.setItem(PLAN_KEY, JSON.stringify(saved));
   } catch {
     /* ignore */
   }
-  window.dispatchEvent(new Event('pitchpop-plan-changed'));
-  if (currentUserId) {
-    const key = JSON.stringify([currentUserId, ent?.periodType, ent?.productIdentifier, ent?.expirationDate, ent?.willRenew, !!ent]);
-    if (key !== lastReported) {
-      lastReported = key;
-      reportPlan({
-        p_active: !!ent,
-        p_period: ent?.periodType || null,
-        p_product: ent?.productIdentifier || null,
-        p_started: ent?.originalPurchaseDate || ent?.latestPurchaseDate || null,
-        p_expires: ent?.expirationDate || null,
-        p_will_renew: ent ? !!ent.willRenew : null,
-        p_sandbox: ent ? !!ent.isSandbox : null,
-      });
-    }
-  }
-  return plan.active;
+  if (before !== JSON.stringify({ ...saved, checkedAt: 0 })) window.dispatchEvent(new Event('pitchpop-plan-changed'));
+  return saved.active;
 }
-let lastReported = '';
 
-let configured = false;
-let currentUserId = null;
+let appTransactionPromise = null;
+function appTransaction() {
+  if (!appTransactionPromise) {
+    appTransactionPromise = NativePurchases.getAppTransaction()
+      .then((r) => r.appTransaction)
+      .catch(() => null);
+  }
+  return appTransactionPromise;
+}
 
-// Connects to RevenueCat as the family account (so the plan follows the
-// account to every phone; signed out, RevenueCat uses an anonymous id),
-// and keeps the plan up to date as RevenueCat reports changes (a renewal,
-// a cancellation, a purchase on another phone).
+// This Apple ID's PitchPop Family on this phone, if any: lifetime first,
+// else the subscription that runs longest. undefined: couldn't check.
+async function devicePurchase() {
+  try {
+    const { purchases } = await NativePurchases.getPurchases({ onlyCurrentEntitlements: true });
+    const mine = (purchases || []).filter((p) => PRODUCT_IDS.includes(p.productIdentifier) && p.isActive !== false);
+    return (
+      mine.find((p) => p.productIdentifier === PLAN_PRODUCTS.lifetime) ||
+      mine.sort((x, y) => new Date(y.expirationDate || 0) - new Date(x.expirationDate || 0))[0] ||
+      null
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+// Works out the plan: this phone's purchase (sent to the family account,
+// renewals included) and the family account's (bought on another phone).
+async function checkPlan(user) {
+  const [app, mine] = await Promise.all([appTransaction(), devicePurchase()]);
+  let family = null;
+  if (user?.id) {
+    if (mine?.jwsRepresentation) family = await verifyPitchPopPurchase(mine.jwsRepresentation);
+    if (!family || family.error) family = await loadMyPitchPopPlan();
+  }
+  // Offline and nothing known: keep what it was, while that still holds.
+  const previous = savedPlan();
+  const original = app?.environment === 'Production' ? app.originalAppVersion || null : null;
+  if (mine === undefined && !family) {
+    const holds = previous.active && (previous.lifetime || (previous.expires && new Date(previous.expires) > new Date()));
+    return remember({ ...previous, active: !!holds, original: original ?? previous.original ?? null });
+  }
+  const lifetime = !!(family?.active && family.lifetime) || mine?.productIdentifier === PLAN_PRODUCTS.lifetime;
+  return remember({
+    active: !!family?.active || !!mine,
+    lifetime,
+    expires: lifetime ? null : family?.active ? family.expires : mine?.expirationDate || null,
+    willRenew: mine ? mine.willCancel !== true : !!family?.active,
+    trial: !!family?.trial,
+    original,
+  });
+}
+
+let currentUser = null;
+let listening = false;
+
+// Checks the plan for the family account (signed out: this Apple ID only),
+// and keeps it up to date when the App Store reports a change (a renewal,
+// an Ask to Buy approved, a purchase on another phone).
 export async function startPlans(user) {
   checkGift(user);
   if (!plansOn()) return;
+  currentUser = user || null;
   try {
-    const { Purchases } = await sdk();
-    const userId = user?.id || null;
-    if (!configured) {
-      if (TEST_STORE) await Purchases.setLogLevel({ level: 'DEBUG' });
-      await Purchases.configure({ apiKey: apiKey(), appUserID: userId });
-      configured = true;
-      currentUserId = userId;
-      await Purchases.addCustomerInfoUpdateListener((info) => remember(info));
-    } else if (userId && userId !== currentUserId) {
-      const { customerInfo } = await Purchases.logIn({ appUserID: userId });
-      currentUserId = userId;
-      remember(customerInfo);
-      return;
-    } else if (!userId && currentUserId) {
-      const { customerInfo } = await Purchases.logOut();
-      currentUserId = null;
-      remember(customerInfo);
-      return;
+    if (!listening) {
+      listening = true;
+      await NativePurchases.addListener('transactionUpdated', () => checkPlan(currentUser));
     }
-    const { customerInfo } = await Purchases.getCustomerInfo();
-    remember(customerInfo);
-    checkStore(Purchases);
+    await checkPlan(currentUser);
+    checkStore();
   } catch (err) {
     console.error('Could not check PitchPop Family', err);
   }
@@ -303,74 +300,66 @@ export async function startPlans(user) {
 // What went wrong, in words for a parent. null when there's nothing to
 // say (they cancelled).
 export function planErrorMessage(err) {
-  const code = String(err?.code ?? '');
-  if (err?.userCancelled || code === '1') return null;
-  if (code === '20') return 'Waiting for a grown-up to approve the purchase (Ask to Buy). It turns on once approved.';
-  if (code === '10' || code === '35') return "Couldn't reach the App Store. Check the internet and try again.";
-  if (code === '2') return 'The App Store had a problem. Nothing was charged; try again in a moment.';
-  if (code === '3') return 'Purchases are turned off on this iPhone (Screen Time settings).';
-  if (code === '6') return 'This Apple ID already owns PitchPop Family. Tap Restore purchases.';
+  const text = `${err?.code ?? ''} ${err?.message ?? err ?? ''}`;
+  if (err?.userCancelled || /cancel/i.test(text)) return null;
+  if (/pending|deferred|ask to buy/i.test(text)) return 'Waiting for a grown-up to approve the purchase (Ask to Buy). It turns on once approved.';
+  if (/network|internet|offline|connection/i.test(text)) return "Couldn't reach the App Store. Check the internet and try again.";
+  if (/not allowed|disabled|restricted/i.test(text)) return 'Purchases are turned off on this iPhone (Screen Time settings).';
   return 'That didn’t go through. Nothing was charged; try again.';
 }
 
-// RevenueCat's paywall (designed in the RevenueCat dashboard, for the
-// current offering: Lifetime, Yearly and Monthly). Returns 'PURCHASED',
-// 'RESTORED', 'CANCELLED', 'NOT_PRESENTED' or 'ERROR'.
-export async function showPaywall() {
-  const { RevenueCatUI } = await ui();
-  const { result } = await RevenueCatUI.presentPaywallIfNeeded({
-    requiredEntitlementIdentifier: ENTITLEMENT,
-    displayCloseButton: true,
-  });
-  if (result === 'PURCHASED' || result === 'RESTORED') await refreshPlan();
-  return result;
-}
-
-// RevenueCat's Customer Center: the plan, changing it, cancelling,
-// refunds and restore, for a family that has it. Falls back to Apple's
-// subscriptions page.
+// Manage the plan: Apple's subscriptions page (cancel, change plan).
 export async function showCustomerCenter() {
   try {
-    const { RevenueCatUI } = await ui();
-    await RevenueCatUI.presentCustomerCenter();
-    await refreshPlan();
+    await NativePurchases.manageSubscriptions();
   } catch {
     window.open('https://apps.apple.com/account/subscriptions', '_blank');
   }
+  await checkPlan(currentUser);
 }
 
-export async function refreshPlan() {
-  const { Purchases } = await sdk();
-  const { customerInfo } = await Purchases.getCustomerInfo();
-  return remember(customerInfo);
-}
-
-export async function restorePlan() {
-  const { Purchases } = await sdk();
-  const { customerInfo } = await Purchases.restorePurchases();
-  return remember(customerInfo);
-}
-
-// The offering's packages, for our own buttons if RevenueCat's paywall
-// can't be shown: [{ id: 'lifetime' | 'yearly' | 'monthly', price, pkg }].
-export async function planOptions() {
-  const { Purchases } = await sdk();
-  const offerings = await Purchases.getOfferings();
-  const ids = { LIFETIME: 'lifetime', ANNUAL: 'yearly', MONTHLY: 'monthly' };
-  const order = ['yearly', 'monthly', 'lifetime'];
-  return (offerings?.current?.availablePackages || [])
-    .map((pkg) => ({ id: ids[pkg.packageType] || pkg.product?.identifier, price: pkg.product?.priceString, pkg }))
-    .filter((o) => order.includes(o.id))
-    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-}
-
-// Returns true when the plan is on; false when they changed their mind.
-// Other problems are thrown (see planErrorMessage).
-export async function buyPlan(option) {
-  const { Purchases } = await sdk();
+export async function restorePlan(user = currentUser) {
   try {
-    const { customerInfo } = await Purchases.purchasePackage({ aPackage: option.pkg });
-    return remember(customerInfo);
+    await NativePurchases.restorePurchases();
+  } catch {
+    /* nothing to restore */
+  }
+  return checkPlan(user);
+}
+
+// Apple's free week on a subscription, if this Apple ID can still have it.
+function freeWeek(product) {
+  return !!product?.introductoryPrice && product.introEligibility !== 1;
+}
+
+// The plans for our buttons: [{ id: 'yearly' | 'monthly' | 'lifetime',
+// price, trial }], yearly first.
+export async function planOptions() {
+  const products = await storeProducts();
+  setStoreClosed(!products.length);
+  const order = ['yearly', 'monthly', 'lifetime'];
+  return order
+    .map((id) => {
+      const product = products.find((p) => p.identifier === PLAN_PRODUCTS[id]);
+      return product && { id, price: product.priceString, trial: id !== 'lifetime' && freeWeek(product) };
+    })
+    .filter(Boolean);
+}
+
+// Buys a plan, tagged with the family account (so it reaches every phone),
+// then checked with Apple and saved to the account. Returns true when the
+// plan is on; false when they changed their mind. Other problems are
+// thrown (see planErrorMessage).
+export async function buyPlan(option, user = currentUser) {
+  try {
+    const purchase = await NativePurchases.purchaseProduct({
+      productIdentifier: PLAN_PRODUCTS[option.id],
+      productType: option.id === 'lifetime' ? PURCHASE_TYPE.INAPP : PURCHASE_TYPE.SUBS,
+      quantity: 1,
+      ...(user?.id ? { appAccountToken: user.id } : {}),
+    });
+    if (user?.id && purchase?.jwsRepresentation) await verifyPitchPopPurchase(purchase.jwsRepresentation);
+    return checkPlan(user);
   } catch (err) {
     if (planErrorMessage(err) === null) return false;
     throw err;
