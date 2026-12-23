@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { areaName } from '../area.js';
+import { areaName, placeName } from '../area.js';
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
 import './mathpopStats.css';
 
@@ -499,7 +499,7 @@ function FamilyDetails({ gradeName }) {
                   {f.name && <span className="stats-family-email">{f.name}</span>}
                   <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
                   <span className="stats-family-meta">
-                    {areaName(f.place?.timeZone, f.place?.region) ? `${areaName(f.place.timeZone, f.place.region)} · ` : ''}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : 'Device not known yet'}
+                    {placeName(f.place) ? `${placeName(f.place)} · ` : ''}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : 'Device not known yet'}
                     {f.place?.version ? ` ${f.place.version}` : ''}
                   </span>
                   <span className="stats-family-meta">
