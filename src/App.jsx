@@ -1,3 +1,4 @@
+import { logActivity, setActivityWho } from './cloud.js';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -776,6 +777,8 @@ export default function App() {
   const [tries, setTries] = useState(NO_TRIES);
 
   const currentProfile = profiles.find((p) => p.id === profile) || profiles[0];
+  // For the owner's timeline of each family (cloud.js logActivity).
+  setActivityWho(cloudUser?.id, profile);
   // What the daily reminder and the Sunday summary say (reminders.js).
   function reminderPlayers() {
     if (!cloudUser) return [];
@@ -831,6 +834,9 @@ export default function App() {
   // PitchPop always opens on the home page, which shows every part of the
   // app. (A first visit also gets the welcome card on top of it.)
   const [view, setView] = useState('home');
+  useEffect(() => {
+    if (view && view !== 'home') logActivity({ kind: 'screen', what: view });
+  }, [view, profile]);
   // Part 2 of Pitch Practice: Twin practice, straight after the round
   // (the two colors mixed up most this week). Its result ({ correct,
   // total, best, won, pair }) shows with the round's results.

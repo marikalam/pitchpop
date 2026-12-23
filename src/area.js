@@ -37,3 +37,10 @@ export function phoneArea() {
   const region = (navigator.language || '').split('-')[1] || null;
   return { timeZone: timeZone && timeZone.slice(0, 64), region: region && region.slice(0, 8) };
 }
+
+// The most exact place known for a family: the town (from the internet
+// address, looked up by the server), else the area from the time zone.
+export function placeName(r) {
+  if (r?.city) return r.cityRegion && r.cityRegion !== r.city ? `${r.city}, ${r.cityRegion}` : r.city;
+  return areaName(r?.timeZone, r?.region);
+}
