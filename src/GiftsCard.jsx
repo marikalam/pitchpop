@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadFamilyAccounts, setPlusGift } from './cloud.js';
-import { areaName, isHawaii } from './area.js';
+import { areaName, isHawaii, placeName } from './area.js';
+import FamilyTimeline from './FamilyTimeline.jsx';
 
 // For the owner (Players & colors, stats viewers only): every family
 // account by email, with switches to give MathPop Plus and PitchPop
 // Family free (supabase/plus_gifts.sql). A gift turns the plan on in
 // that app the next time the family opens it, on every device.
+const place = (r) => placeName({ city: r.city, cityRegion: r.city_region, timeZone: r.time_zone, region: r.region });
+const kids = (r) => [...new Set([...(r.pitchpop_players || []), ...(r.mathpop_players || [])])].join(', ');
+
 export default function GiftsCard() {
   const [rows, setRows] = useState(null);
   const [find, setFind] = useState('');
@@ -13,13 +17,15 @@ export default function GiftsCard() {
   const [open, setOpen] = useState(false);
   // Just the families on Hawaii time (for a partner studio there).
   const [hawaii, setHawaii] = useState(false);
+  // The family whose timeline is showing.
+  const [showing, setShowing] = useState(null);
   useEffect(() => {
     if (open && rows === null) loadFamilyAccounts().then((r) => setRows(r || []));
   }, [open, rows]);
   const shown = useMemo(() => {
     const q = find.trim().toLowerCase();
     return (rows || []).filter(
-      (r) => (!hawaii || isHawaii(r.time_zone)) && (!q || `${r.email || ''} ${r.name || ''} ${areaName(r.time_zone, r.region) || ''}`.toLowerCase().includes(q)),
+      (r) => (!hawaii || isHawaii(r.time_zone)) && (!q || `${r.email || ''} ${r.name || ''} ${place(r) || ''} ${kids(r)}`.toLowerCase().includes(q)),
     );
   }, [rows, find, hawaii]);
   async function toggle(row, app) {
@@ -43,7 +49,7 @@ export default function GiftsCard() {
       </button>
       {open && (
         <>
-          <input className="gift-find" type="search" placeholder="Search email, name or area" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search email, name or area" />
+          <input className="gift-find" type="search" placeholder="Search email, name, player or town" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search email, name, player or town" />
           <button type="button" className={`gift-hawaii${hawaii ? ' gift-hawaii-on' : ''}`} aria-pressed={hawaii} onClick={() => setHawaii(!hawaii)}>
             {hawaii ? 'Showing Hawaii only · Show all' : `Hawaii only (${(rows || []).filter((r) => isHawaii(r.time_zone)).length})`}
           </button>
@@ -57,14 +63,16 @@ export default function GiftsCard() {
           <ul className="gift-list">
             {shown.map((r) => (
               <li key={r.id} className="gift-row">
-                <span className="gift-email">
+                <button type="button" className="gift-email gift-who" aria-expanded={showing === r.id} onClick={() => setShowing(showing === r.id ? null : r.id)}>
                   {r.name ? `${r.name} · ${r.email}` : r.email}
+                  {kids(r) && <small className="gift-kids">Players: {kids(r)}</small>}
                   <small>
-                    {areaName(r.time_zone, r.region) ? `${areaName(r.time_zone, r.region)} · ` : ''}
+                    {place(r) ? `${place(r)} · ` : ''}
                     Joined {new Date(r.created_at).toLocaleDateString()}
                     {r.mathpop_paid_until && new Date(r.mathpop_paid_until) > new Date() ? ' · paying for Plus' : ''}
                   </small>
-                </span>
+                  <small className="gift-tap">{showing === r.id ? 'Hide what they do' : 'Tap to see what they do'}</small>
+                </button>
                 <span className="gift-btns">
                   {[
                     ['mathpop', 'MathPop Plus'],
@@ -75,6 +83,12 @@ export default function GiftsCard() {
                     </button>
                   ))}
                 </span>
+                {showing === r.id && (
+                  <FamilyTimeline
+                    email={r.email}
+                    apps={['pitchpop', 'mathpop']}
+                  />
+                )}
               </li>
             ))}
           </ul>

@@ -600,6 +600,7 @@ export async function scanSheet(imageBase64) {
 // per phone.
 const PLACE_KEY = 'pitchpop-family-place-v2';
 export async function saveFamilyPlace(userId, platform, appVersion) {
+  saveFamilyCity(userId);
   try {
     const { timeZone, region } = phoneArea();
     const stamp = `${userId}|${platform}|${appVersion}|${timeZone}|${region}|${new Date().toDateString()}`;
@@ -626,4 +627,56 @@ export async function loadFamilyStats() {
   } catch {
     return null;
   }
+}
+
+// The family's town, looked up by the server from the internet address
+// (supabase/functions/family-city; the address isn't kept). Once a day.
+const CITY_KEY = 'pitchpop-family-city-v1';
+async function saveFamilyCity(userId) {
+  try {
+    const stamp = `${userId}|${new Date().toDateString()}`;
+    if (localStorage.getItem(CITY_KEY) === stamp) return;
+    const { error } = await supabase.functions.invoke('family-city', { body: { app: 'pitchpop' } });
+    if (!error) localStorage.setItem(CITY_KEY, stamp);
+  } catch {
+    /* next time */
+  }
+}
+
+// What a signed-in family does (finished rounds, screens opened), for the
+// owner's timeline of each family (family_activity). Never gets in the
+// way of playing.
+let activityWho = { userId: null, profileKey: null };
+export function setActivityWho(userId, profileKey) {
+  activityWho = { userId: userId || null, profileKey: profileKey ? String(profileKey).slice(0, 80) : null };
+}
+const lastScreen = {};
+export async function logActivity({ kind, what, correct = null, total = null }) {
+  if (!activityWho.userId || !what) return;
+  const name = String(what).slice(0, 40);
+  if (kind === 'screen') {
+    // The same screen again within 10 minutes isn't news.
+    const key = `${activityWho.profileKey}|${name}`;
+    if (lastScreen[key] && Date.now() - lastScreen[key] < 600000) return;
+    lastScreen[key] = Date.now();
+  }
+  const num = (n) => (Number.isFinite(Number(n)) && n !== null ? Math.max(0, Math.min(1000, Math.round(Number(n)))) : null);
+  try {
+    await supabase.from('family_activity').insert({
+      owner_id: activityWho.userId,
+      app: 'pitchpop',
+      profile_key: activityWho.profileKey,
+      kind: kind === 'round' ? 'round' : 'screen',
+      what: name,
+      correct: num(correct),
+      total: num(total),
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+// For the owner: one family's timeline in one app, newest first.
+export function loadFamilyTimeline(email, app) {
+  return ownerRpc('owner_family_timeline', { target_email: email, for_app: app });
 }

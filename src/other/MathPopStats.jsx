@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { areaName } from '../area.js';
+import Families from '../Families.jsx';
+import { areaName, placeName } from '../area.js';
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
 import './mathpopStats.css';
 
@@ -499,7 +500,7 @@ function FamilyDetails({ gradeName }) {
                   {f.name && <span className="stats-family-email">{f.name}</span>}
                   <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
                   <span className="stats-family-meta">
-                    {areaName(f.place?.timeZone, f.place?.region) ? `${areaName(f.place.timeZone, f.place.region)} · ` : ''}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : 'Device not known yet'}
+                    {placeName(f.place) ? `${placeName(f.place)} · ` : ''}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : 'Device not known yet'}
                     {f.place?.version ? ` ${f.place.version}` : ''}
                   </span>
                   <span className="stats-family-meta">
@@ -569,6 +570,7 @@ export default function StatsScreen({ topicName, gradeName }) {
       <UsersCard />
       <TotalsCard />
       <ProgressCard />
+      <Families app="pitchpop" />
       {/* Everything else, shown straight away. */}
       <div className="stats-more">
 
@@ -592,7 +594,6 @@ export default function StatsScreen({ topicName, gradeName }) {
           </p>
 
           <AppStore store={store} days={days} />
-          <Signups signups={signups} days={days} />
 
           <section className="stats-card">
             <h3 className="stats-card-title">Devices using MathPop each day</h3>
@@ -643,7 +644,6 @@ export default function StatsScreen({ topicName, gradeName }) {
           <BarList title="Language" rows={sortedRows(stats.languages, LANG_NAMES)} />
         </>
       )}
-      <FamilyDetails gradeName={gradeName} />
       </div>
     </div>
   );

@@ -54,6 +54,7 @@ const PROMPT = `This is a photo of a page of sheet music (often a children's pia
 - Work through the systems top to bottom, and within each system measure by measure; count measures across the whole page (the first full measure is 1).
 - Apply the key signature to every note, and accidentals for the rest of their measure.
 - Each staff keeps its clef unless it changes (a bass clef staff can switch to treble).
+- Octave marks change the pitch you record: notes under an "8va" line (printed above the staff) sound one octave higher than written, and under an "8va" or "8vb" line printed below the staff they sound one octave lower; "15ma" is two octaves higher, "15mb" two lower. The mark lasts to the end of its dashed line or to "loco". "both hands 8va" (or "8va" written between the staves for both hands) moves both staves. Record the pitches as they sound, with the octave already applied.
 - Ignore fingering numbers, dynamics, lyrics and pedal marks. Play repeats as written once (do not expand them).
 - If the photo is not sheet music, return an empty events list and say so in unsure.`;
 

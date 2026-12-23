@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { areaName } from "./area.js";
+import Families from './Families.jsx';
+import { areaName, placeName } from "./area.js";
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadStats, loadStoreStats } from "./cloud.js";
 
 // PitchPop stats (Account -> PitchPop stats, for the accounts listed in
@@ -370,7 +371,7 @@ function FamilyDetails() {
                   {f.name && <span className="stats-family-email">{f.name}</span>}
                   <span className={f.name ? "stats-family-meta" : "stats-family-email"}>{f.email}</span>
                   <span className="stats-family-meta">
-                    {areaName(f.place?.timeZone, f.place?.region) ? `${areaName(f.place.timeZone, f.place.region)} · ` : ""}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : "Device not known yet"}
+                    {placeName(f.place) ? `${placeName(f.place)} · ` : ""}{f.place?.platform ? DEVICE[f.place.platform] || f.place.platform : "Device not known yet"}
                     {f.place?.version ? ` ${f.place.version}` : ""}
                   </span>
                   <span className="stats-family-meta">
@@ -667,6 +668,7 @@ export default function StatsScreen() {
       <UsersCard />
       <TotalsCard />
       <ProgressCard />
+      <Families app="pitchpop" />
       {/* Everything else, shown straight away. */}
       <div className="stats-more">
 
@@ -775,7 +777,6 @@ export default function StatsScreen() {
             title="Language"
             rows={sortedRows(stats.languages, LANG_NAMES)}
           />
-          <FamilyDetails />
         </>
       )}
       </div>
