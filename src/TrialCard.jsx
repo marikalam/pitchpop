@@ -5,9 +5,9 @@ import { ownerRpc } from './cloud.js';
 // PitchPop): the families in a free trial right now, soonest to end first,
 // for both apps. MathPop: Apple's 7-day free trial (subscribed, nothing
 // charged until it ends) or MathPop's own free week (older accounts),
-// from mathpop_trial_families(). PitchPop: Apple's free week as RevenueCat
-// last told the family's phone (pitchpop_plans), from
-// pitchpop_trial_families().
+// from mathpop_trial_families(). PitchPop: Apple's free week, checked
+// with Apple (pitchpop_paid; older versions reported it, pitchpop_plans),
+// from pitchpop_trial_families().
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 function left(iso) {
   const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);

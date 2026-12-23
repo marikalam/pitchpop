@@ -59,7 +59,7 @@ export default function MoneyCard({ app }) {
         </p>
       )}
       {app === 'pitchpop' && (
-        <p className="stats-note">PitchPop purchases go through RevenueCat, so check its dashboard for PitchPop sales too.</p>
+        <p className="stats-note">PitchPop sales (straight from Apple) are in App Store Connect too.</p>
       )}
       <p className="stats-note">A download is the app opened for the first time on a device, TestFlight included. App Store purchases only.</p>
     </section>

@@ -507,14 +507,27 @@ export async function loadStoreStats(days) {
 // The owner's stats for the other app (MathPop and PitchPop share one
 // account and database): a server function by name, null if not allowed
 // (the server lets only the stats viewers in) or offline.
-// Tells the server this family's PitchPop Family plan as RevenueCat last
-// said (so the owner sees who's in the free week: pitchpop_trial_families).
-// Only when signed in; quietly does nothing offline.
-export async function reportPlan(plan) {
+// PitchPop Family bought from Apple: the purchase as Apple signed it,
+// checked by the verify-pitchpop edge function and saved to the family
+// account. Returns { active, lifetime, expires, trial }, or null (offline,
+// or bought for another account).
+export async function verifyPitchPopPurchase(jws) {
   try {
-    await supabase.rpc('report_pitchpop_plan', plan);
+    const { data, error } = await supabase.functions.invoke('verify-pitchpop', { body: { jws } });
+    return error ? null : data;
   } catch {
-    /* ignore */
+    return null;
+  }
+}
+
+// The family account's PitchPop Family (bought on any phone), or null
+// when offline.
+export async function loadMyPitchPopPlan() {
+  try {
+    const { data, error } = await supabase.rpc('my_pitchpop_plan');
+    return error ? null : data;
+  } catch {
+    return null;
   }
 }
 

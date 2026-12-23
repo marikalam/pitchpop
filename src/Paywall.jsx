@@ -12,7 +12,6 @@ import {
   restorePlan,
   savedPlan,
   showCustomerCenter,
-  showPaywall,
 } from "./plan.js";
 import Icon from "./Icon.jsx";
 
@@ -78,15 +77,14 @@ function ParentGate({ onPass, onCancel }) {
   );
 }
 
-// PitchPop Family: what it adds, then (after a grown-up check)
-// RevenueCat's paywall with Lifetime, Yearly and Monthly. If that paywall
-// can't be shown, our own buttons for the same choices. With the plan:
-// RevenueCat's Customer Center to manage it.
+// PitchPop Family: what it adds, then (after a grown-up check) the plans
+// from the App Store: Yearly, Monthly and Lifetime. With the plan: Apple's
+// subscriptions page to manage it.
 export default function Paywall({ user, reason, onSignIn, onDone }) {
   const [gate, setGate] = useState(null); // what to do once a grown-up passes
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [options, setOptions] = useState(null); // fallback buttons
+  const [options, setOptions] = useState(null); // the plans, once loaded
   const owned = hasPlan(user);
   const forever = freeForever(user);
   const hawaiiOnly = forever && freeInHawaii() && !freeForeverWithoutHawaii(user);
@@ -107,39 +105,28 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
 
   const seePlans = () =>
     run(async () => {
-      const result = await showPaywall();
-      if (
-        result === "PURCHASED" ||
-        result === "RESTORED" ||
-        result === "NOT_PRESENTED"
-      )
-        onDone?.();
-      else if (result === "ERROR") {
-        // RevenueCat's paywall isn't available (not set up yet, or offline):
-        // the same choices as plain buttons.
-        const list = await planOptions();
-        if (list.length) setOptions(list);
-        else
-          setMessage(
-            "The plans can't be loaded right now. Check the internet and try again.",
-          );
-      }
+      const list = await planOptions();
+      if (list.length) setOptions(list);
+      else
+        setMessage(
+          "The plans can't be loaded right now. Check the internet and try again.",
+        );
     });
 
   const buy = (option) =>
     run(async () => {
-      if (await buyPlan(option)) onDone?.();
+      if (await buyPlan(option, user)) onDone?.();
     });
 
   const restore = () =>
     run(async () => {
-      if (await restorePlan()) onDone?.();
+      if (await restorePlan(user)) onDone?.();
       else setMessage("No PitchPop Family plan found for this Apple ID.");
     });
 
   const guarded = (task) => () => setGate(() => task);
 
-  // The plans: RevenueCat's paywall, or our own buttons if it can't show.
+  // The plans (after "See plans" loads them from the App Store).
   const plansButton = options ? (
     <div className="paywall-choices">
       {options.map((o) => (
@@ -157,6 +144,7 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
             {o.price}
             {LABELS[o.id][1]}
           </span>
+          {o.trial && <span className="paywall-trial">First 7 days free</span>}
         </button>
       ))}
     </div>
