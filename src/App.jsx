@@ -355,6 +355,7 @@ function AppHeader({
               onOpenSettings={onOpenSettings}
             />
           )}
+          {!hideProfile && <NotesButton profile={profile} />}
           {!hideProfile && <LangButton profile={profile} />}
           <AccountButton user={user} onClick={onOpenAccount} />
         </div>
@@ -413,14 +414,6 @@ function LangButton({ profile }) {
     setOpen(false);
     window.dispatchEvent(new Event('pitchpop-lang-changed'));
   }
-  // Note names: C D E, Do Re Mi, or ドレミ (Japanese always shows ドレミ).
-  const names = noteNames(profile);
-  function pickNames(value) {
-    setNoteNames(profile, value);
-    setNoteNamesNow(value);
-    setOpen(false);
-    window.dispatchEvent(new Event('pitchpop-lang-changed'));
-  }
   return (
     <span className="lang-wrap" onPointerDown={(e) => e.stopPropagation()}>
       <button className="lang-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Language" onClick={() => setOpen((o) => !o)}>
@@ -434,18 +427,50 @@ function LangButton({ profile }) {
               <span>{m.sub}</span>
             </button>
           ))}
-          {mode !== 'ja' && (
-            <>
-              <div className="lang-heading">Note names</div>
-              <div className="lang-names">
-                {[['letters', 'C D E'], ['doremi', 'Do Re Mi'], ['katakana', 'ドレミ']].map(([id, label]) => (
-                  <button key={id} role="menuitemradio" aria-checked={names === id} className={`lang-name${names === id ? ' lang-item-on' : ''}`} onClick={() => pickNames(id)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+        </div>
+      )}
+    </span>
+  );
+}
+
+// Note names, its own small dropdown next to the language button: C D E,
+// Do Re Mi, or ドレミ. Not on Japanese screens, which always show ドレミ.
+const NOTE_NAME_MODES = [
+  { id: 'letters', label: 'C D E', sub: 'Letter names', short: 'CDE' },
+  { id: 'doremi', label: 'Do Re Mi', sub: 'Do is always C', short: 'Do' },
+  { id: 'katakana', label: 'ドレミ', sub: 'Japanese katakana', short: 'ド' },
+];
+function NotesButton({ profile }) {
+  const names = noteNames(profile);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => setOpen(false);
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+  if (screenLang(profile) === 'ja') return null;
+  function pick(value) {
+    setNoteNames(profile, value);
+    setNoteNamesNow(value);
+    setOpen(false);
+    window.dispatchEvent(new Event('pitchpop-lang-changed'));
+  }
+  const now = NOTE_NAME_MODES.find((m) => m.id === names) || NOTE_NAME_MODES[0];
+  return (
+    <span className="lang-wrap" onPointerDown={(e) => e.stopPropagation()}>
+      <button className="lang-btn notes-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`Note names: ${now.label}`} onClick={() => setOpen((o) => !o)}>
+        {now.short}
+      </button>
+      {open && (
+        <div className="lang-menu notes-menu" role="menu">
+          <div className="lang-heading notes-heading">Note names</div>
+          {NOTE_NAME_MODES.map((m) => (
+            <button key={m.id} role="menuitemradio" aria-checked={names === m.id} className={`lang-item${names === m.id ? ' lang-item-on' : ''}`} onClick={() => pick(m.id)}>
+              <b>{m.label}</b>
+              <span>{m.sub}</span>
+            </button>
+          ))}
         </div>
       )}
     </span>
