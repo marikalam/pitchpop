@@ -10085,3 +10085,18 @@ body:has(.newcolor) .brand-row {
   padding-top: 0;
   border-top: 0;
 }
+
+/* The iPhone's status bar (clock, battery) sits over the page, which
+   scrolls under it: a strip in the page's color keeps what scrolls up from
+   showing through the clock. */
+.page::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 200;
+  pointer-events: none;
+}
