@@ -180,6 +180,34 @@ export default function SheetMusic({ engine }) {
     }
   }
 
+  // Reads a saved page's photo again (after the reader got better, e.g. at
+  // 8va lines): new notes and measure boxes, same photo.
+  async function rereadPage(pi) {
+    const page = open?.data.pages[pi];
+    if (!page?.image) return;
+    setBusy(true);
+    setProblem('');
+    try {
+      const url = await sheetImageUrl(page.image);
+      const blob = await (await fetch(url)).blob();
+      const src = URL.createObjectURL(blob);
+      const img = await loadImage(src);
+      const big = cropTo(img, { x0: 0, y0: 0, x1: 1, y1: 1 }, 2000, 0.85);
+      URL.revokeObjectURL(src);
+      const fresh = await scanSheet(big.split(',')[1]);
+      if (!fresh.events?.length) throw new Error('reader');
+      const data = { ...open.data, pages: open.data.pages.map((p, i) => (i === pi ? { ...p, ...fresh, image: page.image } : p)) };
+      const saved = await saveSheet({ id: open.id, title: open.title, data, thumb: open.thumb });
+      setOpen(saved);
+      setPieces((list) => list.map((p) => (p.id === saved.id ? saved : p)));
+      if (fresh.unsure) setProblem(`Hard to read: ${fresh.unsure}`);
+    } catch (err) {
+      setProblem(PROBLEMS[err.message] || PROBLEMS.reader);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const input = (
     <>
       <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} hidden />
@@ -237,6 +265,7 @@ export default function SheetMusic({ engine }) {
             setProblem('');
           }}
           onAddPage={() => pickPhoto(open)}
+          onReread={rereadPage}
           onAddPhoto={(pi) => {
             photoFor.current = pi;
             setProblem('');
@@ -362,9 +391,12 @@ function Cropper({ src, onCancel, onDone }) {
   );
 }
 
-function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, onRename, onChangeData, onDelete }) {
+function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onReread, onAddPhoto, onRename, onChangeData, onDelete }) {
   const { notes, bars, length } = useMemo(() => pieceTimeline(piece.data), [piece]);
   const baseBpm = piece.data.bpm || 90;
+  // The printed number of the first measure scanned (a piece scanned from
+  // its second page starts at 13, say), so the numbers match the paper.
+  const first = Math.max(1, Math.round(Number(piece.data.firstMeasure) || 1));
   const [speed, setSpeed] = useState(1);
   const [hands, setHands] = useState('both'); // 'both' | 'R' | 'L'
   const [loop, setLoop] = useState(null); // { from, to }: bar indexes
@@ -555,7 +587,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
         />
       )}
       <p className="sheet-where">
-        Measure {Math.min(bar + 1, bars.length)} of {bars.length} · {Math.round(baseBpm * speed)} beats a minute
+        Measure {Math.min(bar, bars.length - 1) + first} of {bars.length + first - 1} · {Math.round(baseBpm * speed)} beats a minute
       </p>
       <input
         className="sheet-seek"
@@ -566,7 +598,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
         aria-label="Measure"
         onChange={(e) => goToBar(Number(e.target.value))}
       />
-      <ScoreView notes={notes} bars={bars} bar={bar} barEnd={barEnd} pos={pos} hands={hands} beats={barLength(piece.data.pages[current?.pi ?? 0] || {})} />
+      <ScoreView first={first} notes={notes} bars={bars} bar={bar} barEnd={barEnd} pos={pos} hands={hands} beats={barLength(piece.data.pages[current?.pi ?? 0] || {})} />
       <PianoKeys low={low} high={high} lit={lit} />
       <div className="sheet-controls">
         <button className="pill-btn-secondary" onClick={() => goToBar(loop ? loop.from : 0)} aria-label="Back to the start">
@@ -620,22 +652,22 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
           <div className="sheet-loop">
             <span>Measures</span>
             <Stepper
-              value={loop.from + 1}
-              min={1}
-              max={loop.to + 1}
+              value={loop.from + first}
+              min={first}
+              max={loop.to + first}
               onChange={(v) => {
-                const next = { ...loop, from: v - 1 };
+                const next = { ...loop, from: v - first };
                 setLoop(next);
                 restartWith({ loop: next });
               }}
             />
             <span>to</span>
             <Stepper
-              value={loop.to + 1}
-              min={loop.from + 1}
-              max={bars.length}
+              value={loop.to + first}
+              min={loop.from + first}
+              max={bars.length + first - 1}
               onChange={(v) => {
-                const next = { ...loop, to: v - 1 };
+                const next = { ...loop, to: v - first };
                 setLoop(next);
                 restartWith({ loop: next });
               }}
@@ -659,7 +691,7 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
               restartWith({ loop: next });
             }}
           >
-            Loop measures {bar + 1}–{Math.min(bars.length, bar + 2)}
+            Loop measures {bar + first}–{Math.min(bars.length - 1, bar + 1) + first}
           </button>
         )}
       </div>
@@ -680,6 +712,18 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onAddPhoto, on
         <button className="pill-btn-secondary" onClick={onAddPage}>
           + Add the next page
         </button>
+        {current && piece.data.pages[current.pi]?.image && (
+          <button
+            className="pill-btn-secondary"
+            onClick={() => {
+              if (!window.confirm('Read this page’s photo again? Its notes are replaced, including any you fixed.')) return;
+              pause();
+              onReread(current.pi);
+            }}
+          >
+            Read this page again
+          </button>
+        )}
         {!fixing && (
           <button
             className="pill-btn-secondary"
@@ -835,7 +879,7 @@ const LETTER_STEP = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 const stepOf = (name) => LETTER_STEP[name[0]] + 7 * Number(name.slice(-1));
 const E4 = stepOf('E4');
 const G2 = stepOf('G2');
-function ScoreView({ notes, bars, bar, barEnd, pos, hands, beats }) {
+function ScoreView({ first = 1, notes, bars, bar, barEnd, pos, hands, beats }) {
   if (!bars.length) return null;
   const W = 360;
   const half = 4;
@@ -858,7 +902,7 @@ function ScoreView({ notes, bars, bar, barEnd, pos, hands, beats }) {
     parts.push(<line key={`bl${bi}`} x1={x0 + mw} y1={staves.R - 32} x2={x0 + mw} y2={staves.L} stroke="#1d2140" strokeWidth="1" />);
     parts.push(
       <text key={`mn${bi}`} x={x0 + 4} y={12} fontSize="9" fill="#8a94a8">
-        {bars[bi].m}
+        {bi + first}
       </text>,
     );
     parts.push(
