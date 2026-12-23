@@ -10075,3 +10075,13 @@ body:has(.newcolor) .brand-row {
 .ft-screen span {
   color: #5a4a78;
 }
+
+/* The note names dropdown (C D E / Do Re Mi / ドレミ), next to EN. */
+.notes-menu {
+  width: 210px;
+}
+.notes-heading {
+  margin: 4px 12px 2px;
+  padding-top: 0;
+  border-top: 0;
+}
