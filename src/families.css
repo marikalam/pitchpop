@@ -1,0 +1,178 @@
+/* Families (Families.jsx): the same in PitchPop and MathPop. */
+.fam-card {
+  --fam-hot: #22a06b;
+  --fam-warm: #f5a623;
+  --fam-cold: #9aa4b5;
+  --fam-none: #d9dee7;
+}
+.fam-note,
+.fam-none {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: #5c6b82;
+}
+.fam-find {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #dfe5ee;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+}
+.fam-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.fam-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid #dfe5ee;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3a4558;
+  cursor: pointer;
+}
+.fam-chip i,
+.fam-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--fam-none);
+}
+.fam-chip-hot i,
+.fam-hot .fam-dot {
+  background: var(--fam-hot);
+}
+.fam-chip-warm i,
+.fam-warm .fam-dot {
+  background: var(--fam-warm);
+}
+.fam-chip-cold i,
+.fam-cold .fam-dot {
+  background: var(--fam-cold);
+}
+.fam-chip-on {
+  border-color: #3a4558;
+  background: #3a4558;
+  color: #fff;
+}
+.fam-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fam-row {
+  border-radius: 14px;
+  background: #f4f7fb;
+  border-left: 5px solid var(--fam-none);
+  overflow: hidden;
+}
+.fam-hot {
+  border-left-color: var(--fam-hot);
+}
+.fam-warm {
+  border-left-color: var(--fam-warm);
+}
+.fam-cold {
+  border-left-color: var(--fam-cold);
+}
+.fam-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: #1f2a3c;
+  cursor: pointer;
+}
+.fam-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.fam-top b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.fam-caret {
+  margin-left: auto;
+  font-weight: 700;
+  color: #5c6b82;
+}
+.fam-head small {
+  font-size: 12.5px;
+  color: #5c6b82;
+  word-break: break-word;
+}
+.fam-head .fam-kids {
+  color: #2f3b52;
+  font-weight: 600;
+}
+.fam-tag {
+  flex: none;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e6e9ff;
+  color: #4a3fbf;
+}
+.fam-tag-pay {
+  background: #dff5ea;
+  color: #1a7a50;
+}
+.fam-details {
+  padding: 0 12px 12px;
+}
+.fam-details h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c6b82;
+}
+.fam-device {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #3a4558;
+}
+.fam-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fam-players li {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+}
+.fam-players small {
+  color: #5c6b82;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Families from '../Families.jsx';
 import { areaName, placeName } from '../area.js';
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadSignups, loadStats, loadStoreStats } from './mathpopApi.js';
 import './mathpopStats.css';
@@ -569,6 +570,7 @@ export default function StatsScreen({ topicName, gradeName }) {
       <UsersCard />
       <TotalsCard />
       <ProgressCard />
+      <Families app="pitchpop" />
       {/* Everything else, shown straight away. */}
       <div className="stats-more">
 
@@ -592,7 +594,6 @@ export default function StatsScreen({ topicName, gradeName }) {
           </p>
 
           <AppStore store={store} days={days} />
-          <Signups signups={signups} days={days} />
 
           <section className="stats-card">
             <h3 className="stats-card-title">Devices using MathPop each day</h3>
@@ -643,7 +644,6 @@ export default function StatsScreen({ topicName, gradeName }) {
           <BarList title="Language" rows={sortedRows(stats.languages, LANG_NAMES)} />
         </>
       )}
-      <FamilyDetails gradeName={gradeName} />
       </div>
     </div>
   );
