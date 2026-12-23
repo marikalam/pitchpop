@@ -176,3 +176,16 @@
 .fam-players small {
   color: #5c6b82;
 }
+
+/* MathPop Plus on each family (trial, paying, gift, founder, none), and
+   giving a plan free. */
+.fam-filters-label { align-self: center; margin-left: 4px; color: var(--ink-dim); font-size: 12.5px; font-weight: 700; }
+.fam-plan-trial { background: #fff3bf; color: #8a5a00; }
+.fam-plan-paid { background: #d3f9d8; color: #2b8a3e; }
+.fam-plan-gift { background: #e5dbff; color: #5f3dc4; }
+.fam-plan-founder { background: #d0ebff; color: #1864ab; }
+.fam-plan-none { background: #f1f3f5; color: #868e96; }
+.fam-gifts { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+.fam-gift { border: none; border-radius: 999px; padding: 8px 14px; background: #7048e8; color: #fff; font: 700 13.5px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; }
+.fam-gift.fam-gift-on { background: #fff0f0; color: #c92a2a; box-shadow: inset 0 0 0 1.5px #ffc9c9; }
+.fam-gift:disabled { opacity: 0.5; }

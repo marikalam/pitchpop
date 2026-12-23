@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadFamilyAccounts, ownerRpc } from './cloud.js';
+import { loadFamilyAccounts, ownerRpc, setPlusGift } from './cloud.js';
 import { isHawaii, placeName } from './area.js';
 import FamilyTimeline from './FamilyTimeline.jsx';
 import './families.css';
@@ -16,6 +16,25 @@ const LEVELS = [
   ['none', 'Never played'],
 ];
 const RANK = { hot: 0, warm: 1, cold: 2, none: 3 };
+// MathPop Plus right now (mathpop_plan_status): the badge on each family.
+const PLANS = [
+  ['trial', 'Trial'],
+  ['paid', 'Plus'],
+  ['gift', 'Free gift'],
+  ['founder', 'Founder'],
+  ['none', 'No Plus'],
+];
+const PLAN_NAME = Object.fromEntries(PLANS);
+function left(iso) {
+  const d = Math.ceil((Date.parse(iso) - Date.now()) / 86400000);
+  return d <= 0 ? 'ends today' : d === 1 ? '1 day left' : `${d} days left`;
+}
+function planText(p) {
+  if (p.status === 'trial') return `Trial · ${left(p.ends)}`;
+  if (p.status === 'paid') return `Plus · ${p.plan}`;
+  if (p.status === 'none' && p.lapsed) return 'No Plus (stopped paying)';
+  return PLAN_NAME[p.status];
+}
 
 const daysAgo = (iso) => (iso ? (Date.now() - Date.parse(iso)) / 86400000 : Infinity);
 function level(last, week) {
@@ -77,10 +96,11 @@ export default function Families({ app }) {
   const [find, setFind] = useState('');
   const [only, setOnly] = useState('all');
   const [open, setOpen] = useState(null);
+  const [busy, setBusy] = useState(null);
   useEffect(() => {
     let live = true;
-    Promise.all([loadFamilyAccounts(), ownerRpc('pitchpop_family_stats'), ownerRpc('mathpop_family_stats')]).then(([accounts, pp, mp]) => {
-      if (live) setData(accounts ? { accounts, pp: pp || [], mp: mp || [] } : null);
+    Promise.all([loadFamilyAccounts(), ownerRpc('pitchpop_family_stats'), ownerRpc('mathpop_family_stats'), ownerRpc('mathpop_plan_status')]).then(([accounts, pp, mp, plans]) => {
+      if (live) setData(accounts ? { accounts, pp: pp || [], mp: mp || [], plans: plans || {} } : null);
     });
     return () => {
       live = false;
@@ -100,15 +120,28 @@ export default function Families({ app }) {
       const place = placeName({ city: a.city, cityRegion: a.city_region, timeZone: a.time_zone, region: a.region });
       const paying = a.mathpop_paid_until && new Date(a.mathpop_paid_until) > new Date();
       const apps = [pp || a.pitchpop_players?.length ? 'PitchPop' : null, mp || a.mathpop_players?.length ? 'MathPop' : null].filter(Boolean);
-      return { a, pp, mp, last, level: lv, players, place, paying, apps };
+      const plan = data.plans[String(a.email || '').toLowerCase()] || null;
+      return { a, pp, mp, last, level: lv, players, place, paying, apps, plan };
     });
   }, [data]);
 
-  const counts = useMemo(() => Object.fromEntries(LEVELS.map(([k]) => [k, rows.filter((r) => r.level === k).length])), [rows]);
+  const counts = useMemo(
+    () => Object.fromEntries([...LEVELS.map(([k]) => [k, rows.filter((r) => r.level === k).length]), ...PLANS.map(([k]) => [`plan-${k}`, rows.filter((r) => r.plan?.status === k).length])]),
+    [rows],
+  );
+  // Give or take back a free plan (plus_gifts), then refresh the badges.
+  async function gift(r, app, give) {
+    setBusy(`${r.a.id}:${app}`);
+    if (await setPlusGift(r.a.id, app, give)) {
+      const plans = (await ownerRpc('mathpop_plan_status')) || data.plans;
+      setData((d) => ({ ...d, plans, accounts: d.accounts.map((x) => (x.id === r.a.id ? { ...x, [`${app}_gift`]: give } : x)) }));
+    }
+    setBusy(null);
+  }
   const shown = useMemo(() => {
     const q = find.trim().toLowerCase();
     return rows
-      .filter((r) => only === 'all' || (only === 'hawaii' ? isHawaii(r.a.time_zone) || /hawaii/i.test(r.a.city_region || '') : r.level === only))
+      .filter((r) => only === 'all' || (only === 'hawaii' ? isHawaii(r.a.time_zone) || /hawaii/i.test(r.a.city_region || '') : only.startsWith('plan-') ? r.plan?.status === only.slice(5) : r.level === only))
       .filter((r) => !q || `${r.a.email} ${r.a.name || ''} ${r.players.join(' ')} ${r.place || ''}`.toLowerCase().includes(q))
       .sort((x, y) => (y.a.created_at || '').localeCompare(x.a.created_at || ''));
   }, [rows, find, only]);
@@ -131,6 +164,15 @@ export default function Families({ app }) {
             <i aria-hidden="true" /> {label} {counts[k]}
           </button>
         ))}
+        {Object.keys(data.plans).length > 0 && (
+          <span className="fam-filters-label">MathPop Plus:</span>
+        )}
+        {Object.keys(data.plans).length > 0 &&
+          PLANS.map(([k, label]) => (
+            <button key={k} type="button" className={`fam-chip fam-plan-chip-${k}${only === `plan-${k}` ? ' fam-chip-on' : ''}`} onClick={() => setOnly(only === `plan-${k}` ? 'all' : `plan-${k}`)}>
+              {label} {counts[`plan-${k}`]}
+            </button>
+          ))}
         {hawaii > 0 && (
           <button type="button" className={`fam-chip${only === 'hawaii' ? ' fam-chip-on' : ''}`} onClick={() => setOnly(only === 'hawaii' ? 'all' : 'hawaii')}>
             Hawaii {hawaii}
@@ -146,8 +188,12 @@ export default function Families({ app }) {
                 <span className="fam-top">
                   <i className="fam-dot" aria-hidden="true" />
                   <b>{r.a.name || r.a.email}</b>
-                  {r.paying && <em className="fam-tag fam-tag-pay">Paying</em>}
-                  {(r.a.mathpop_gift || r.a.pitchpop_gift) && <em className="fam-tag">Free gift</em>}
+                  {r.plan ? (
+                    <em className={`fam-tag fam-plan fam-plan-${r.plan.status}`}>{planText(r.plan)}</em>
+                  ) : (
+                    r.paying && <em className="fam-tag fam-tag-pay">Paying</em>
+                  )}
+                  {r.a.pitchpop_gift && <em className="fam-tag">PitchPop free gift</em>}
                   <span className="fam-caret" aria-hidden="true">{isOpen ? '−' : '+'}</span>
                 </span>
                 {r.a.name && <small className="fam-email">{r.a.email}</small>}
@@ -158,6 +204,19 @@ export default function Families({ app }) {
               </button>
               {isOpen && (
                 <div className="fam-details">
+                  <div className="fam-gifts">
+                    {[
+                      ['mathpop', 'MathPop Plus'],
+                      ['pitchpop', 'PitchPop Family'],
+                    ].map(([app, name]) => {
+                      const on = !!r.a[`${app}_gift`];
+                      return (
+                        <button key={app} type="button" className={`fam-gift${on ? ' fam-gift-on' : ''}`} disabled={busy === `${r.a.id}:${app}`} onClick={() => gift(r, app, !on)}>
+                          {on ? `Take back free ${name}` : `Give ${name} free`}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <h4>PitchPop</h4>
                   <PlayerLines app="pitchpop" family={r.pp} />
                   <h4>MathPop</h4>
