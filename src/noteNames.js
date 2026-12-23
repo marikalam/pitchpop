@@ -35,6 +35,8 @@ export function setNoteNames(profileId, value) {
 // Set by App on every render, for whoever is playing.
 export function setNoteNamesNow(value) {
   current = pickNames(value);
+  // For the styles: katakana note names get a Japanese font's spacing.
+  if (typeof document !== 'undefined') document.documentElement.dataset.notes = current;
 }
 export const doReMiOn = () => current === 'doremi';
 export const katakanaOn = () => current === 'katakana';
