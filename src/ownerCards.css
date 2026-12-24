@@ -213,3 +213,12 @@
 .gift-given-list b { overflow-wrap: anywhere; font-size: 14px; }
 .gift-given-list small { color: var(--ink-dim); font-size: 12.5px; overflow-wrap: anywhere; }
 .gift-free-tag { flex: none; font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #7048e8; color: #fff; }
+
+/* Who's paying: a family in Apple's free week (not paying yet). */
+.pay-plan-trial {
+  background: #fff3cd;
+  color: #8a6100;
+}
+.pay-row-trial {
+  background: #fffaf0;
+}
