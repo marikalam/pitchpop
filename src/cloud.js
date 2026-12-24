@@ -411,6 +411,16 @@ export async function claimLivePractice(profileId, device, state, takeOver) {
 // PitchPop stats (supabase/pitchpop_stats.sql): anonymous events sent by
 // stats.js, and for the accounts allowed to see them, the stats added up
 // on the server (null if not allowed or offline).
+// One anonymous tap on the home page (supabase home_taps): which game or
+// tool, for the owner's "Most tapped" list. Nothing else is sent.
+export async function sendHomeTap(tap) {
+  try {
+    await supabase.from('home_taps').insert(tap);
+  } catch {
+    /* not counted */
+  }
+}
+
 export async function sendStatEvents(events) {
   try {
     const { error } = await supabase.from('pitchpop_events').insert(events);

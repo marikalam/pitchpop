@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Families from './Families.jsx';
+import HomeTaps from './HomeTaps.jsx';
 import { areaName, placeName } from "./area.js";
 import { loadAppleSales, loadFamilyStats, loadMoneyProgress, loadStats, loadStoreStats } from "./cloud.js";
 
@@ -669,6 +670,7 @@ export default function StatsScreen() {
       <TotalsCard />
       <ProgressCard />
       <Families app="pitchpop" />
+      <HomeTaps app="pitchpop" name={(id) => ({ explore: 'Explore', piano: 'Piano', practice: 'Practice', scales: 'Scales', hanon: 'Hanon', notespeller: 'Notes', noterush: 'Note Rush', theory: 'Theory', ...ACTIVITY_NAMES })[id] || id} />
       {/* Everything else, shown straight away. */}
       <div className="stats-more">
 

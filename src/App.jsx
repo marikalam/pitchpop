@@ -56,7 +56,7 @@ import { FREE_COLORS, hasPlan, notePhone, plansOn, previewFree, setPreviewFree, 
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
-import { statAppOpened, statRoundDone } from './stats.js';
+import { statAppOpened, statHomeTap, statRoundDone } from './stats.js';
 import StatsScreen from './StatsScreen.jsx';
 import OwnerPanel from './OwnerPanel.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
@@ -2518,7 +2518,7 @@ export default function App() {
               tinyTots={inTinyTots(profile)}
               singleNotes={inSingleNotes(profile)}
               lockedIds={planOK ? [] : PAID_VIEWS}
-              onOpen={openPlanItem}
+              onOpen={(id) => statHomeTap(`today:${id}`) || openPlanItem(id)}
               onSignIn={openAccount}
             />
 
@@ -2528,7 +2528,7 @@ export default function App() {
                   key={card.id}
                   className="home-tile"
                   style={{ '--card-from': card.from, '--card-to': card.to }}
-                  onClick={() => openTool(card.id)}
+                  onClick={() => statHomeTap(card.id) || openTool(card.id)}
                 >
                   {!planOK && PAID_VIEWS.includes(card.id) && (
                     <span className="home-card-lock" aria-label="PitchPop Family">

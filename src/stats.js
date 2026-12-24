@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { logActivity, sendStatEvents } from './cloud.js';
+import { logActivity, sendHomeTap, sendStatEvents } from './cloud.js';
 
 // PitchPop's own usage stats (supabase/pitchpop_stats.sql): anonymous counts
 // for the grown-up who runs PitchPop. Nothing identifies a child, a family
@@ -83,4 +83,9 @@ export function statAppOpened() {
 export function statRoundDone({ activity, lang, correct = null, total = null }) {
   logActivity({ kind: 'round', what: activity, correct, total });
   send({ event: 'round', activity: String(activity).slice(0, 40), lang, correct, total });
+}
+
+// A tap on a home-page game or tool (Stats: Most tapped). Anonymous.
+export function statHomeTap(target) {
+  sendHomeTap({ app: 'pitchpop', day: today(), platform: platform(), target: String(target).slice(0, 40) });
 }
