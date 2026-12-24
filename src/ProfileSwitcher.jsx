@@ -25,7 +25,13 @@ export default function ProfileSwitcher({ profile, profiles, colors, onChange, o
     <div className="profile-switcher" ref={ref}>
       <button
         className="profile-pill"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // On iPhones the tap that picks something in another header menu
+          // (the language menu) could also land here and open this one:
+          // ignore taps right after a menu choice.
+          if (Date.now() - (window.__pitchpopMenuPickedAt || 0) < 600) return;
+          setOpen((o) => !o);
+        }}
         aria-expanded={open}
         aria-label={`Playing as ${current.name}. Change player.`}
       >

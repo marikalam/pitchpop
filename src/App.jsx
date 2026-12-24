@@ -406,6 +406,7 @@ function LangButton({ profile }) {
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
   function pick(id) {
+    window.__pitchpopMenuPickedAt = Date.now();
     setVoiceLang(profile, id === 'en' ? 'en' : 'ja');
     setScreenLang(profile, id === 'ja' ? 'ja' : 'en');
     setSpeechLanguage(id === 'en' ? 'en' : 'ja');
@@ -416,6 +417,7 @@ function LangButton({ profile }) {
   // Note names: C D E, Do Re Mi, or ドレミ (Japanese always shows ドレミ).
   const names = noteNames(profile);
   function pickNames(value) {
+    window.__pitchpopMenuPickedAt = Date.now();
     setNoteNames(profile, value);
     setNoteNamesNow(value);
     setOpen(false);
