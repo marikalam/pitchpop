@@ -50,19 +50,22 @@ function Family({ f }) {
   const grades = (f.grades || []).map((g) => GRADE[g] || `Grade ${g}`).join(', ');
   const status = f.test
     ? 'Test purchase (sandbox)'
-    : f.active
+    : f.trial
+      ? `Free week, not paid yet · ends ${day(f.expiresAt)}, then ${PLAN[f.plan] || f.plan}`
+      : f.active
       ? f.plan === 'lifetime'
         ? 'Paid for good'
         : `Renews ${day(f.expiresAt)}`
       : `Ran out ${day(f.expiresAt)}`;
   return (
-    <li className={`pay-row${f.active && !f.test ? '' : ' pay-row-off'}`}>
+    <li className={`pay-row${(f.active || f.trial) && !f.test ? '' : ' pay-row-off'}${f.trial ? ' pay-row-trial' : ''}`}>
       <span className="pay-email">
         {f.email}
-        <span className={`pay-plan pay-plan-${f.test ? 'test' : f.active ? 'on' : 'off'}`}>{PLAN[f.plan] || f.plan}</span>
+        <span className={`pay-plan pay-plan-${f.test ? 'test' : f.trial ? 'trial' : f.active ? 'on' : 'off'}`}>{f.trial ? 'Trial' : PLAN[f.plan] || f.plan}</span>
       </span>
       <span className="pay-meta">
-        {status} · first paid {day(f.firstPaid)}
+        {status}
+        {!f.trial && ` · first paid ${day(f.firstPaid)}`}
         {f.purchases > 1 && ` · ${f.purchases - 1} ${f.purchases === 2 ? 'renewal' : 'renewals'}`}
       </span>
       <span className="pay-meta">
@@ -121,7 +124,7 @@ export default function PayingCard() {
         <Tile value={data ? s.renewals : dash} label="renewals so far" />
         <Tile value={data ? s.lapsed : dash} label="stopped paying" />
         <Tile value={data ? (s.avgDaysToPay == null ? '–' : s.avgDaysToPay < 1 ? '<1' : s.avgDaysToPay) : dash} label="days from sign-up to paying (average)" />
-        <Tile value={data ? s.inFreeWeek : dash} label="families in their free week now" />
+        <Tile value={data ? s.inTrial ?? 0 : dash} label="in Apple’s free week now (not paying yet)" strong />
         <Tile value={rate} label={`free week → paying (${s.everPaid ?? 0} of ${s.freeWeekOver ?? 0})`} />
       </div>
       {data && (

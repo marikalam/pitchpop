@@ -146,7 +146,7 @@ export default function Families({ app, stepName }) {
       const lv = app === 'pitchpop' ? level(pp?.lastActive, ppWeek(pp)) : level(mp?.lastActive, mpWeek(mp));
       const players = a[`${app}_players`] || [];
       const place = placeName({ city: a.city, cityRegion: a.city_region, timeZone: a.time_zone, region: a.region });
-      const paying = a.mathpop_paid_until && new Date(a.mathpop_paid_until) > new Date();
+      const paying = !a.mathpop_trial && a.mathpop_paid_until && new Date(a.mathpop_paid_until) > new Date();
       const key = String(a.email || '').toLowerCase();
       const signup = data.plans.mathpop[key]?.signup || data.plans.pitchpop[key]?.signup;
       const other = app === 'pitchpop' ? mpBy[a.email] || a.mathpop_players?.length : ppBy[a.email] || a.pitchpop_players?.length;
