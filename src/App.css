@@ -10108,3 +10108,42 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .lang-btn {
   white-space: nowrap;
 }
+
+/* Melo's Closet: six tabs in two rows of three. */
+.closet-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+/* Magic around Melo: floating notes and bubbles, twinkling stars. */
+.melo-float {
+  animation: melo-float 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+}
+.melo-float-1 { animation-delay: -0.8s; }
+.melo-float-2 { animation-delay: -1.6s; }
+.melo-float-3 { animation-delay: -2.4s; }
+@keyframes melo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.melo-twinkle {
+  animation: melo-twinkle 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.melo-twinkle-1 { animation-delay: -0.6s; }
+.melo-twinkle-2 { animation-delay: -1.2s; }
+@keyframes melo-twinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.melo-friend {
+  animation: melo-friend-hop 2.6s ease-in-out infinite;
+}
+@keyframes melo-friend-hop {
+  0%, 80%, 100% { transform: translateY(0); }
+  88% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .melo-float, .melo-twinkle, .melo-friend { animation: none; }
+}
