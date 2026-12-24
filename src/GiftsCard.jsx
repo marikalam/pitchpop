@@ -106,7 +106,7 @@ export default function GiftsCard({ app: only }) {
                   <small>
                     {place(r) ? `${place(r)} · ` : ''}
                     Joined {new Date(r.created_at).toLocaleDateString()}
-                    {only !== 'pitchpop' && r.mathpop_paid_until && new Date(r.mathpop_paid_until) > new Date() ? ' · paying for Plus' : ''}
+                    {only !== 'pitchpop' && r.mathpop_paid_until && new Date(r.mathpop_paid_until) > new Date() ? (r.mathpop_trial ? ' · Plus trial (free week)' : ' · paying for Plus') : ''}
                   </small>
                   <small className="gift-tap">{showing === r.id ? 'Hide what they do' : 'Tap to see what they do'}</small>
                 </button>
