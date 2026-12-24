@@ -118,22 +118,23 @@ export default function Families({ app }) {
     if (!data) return [];
     const ppBy = Object.fromEntries(data.pp.map((f) => [f.email, f]));
     const mpBy = Object.fromEntries(data.mp.map((f) => [f.email, f]));
-    return data.accounts.map((a) => {
-      const pp = ppBy[a.email];
-      const mp = mpBy[a.email];
+    // Only this app's families: those with players in it, or (no players
+    // yet) who signed up in it. Everything below is about this app only.
+    const rows = data.accounts.map((a) => {
+      const pp = app === 'pitchpop' ? ppBy[a.email] : null;
+      const mp = app === 'mathpop' ? mpBy[a.email] : null;
       const last = latest(pp?.lastActive, mp?.lastActive);
-      const lv = [level(pp?.lastActive, ppWeek(pp)), level(mp?.lastActive, mpWeek(mp))].sort((x, y) => RANK[x] - RANK[y])[0];
-      const players = [...new Set([...(a.pitchpop_players || []), ...(a.mathpop_players || [])])];
+      const lv = app === 'pitchpop' ? level(pp?.lastActive, ppWeek(pp)) : level(mp?.lastActive, mpWeek(mp));
+      const players = a[`${app}_players`] || [];
       const place = placeName({ city: a.city, cityRegion: a.city_region, timeZone: a.time_zone, region: a.region });
       const paying = a.mathpop_paid_until && new Date(a.mathpop_paid_until) > new Date();
-      const apps = [pp || a.pitchpop_players?.length ? 'PitchPop' : null, mp || a.mathpop_players?.length ? 'MathPop' : null].filter(Boolean);
       const key = String(a.email || '').toLowerCase();
-      const plans = { mathpop: data.plans.mathpop[key] || null, pitchpop: data.plans.pitchpop[key] || null };
-      // Badges for the apps they use (none yet: this app's).
-      const planApps = ['pitchpop', 'mathpop'].filter((x) => apps.includes(APP_NAME[x]) && plans[x]);
-      if (!planApps.length && plans[app]) planApps.push(app);
-      return { a, pp, mp, last, level: lv, players, place, paying, apps, plans, planApps, plan: plans[app] };
+      const signup = data.plans.mathpop[key]?.signup || data.plans.pitchpop[key]?.signup;
+      const other = app === 'pitchpop' ? mpBy[a.email] || a.mathpop_players?.length : ppBy[a.email] || a.pitchpop_players?.length;
+      const mine = !!(pp || mp || players.length) || (!other && (signup || 'pitchpop') === app);
+      return { a, pp, mp, last, level: lv, players, place, paying: app === 'mathpop' && paying, mine, plan: data.plans[app][key] || null };
     });
+    return rows.filter((r) => r.mine);
   }, [data]);
 
   const counts = useMemo(
@@ -164,7 +165,7 @@ export default function Families({ app }) {
   return (
     <section className="stats-card fam-card">
       <h3 className="stats-card-title">Families ({rows.length})</h3>
-      <p className="fam-note">Every family account once, for PitchPop and MathPop together, newest first. Tap a family to see its players and what they've done.</p>
+      <p className="fam-note">Every {APP_NAME[app]} family, newest first. Tap a family to see its players and what they've done.</p>
       <input className="fam-find" type="search" placeholder="Search name, email, player or town" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search families" />
       <div className="fam-filters">
         <button type="button" className={`fam-chip${only === 'all' ? ' fam-chip-on' : ''}`} onClick={() => setOpen(null) || setOnly('all')}>
@@ -199,43 +200,39 @@ export default function Families({ app }) {
                 <span className="fam-top">
                   <i className="fam-dot" aria-hidden="true" />
                   <b>{r.a.name || r.a.email}</b>
-                  {r.planApps.length > 0
-                    ? r.planApps.map((x) => (
-                        <em key={x} className={`fam-tag fam-plan fam-plan-${r.plans[x].status}`}>
-                          {r.planApps.length > 1 || x !== app ? `${APP_NAME[x]}: ` : ''}
-                          {planText(x, r.plans[x])}
-                        </em>
-                      ))
-                    : r.paying && <em className="fam-tag fam-tag-pay">Paying</em>}
+                  {r.plan ? (
+                    <em className={`fam-tag fam-plan fam-plan-${r.plan.status}`}>{planText(app, r.plan)}</em>
+                  ) : (
+                    r.paying && <em className="fam-tag fam-tag-pay">Paying</em>
+                  )}
                   <span className="fam-caret" aria-hidden="true">{isOpen ? '−' : '+'}</span>
                 </span>
                 {r.a.name && <small className="fam-email">{r.a.email}</small>}
                 {r.players.length > 0 && <small className="fam-kids">Players: {r.players.join(', ')}</small>}
                 <small>
-                  {[r.place, r.apps.join(' + ') || 'No players yet', `joined ${shortDate(r.a.created_at)}`, `played ${ago(r.last)}`].filter(Boolean).join(' · ')}
+                  {[r.place, r.players.length ? null : 'No players yet', `joined ${shortDate(r.a.created_at)}`, `played ${ago(r.last)}`].filter(Boolean).join(' · ')}
                 </small>
               </button>
               {isOpen && (
                 <div className="fam-details">
-                  <div className="fam-gifts">
-                    {[
-                      ['mathpop', 'MathPop Plus'],
-                      ['pitchpop', 'PitchPop Family'],
-                    ].map(([app, name]) => {
-                      const on = !!r.a[`${app}_gift`];
-                      return (
-                        <button key={app} type="button" className={`fam-gift${on ? ' fam-gift-on' : ''}`} disabled={busy === `${r.a.id}:${app}`} onClick={() => gift(r, app, !on)}>
+                  {/* Give it free, or take a gift back; not for families who
+                      already have it (paying or founders). */}
+                  {(() => {
+                    const name = app === 'mathpop' ? 'MathPop Plus' : 'PitchPop Family';
+                    const on = !!r.a[`${app}_gift`];
+                    if (!on && ['paid', 'founder', 'gift'].includes(r.plan?.status)) return null;
+                    return (
+                      <div className="fam-gifts">
+                        <button type="button" className={`fam-gift${on ? ' fam-gift-on' : ''}`} disabled={busy === `${r.a.id}:${app}`} onClick={() => gift(r, app, !on)}>
                           {on ? `Take back free ${name}` : `Give ${name} free`}
                         </button>
-                      );
-                    })}
-                  </div>
-                  <h4>PitchPop</h4>
-                  <PlayerLines app="pitchpop" family={r.pp} />
-                  <h4>MathPop</h4>
-                  <PlayerLines app="mathpop" family={r.mp} />
+                      </div>
+                    );
+                  })()}
+                  <h4>Players</h4>
+                  <PlayerLines app={app} family={app === 'pitchpop' ? r.pp : r.mp} />
                   <h4>What they've done</h4>
-                  <FamilyTimeline email={r.a.email} apps={app === 'mathpop' ? ['mathpop', 'pitchpop'] : ['pitchpop', 'mathpop']} />
+                  <FamilyTimeline email={r.a.email} apps={[app]} />
                 </div>
               )}
             </li>
