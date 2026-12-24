@@ -16,25 +16,32 @@ const LEVELS = [
   ['none', 'Never played'],
 ];
 const RANK = { hot: 0, warm: 1, cold: 2, none: 3 };
-// MathPop Plus right now (mathpop_plan_status): the badge on each family.
+// Each app's plan right now (mathpop_plan_status, pitchpop_plan_status):
+// a badge for each app the family uses, and filters for this app's.
+const APP_NAME = { mathpop: 'MathPop', pitchpop: 'PitchPop' };
 const PLANS = [
   ['trial', 'Trial'],
-  ['paid', 'Plus'],
+  ['paid', 'Paying'],
   ['gift', 'Free gift'],
-  ['founder', 'Founder'],
-  ['none', 'No Plus'],
+  ['founder', 'Free (founder)'],
+  ['none', 'No plan'],
 ];
 const PLAN_NAME = Object.fromEntries(PLANS);
 function left(iso) {
   const d = Math.ceil((Date.parse(iso) - Date.now()) / 86400000);
   return d <= 0 ? 'ends today' : d === 1 ? '1 day left' : `${d} days left`;
 }
-function planText(p) {
+function planText(app, p) {
+  const mp = app === 'mathpop';
   if (p.status === 'trial') return `Trial · ${left(p.ends)}`;
-  if (p.status === 'paid') return `Plus · ${p.plan}`;
-  if (p.status === 'none' && p.lapsed) return 'No Plus (stopped paying)';
-  return PLAN_NAME[p.status];
+  if (p.status === 'paid') return mp ? `Plus · ${p.plan}` : `Paying · ${p.plan}`;
+  if (p.status === 'gift') return mp ? 'Plus free (gift)' : 'Free (gift)';
+  if (p.status === 'founder') return mp ? 'Plus free (founder)' : 'Free (founder)';
+  if (p.status === 'none' && p.lapsed) return mp ? 'No Plus (stopped paying)' : 'No plan (stopped paying)';
+  return mp ? 'No Plus' : 'No plan';
 }
+const loadPlans = () =>
+  Promise.all([ownerRpc('mathpop_plan_status'), ownerRpc('pitchpop_plan_status')]).then(([mathpop, pitchpop]) => ({ mathpop: mathpop || {}, pitchpop: pitchpop || {} }));
 
 const daysAgo = (iso) => (iso ? (Date.now() - Date.parse(iso)) / 86400000 : Infinity);
 function level(last, week) {
@@ -99,8 +106,8 @@ export default function Families({ app }) {
   const [busy, setBusy] = useState(null);
   useEffect(() => {
     let live = true;
-    Promise.all([loadFamilyAccounts(), ownerRpc('pitchpop_family_stats'), ownerRpc('mathpop_family_stats'), ownerRpc('mathpop_plan_status')]).then(([accounts, pp, mp, plans]) => {
-      if (live) setData(accounts ? { accounts, pp: pp || [], mp: mp || [], plans: plans || {} } : null);
+    Promise.all([loadFamilyAccounts(), ownerRpc('pitchpop_family_stats'), ownerRpc('mathpop_family_stats'), loadPlans()]).then(([accounts, pp, mp, plans]) => {
+      if (live) setData(accounts ? { accounts, pp: pp || [], mp: mp || [], plans } : null);
     });
     return () => {
       live = false;
@@ -120,8 +127,12 @@ export default function Families({ app }) {
       const place = placeName({ city: a.city, cityRegion: a.city_region, timeZone: a.time_zone, region: a.region });
       const paying = a.mathpop_paid_until && new Date(a.mathpop_paid_until) > new Date();
       const apps = [pp || a.pitchpop_players?.length ? 'PitchPop' : null, mp || a.mathpop_players?.length ? 'MathPop' : null].filter(Boolean);
-      const plan = data.plans[String(a.email || '').toLowerCase()] || null;
-      return { a, pp, mp, last, level: lv, players, place, paying, apps, plan };
+      const key = String(a.email || '').toLowerCase();
+      const plans = { mathpop: data.plans.mathpop[key] || null, pitchpop: data.plans.pitchpop[key] || null };
+      // Badges for the apps they use (none yet: this app's).
+      const planApps = ['pitchpop', 'mathpop'].filter((x) => apps.includes(APP_NAME[x]) && plans[x]);
+      if (!planApps.length && plans[app]) planApps.push(app);
+      return { a, pp, mp, last, level: lv, players, place, paying, apps, plans, planApps, plan: plans[app] };
     });
   }, [data]);
 
@@ -133,7 +144,7 @@ export default function Families({ app }) {
   async function gift(r, app, give) {
     setBusy(`${r.a.id}:${app}`);
     if (await setPlusGift(r.a.id, app, give)) {
-      const plans = (await ownerRpc('mathpop_plan_status')) || data.plans;
+      const plans = await loadPlans();
       setData((d) => ({ ...d, plans, accounts: d.accounts.map((x) => (x.id === r.a.id ? { ...x, [`${app}_gift`]: give } : x)) }));
     }
     setBusy(null);
@@ -164,10 +175,10 @@ export default function Families({ app }) {
             <i aria-hidden="true" /> {label} {counts[k]}
           </button>
         ))}
-        {Object.keys(data.plans).length > 0 && (
-          <span className="fam-filters-label">MathPop Plus:</span>
+        {Object.keys(data.plans[app]).length > 0 && (
+          <span className="fam-filters-label">{APP_NAME[app]} plan:</span>
         )}
-        {Object.keys(data.plans).length > 0 &&
+        {Object.keys(data.plans[app]).length > 0 &&
           PLANS.map(([k, label]) => (
             <button key={k} type="button" className={`fam-chip fam-plan-chip-${k}${only === `plan-${k}` ? ' fam-chip-on' : ''}`} onClick={() => setOnly(only === `plan-${k}` ? 'all' : `plan-${k}`)}>
               {label} {counts[`plan-${k}`]}
@@ -188,12 +199,14 @@ export default function Families({ app }) {
                 <span className="fam-top">
                   <i className="fam-dot" aria-hidden="true" />
                   <b>{r.a.name || r.a.email}</b>
-                  {r.plan ? (
-                    <em className={`fam-tag fam-plan fam-plan-${r.plan.status}`}>{planText(r.plan)}</em>
-                  ) : (
-                    r.paying && <em className="fam-tag fam-tag-pay">Paying</em>
-                  )}
-                  {r.a.pitchpop_gift && <em className="fam-tag">PitchPop free gift</em>}
+                  {r.planApps.length > 0
+                    ? r.planApps.map((x) => (
+                        <em key={x} className={`fam-tag fam-plan fam-plan-${r.plans[x].status}`}>
+                          {r.planApps.length > 1 || x !== app ? `${APP_NAME[x]}: ` : ''}
+                          {planText(x, r.plans[x])}
+                        </em>
+                      ))
+                    : r.paying && <em className="fam-tag fam-tag-pay">Paying</em>}
                   <span className="fam-caret" aria-hidden="true">{isOpen ? '−' : '+'}</span>
                 </span>
                 {r.a.name && <small className="fam-email">{r.a.email}</small>}
