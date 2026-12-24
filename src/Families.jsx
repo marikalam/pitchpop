@@ -68,7 +68,25 @@ function ago(iso) {
 }
 const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m || 0} min`);
 
-function PlayerLines({ app, family }) {
+// Roughly where a player is. MathPop: the furthest Daily Math step (56
+// steps, preschool to 4th grade, as in dailyMath.js gradeOfStep), else the
+// grade they were set up with. PitchPop: the chord colors they've learned.
+const GRADE = { p: 'preschool', k: 'kindergarten', 1: '1st grade', 2: '2nd grade', 3: '3rd grade', 4: '4th grade' };
+const stepGrade = (n) => (n < 11 ? 'p' : n < 16 ? 'k' : n < 26 ? '1' : n < 36 ? '2' : n < 50 ? '3' : '4');
+function levelText(app, p, stepName) {
+  if (app === 'pitchpop') {
+    const c = Array.isArray(p.colors) ? p.colors : [];
+    if (!c.length) return null;
+    return `${c.length} ${c.length === 1 ? 'color' : 'colors'} learned · newest: ${c[c.length - 1]}`;
+  }
+  if (Number.isFinite(p.step)) {
+    const name = stepName ? `: ${stepName(p.step)}` : '';
+    return `Daily Math step ${p.step + 1} of 56${name} · like ${GRADE[stepGrade(p.step)]}`;
+  }
+  return GRADE[p.grade] ? `Set up for ${GRADE[p.grade]} · no Daily Math sheets yet` : null;
+}
+
+function PlayerLines({ app, family, stepName }) {
   if (!family) return <p className="fam-none">Not playing {app === 'pitchpop' ? 'PitchPop' : 'MathPop'} yet.</p>;
   const pl = family.place;
   return (
@@ -81,6 +99,7 @@ function PlayerLines({ app, family }) {
         {family.players.map((p, i) => (
           <li key={i}>
             <b>{p.name}</b>
+            {levelText(app, p, stepName) && <em className="fam-level">Level: {levelText(app, p, stepName)}</em>}
             {app === 'pitchpop' ? (
               <span>
                 {p.rounds} rounds{p.answered ? ` · ${Math.round((p.correct / p.answered) * 100)}% right` : ''} · practice {mins(p.minutes)} · {p.daysPlayed} days · {p.stickers} stickers
@@ -98,7 +117,7 @@ function PlayerLines({ app, family }) {
   );
 }
 
-export default function Families({ app }) {
+export default function Families({ app, stepName }) {
   const [data, setData] = useState(undefined);
   const [find, setFind] = useState('');
   const [only, setOnly] = useState('all');
@@ -230,7 +249,7 @@ export default function Families({ app }) {
                     );
                   })()}
                   <h4>Players</h4>
-                  <PlayerLines app={app} family={app === 'pitchpop' ? r.pp : r.mp} />
+                  <PlayerLines app={app} family={app === 'pitchpop' ? r.pp : r.mp} stepName={stepName} />
                   <h4>What they've done</h4>
                   <FamilyTimeline email={r.a.email} apps={[app]} />
                 </div>

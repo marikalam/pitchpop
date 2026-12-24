@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadFamilyTimeline } from './cloud.js';
+import { loadFamilyMinutes, loadFamilyTimeline } from './cloud.js';
 
 // For the owner (Give Plus free list): what one family's children have done
 // in PitchPop or MathPop, newest first: finished rounds, practice, sheets,
@@ -15,11 +15,13 @@ const NAMES = {
   tots: 'Tiny Tots',
   practice: 'Piano practice',
   'daily-math': 'Daily math',
+  daily: 'Daily Math',
   madminute: 'Mad Minute',
 };
 function pretty(what = '') {
   if (NAMES[what]) return NAMES[what];
   const game = what.startsWith('game-');
+  if (what.startsWith('topic-')) return pretty(what.slice(6));
   const words = (game ? what.slice(5) : what)
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/[-_]/g, ' ')
@@ -34,16 +36,24 @@ function line(i) {
   const score = i.total ? ` · ${i.correct ?? 0} of ${i.total} right` : '';
   return `${pretty(i.what)}${score}`;
 }
+function mins(secs) {
+  if (secs < 60) return `${Math.round(secs)} sec`;
+  const m = Math.round(secs / 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+}
 const when = (at) =>
   new Date(at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function FamilyTimeline({ email, apps }) {
   const [app, setApp] = useState(apps[0]);
   const [items, setItems] = useState(undefined);
+  const [time, setTime] = useState(null);
   useEffect(() => {
     let live = true;
     setItems(undefined);
+    setTime(null);
     loadFamilyTimeline(email, app).then((r) => live && setItems(r));
+    loadFamilyMinutes(email, app).then((r) => live && setTime(r));
     return () => {
       live = false;
     };
@@ -57,6 +67,23 @@ export default function FamilyTimeline({ email, apps }) {
               {a === 'pitchpop' ? 'PitchPop' : 'MathPop'}
             </button>
           ))}
+        </div>
+      )}
+      {/* Time in each game or tool, all players together, most first. */}
+      {time && time.length > 0 && (
+        <div className="ft-time">
+          <p className="ft-time-title">Time in each game</p>
+          <ul className="ft-time-list">
+            {time.map((t) => (
+              <li key={t.what}>
+                <span>{pretty(t.what)}</span>
+                <b>{mins(t.secs)}</b>
+                <small>
+                  {t.times} {t.times === 1 ? 'time' : 'times'}
+                </small>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {items === undefined ? (
