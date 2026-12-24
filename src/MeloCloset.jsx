@@ -23,6 +23,29 @@ const JA_ITEMS = {
   'wizard hat': 'まほうつかいの ぼうし',
   'rainbow ribbon': 'にじいろの リボン',
   'gold ribbon': 'きんいろの リボン',
+  'flower crown': 'はなの かんむり',
+  'spotlight stage': 'スポットライトの ステージ',
+  'pirate hat': 'かいぞくの ぼうし',
+  'swim goggles': 'ゴーグル',
+  'bluebird friend': 'あおい ことり',
+  'chef hat': 'コックさんの ぼうし',
+  'Hawaii beach': 'ハワイの ビーチ',
+  'dancing notes': 'おどる おんぷ',
+  'top hat': 'シルクハット',
+  'fancy monocle': 'モノクル',
+  'kitty friend': 'こねこ',
+  bubbles: 'シャボンだま',
+  'outer space': 'うちゅう',
+  'unicorn horn': 'ユニコーンの つの',
+  'puppy friend': 'こいぬ',
+  'concert hall': 'コンサートホール',
+  sparkles: 'キラキラ',
+  'galaxy ribbon': 'ぎんがの リボン',
+  'baby Melo': 'あかちゃん メロ',
+  'under the sea': 'うみの なか',
+  'little dragon': 'ちいさな ドラゴン',
+  'Golden Melo': 'きんいろ メロ',
+  'Rainbow Melo': 'にじいろ メロ',
 };
 const itemName = (item) =>
   item.color
@@ -121,7 +144,7 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
       <div className="closet-stage">
         {note && <div className="closet-bubble">{note}</div>}
         <span key={cheer} className={cheer ? 'closet-melo closet-melo-pop' : 'closet-melo'}>
-          <Melo size={130} mood={cheer ? 'cheer' : 'wave'} wear={closet.wear} />
+          <Melo size={130} mood={cheer ? 'cheer' : 'wave'} wear={closet.wear} scene />
         </span>
       </div>
       <div className="closet-tabs" role="tablist">
@@ -152,7 +175,7 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
               onClick={() => tap(item)}
               aria-label={`${itemName(item)}${on ? ', wearing' : ''}${open ? '' : ', locked'}`}
             >
-              <Melo size={56} wear={{ [item.kind]: item.id }} />
+              <Melo size={56} wear={{ [item.kind]: item.id }} scene />
               {item.color && <span className="closet-color-name">{colorLabel(item.color)}</span>}
               {!open &&
                 (item.color ? (

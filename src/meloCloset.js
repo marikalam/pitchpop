@@ -2,7 +2,7 @@ import { pendingStickers, playerStickers } from './stickerStore.js';
 import { loadRoundHistory } from './roundHistory.js';
 import { touchSettings } from './settingsClock.js';
 
-// Melo's Closet: hats, glasses and ribbons for Melo, PitchPop's mascot
+// Melo's Closet: hats, glasses, ribbons, places, friends and magic for Melo, PitchPop's mascot
 // (Melo.jsx). Like MathPop's Pip's Closet, hats, glasses and two special
 // ribbons unlock as the sticker book fills up (a sticker for every
 // finished round); nothing is spent. And each chord color has a ribbon of
@@ -29,6 +29,31 @@ const STICKER_ITEMS = [
   ['wizard', 'hat', 'wizard hat', 18],
   ['rainbow', 'ribbon', 'rainbow ribbon', 21],
   ['gold', 'ribbon', 'gold ribbon', 25],
+  // For players with lots of stickers: bigger prizes, further apart, up to
+  // a Rainbow Melo at 500.
+  ['lei', 'hat', 'flower crown', 30],
+  ['stage', 'place', 'spotlight stage', 35],
+  ['pirate', 'hat', 'pirate hat', 40],
+  ['goggles', 'glasses', 'swim goggles', 45],
+  ['birdie', 'friend', 'bluebird friend', 50],
+  ['chef', 'hat', 'chef hat', 55],
+  ['beach', 'place', 'Hawaii beach', 60],
+  ['notes', 'magic', 'dancing notes', 65],
+  ['tophat', 'hat', 'top hat', 75],
+  ['monocle', 'glasses', 'fancy monocle', 80],
+  ['kitty', 'friend', 'kitty friend', 90],
+  ['bubbles', 'magic', 'bubbles', 100],
+  ['space', 'place', 'outer space', 110],
+  ['unicorn', 'hat', 'unicorn horn', 125],
+  ['puppy', 'friend', 'puppy friend', 140],
+  ['concert', 'place', 'concert hall', 160],
+  ['sparkles', 'magic', 'sparkles', 180],
+  ['galaxy', 'ribbon', 'galaxy ribbon', 200],
+  ['baby', 'friend', 'baby Melo', 225],
+  ['sea', 'place', 'under the sea', 250],
+  ['dragon', 'friend', 'little dragon', 300],
+  ['golden', 'magic', 'Golden Melo', 375],
+  ['rainbowmelo', 'magic', 'Rainbow Melo', 500],
 ].map(([id, kind, name, need]) => ({ id, kind, name, need }));
 
 // A ribbon for each chord color, in the order they're learned.
@@ -40,6 +65,9 @@ export const CLOSET_KINDS = [
   ['hat', 'Hats'],
   ['glasses', 'Glasses'],
   ['ribbon', 'Ribbons'],
+  ['place', 'Places'],
+  ['friend', 'Friends'],
+  ['magic', 'Magic'],
 ];
 export const itemById = (id) => CLOSET_ITEMS.find((i) => i.id === id);
 
