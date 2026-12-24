@@ -57,6 +57,7 @@ import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { statAppOpened, statHomeTap, statRoundDone } from './stats.js';
+import { screenStart } from './screenTime.js';
 import StatsScreen from './StatsScreen.jsx';
 import OwnerPanel from './OwnerPanel.jsx';
 import MathPopStats from './other/MathPopStats.jsx';
@@ -838,6 +839,7 @@ export default function App() {
   const [view, setView] = useState('home');
   useEffect(() => {
     if (view && view !== 'home') logActivity({ kind: 'screen', what: view });
+    screenStart(view);
   }, [view, profile]);
   // Part 2 of Pitch Practice: Twin practice, straight after the round
   // (the two colors mixed up most this week). Its result ({ correct,

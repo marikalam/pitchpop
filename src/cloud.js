@@ -699,6 +699,33 @@ export async function logActivity({ kind, what, correct = null, total = null }) 
   }
 }
 
+// The player now, for screenTime.js (time is sent after they leave).
+export function activityWhoNow() {
+  return { ...activityWho };
+}
+
+// Seconds spent in a game or tool (screenTime.js).
+export async function logTime(what, secs, who = activityWho) {
+  if (!who.userId || !what) return;
+  try {
+    await supabase.from('family_activity').insert({
+      owner_id: who.userId,
+      app: 'pitchpop',
+      profile_key: who.profileKey,
+      kind: 'time',
+      what: String(what).slice(0, 40),
+      secs: Math.max(0, Math.min(86400, Math.round(secs))),
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+// For the owner: one family's minutes in each game or tool.
+export function loadFamilyMinutes(email, app) {
+  return ownerRpc('owner_family_minutes', { target_email: email, for_app: app });
+}
+
 // For the owner: one family's timeline in one app, newest first.
 export function loadFamilyTimeline(email, app) {
   return ownerRpc('owner_family_timeline', { target_email: email, for_app: app });
