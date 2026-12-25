@@ -123,6 +123,8 @@ export default function Families({ app, stepName }) {
   const [only, setOnly] = useState('all');
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(null);
+  // Newest sign-up first, or whoever played most recently first.
+  const [sort, setSort] = useState('signup');
   useEffect(() => {
     let live = true;
     Promise.all([loadFamilyAccounts(), ownerRpc('pitchpop_family_stats'), ownerRpc('mathpop_family_stats'), loadPlans()]).then(([accounts, pp, mp, plans]) => {
@@ -174,8 +176,8 @@ export default function Families({ app, stepName }) {
     return rows
       .filter((r) => only === 'all' || (only === 'hawaii' ? isHawaii(r.a.time_zone) || /hawaii/i.test(r.a.city_region || '') : only.startsWith('plan-') ? r.plan?.status === only.slice(5) : r.level === only))
       .filter((r) => !q || `${r.a.email} ${r.a.name || ''} ${r.players.join(' ')} ${r.place || ''} ${r.a.heard || ''} ${r.a.device || ''}`.toLowerCase().includes(q))
-      .sort((x, y) => (y.a.created_at || '').localeCompare(x.a.created_at || ''));
-  }, [rows, find, only]);
+      .sort((x, y) => (sort === 'played' ? (y.last || '').localeCompare(x.last || '') : 0) || (y.a.created_at || '').localeCompare(x.a.created_at || ''));
+  }, [rows, find, only, sort]);
 
   if (data === undefined) return <section className="stats-card fam-card"><h3 className="stats-card-title">Families</h3><p className="fam-none">Loading…</p></section>;
   if (data === null) return null;
@@ -184,7 +186,7 @@ export default function Families({ app, stepName }) {
   return (
     <section className="stats-card fam-card">
       <h3 className="stats-card-title">Families ({rows.length})</h3>
-      <p className="fam-note">Every {APP_NAME[app]} family, newest first. Tap a family to see its players and what they've done.</p>
+      <p className="fam-note">Every {APP_NAME[app]} family, {sort === 'played' ? 'most recently played first' : 'newest sign-up first'}. Tap a family to see its players and what they've done.</p>
       {(() => {
         const n = {};
         rows.forEach((r) => r.a.heard && (n[r.a.heard.replace(/^Other: .*/, 'Other')] = (n[r.a.heard.replace(/^Other: .*/, 'Other')] || 0) + 1));
@@ -196,6 +198,15 @@ export default function Families({ app, stepName }) {
         );
       })()}
       <input className="fam-find" type="search" placeholder="Search name, email, player or town" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search families" />
+      <div className="fam-sort" role="group" aria-label="Sort families">
+        <span className="fam-filters-label">Sort:</span>
+        <button type="button" className={`fam-chip${sort === 'signup' ? ' fam-chip-on' : ''}`} aria-pressed={sort === 'signup'} onClick={() => setSort('signup')}>
+          Newest sign-up
+        </button>
+        <button type="button" className={`fam-chip${sort === 'played' ? ' fam-chip-on' : ''}`} aria-pressed={sort === 'played'} onClick={() => setSort('played')}>
+          Last played
+        </button>
+      </div>
       <div className="fam-filters">
         <button type="button" className={`fam-chip${only === 'all' ? ' fam-chip-on' : ''}`} onClick={() => setOpen(null) || setOnly('all')}>
           All {rows.length}

@@ -238,3 +238,6 @@
 .fam-facts b { color: var(--ink, #1f2433); font-weight: 600; }
 .fam-heard { margin: 0 0 10px; font: 13px 'IBM Plex Sans', sans-serif; color: var(--ink-dim, #5b6479); }
 .fam-heard b { color: var(--ink, #1f2433); font-weight: 600; }
+
+/* Sort: newest sign-up or last played */
+.fam-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
