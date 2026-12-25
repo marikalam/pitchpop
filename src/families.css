@@ -232,3 +232,9 @@
   font-weight: 600;
   color: #5b4fd6;
 }
+
+/* Each family's phone and how they heard about the app */
+.fam-facts { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; font: 13px 'IBM Plex Sans', sans-serif; color: var(--ink-dim, #5b6479); }
+.fam-facts b { color: var(--ink, #1f2433); font-weight: 600; }
+.fam-heard { margin: 0 0 10px; font: 13px 'IBM Plex Sans', sans-serif; color: var(--ink-dim, #5b6479); }
+.fam-heard b { color: var(--ink, #1f2433); font-weight: 600; }
