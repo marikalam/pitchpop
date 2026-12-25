@@ -568,6 +568,9 @@ export function SyncStatus({ user, onOpenAccount }) {
   );
 }
 
+// Choices for "How did you hear about us?" on sign-up.
+const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'TikTok', 'Facebook', 'YouTube', 'Google search', 'Other'];
+
 export function AccountScreen({
   user,
   playerCount,
@@ -586,6 +589,10 @@ export function AccountScreen({
   // account, so the owner can see who each family is).
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  // Optional "How did you hear about us?" (kept on the account, for the
+  // owner's Families list).
+  const [heard, setHeard] = useState('');
+  const [heardOther, setHeardOther] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   // Opened from an expired email link: straight to "send a new link".
@@ -616,7 +623,7 @@ export function AccountScreen({
         setNotice(`We sent a password reset link to ${email}. Open it on this device to set a new password.`);
         return;
       }
-      const signedIn = mode === 'sign-in' ? await signIn(email, password) : await signUp(email, password, { firstName: firstName.trim(), lastName: lastName.trim() });
+      const signedIn = mode === 'sign-in' ? await signIn(email, password) : await signUp(email, password, { firstName: firstName.trim(), lastName: lastName.trim(), heard: heard === 'Other' ? (heardOther.trim() ? `Other: ${heardOther.trim()}` : 'Other') : heard });
       if (signedIn) {
         await onSignedIn(signedIn);
         setPassword('');
@@ -859,6 +866,22 @@ export function AccountScreen({
                 />
               </label>
             </div>
+          )}
+          {mode === 'sign-up' && (
+            <label className="auth-field">
+              <span>How did you hear about us? (optional)</span>
+              <select className="auth-select" value={heard} onChange={(e) => setHeard(e.target.value)}>
+                <option value="">Choose one</option>
+                {HEARD.map((h) => (
+                  <option key={h} value={h}>
+                    {h}
+                  </option>
+                ))}
+              </select>
+              {heard === 'Other' && (
+                <input type="text" value={heardOther} onChange={(e) => setHeardOther(e.target.value)} maxLength={60} placeholder="Where?" aria-label="Where did you hear about us?" />
+              )}
+            </label>
           )}
           <label className="auth-field">
             <span>Email</span>

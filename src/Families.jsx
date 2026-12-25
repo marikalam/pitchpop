@@ -173,7 +173,7 @@ export default function Families({ app, stepName }) {
     const q = find.trim().toLowerCase();
     return rows
       .filter((r) => only === 'all' || (only === 'hawaii' ? isHawaii(r.a.time_zone) || /hawaii/i.test(r.a.city_region || '') : only.startsWith('plan-') ? r.plan?.status === only.slice(5) : r.level === only))
-      .filter((r) => !q || `${r.a.email} ${r.a.name || ''} ${r.players.join(' ')} ${r.place || ''}`.toLowerCase().includes(q))
+      .filter((r) => !q || `${r.a.email} ${r.a.name || ''} ${r.players.join(' ')} ${r.place || ''} ${r.a.heard || ''} ${r.a.device || ''}`.toLowerCase().includes(q))
       .sort((x, y) => (y.a.created_at || '').localeCompare(x.a.created_at || ''));
   }, [rows, find, only]);
 
@@ -185,6 +185,16 @@ export default function Families({ app, stepName }) {
     <section className="stats-card fam-card">
       <h3 className="stats-card-title">Families ({rows.length})</h3>
       <p className="fam-note">Every {APP_NAME[app]} family, newest first. Tap a family to see its players and what they've done.</p>
+      {(() => {
+        const n = {};
+        rows.forEach((r) => r.a.heard && (n[r.a.heard.replace(/^Other: .*/, 'Other')] = (n[r.a.heard.replace(/^Other: .*/, 'Other')] || 0) + 1));
+        const top = Object.entries(n).sort((x, y) => y[1] - x[1]);
+        return top.length > 0 && (
+          <p className="fam-heard">
+            <b>How families found you:</b> {top.map(([k, c]) => `${k} ${c}`).join(' · ')}
+          </p>
+        );
+      })()}
       <input className="fam-find" type="search" placeholder="Search name, email, player or town" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search families" />
       <div className="fam-filters">
         <button type="button" className={`fam-chip${only === 'all' ? ' fam-chip-on' : ''}`} onClick={() => setOpen(null) || setOnly('all')}>
@@ -246,6 +256,20 @@ export default function Families({ app, stepName }) {
                           {on ? `Take back free ${name}` : `Give ${name} free`}
                         </button>
                       </div>
+                    );
+                  })()}
+                  {(() => {
+                    const v = r.a[`${app}_version`];
+                    const phone = [r.a.device || (r.a.platform && DEVICE[r.a.platform]), r.a.os, v && `${APP_NAME[app]} ${v}`].filter(Boolean).join(' · ');
+                    return (
+                      <p className="fam-facts">
+                        <span>
+                          <b>Phone:</b> {phone || 'not known yet (older app version)'}
+                        </span>
+                        <span>
+                          <b>Heard about us:</b> {r.a.heard || 'not asked (signed up before the question)'}
+                        </span>
+                      </p>
                     );
                   })()}
                   <h4>Players</h4>

@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { phoneArea } from './area.js';
+import { phoneDevice } from './device.js';
 import { createClient } from '@supabase/supabase-js';
 
 // Publishable (client-side) key - safe to ship in the browser. Row-level
@@ -129,7 +130,7 @@ export async function signIn(email, password) {
   return data.user;
 }
 
-export async function signUp(email, password, { firstName = '', lastName = '' } = {}) {
+export async function signUp(email, password, { firstName = '', lastName = '', heard = '' } = {}) {
   // Without emailRedirectTo, the confirmation link goes to the project's
   // Site URL setting instead of back to PitchPop.
   const { data, error } = await supabase.auth
@@ -137,7 +138,7 @@ export async function signUp(email, password, { firstName = '', lastName = '' } 
       email,
       password,
       // The grown-up's name, so the owner can see who each family is.
-      options: { emailRedirectTo: emailLinkUrl(), data: { first_name: firstName, last_name: lastName } },
+      options: { emailRedirectTo: emailLinkUrl(), data: { first_name: firstName, last_name: lastName, ...(heard ? { heard: heard.slice(0, 80) } : {}) } },
     })
     .catch((err) => ({ error: err }));
   if (error) throw friendlyError(error);
@@ -626,13 +627,16 @@ export async function saveFamilyPlace(userId, platform, appVersion) {
   saveFamilyCity(userId);
   try {
     const { timeZone, region } = phoneArea();
-    const stamp = `${userId}|${platform}|${appVersion}|${timeZone}|${region}|${new Date().toDateString()}`;
+    const { device, os } = await phoneDevice();
+    const stamp = `${userId}|${platform}|${appVersion}|${timeZone}|${region}|${device}|${os}|${new Date().toDateString()}`;
     if (localStorage.getItem(PLACE_KEY) === stamp) return;
     const { error } = await supabase.from('pitchpop_family_places').upsert({
       owner_id: userId,
       platform,
       time_zone: timeZone,
       region,
+      device,
+      os,
       app_version: appVersion && String(appVersion).slice(0, 20),
       updated_at: new Date().toISOString(),
     });
