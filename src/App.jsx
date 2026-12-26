@@ -2428,7 +2428,7 @@ export default function App() {
               </div>
               {/* Melo, dressed from the closet: tap to open Melo's Closet. */}
               <button className="home-melo" onClick={() => openTool('closet')} aria-label={t("Melo's Closet")}>
-                <Melo size={64} wear={closetFor(profile).wear} />
+                <Melo size={64} wear={closetFor(profile).wear} scene />
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
               </button>
               <h2 className="home-hello">
