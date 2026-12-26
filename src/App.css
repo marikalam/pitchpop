@@ -9277,19 +9277,12 @@ body {
 }
 
 /* ---------- Note Rush: NoteSpeller as a neon rhythm game ---------- */
-.page-neon {
-  background: radial-gradient(120% 70% at 50% 0%, #2a0f57 0%, #12082b 55%, #07041a 100%);
-}
-.page-neon .nav-row .back-link,
-.page-neon .logo-btn {
-  color: #e9e3ff;
-}
 .rush {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  color: var(--ink);
   font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
 }
 .rush-start,
@@ -9302,20 +9295,17 @@ body {
 }
 .rush-title {
   margin: 0;
-  font: 700 44px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  letter-spacing: 1px;
-  color: #fff;
-  text-shadow: 0 0 6px #ff2e88, 0 0 16px #ff2e88, 0 0 32px #c04dff;
+  font: 700 38px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: var(--ink);
 }
 .rush-how {
   margin: 0;
   max-width: 300px;
-  color: #d9d2ff;
-  font: 600 15px 'IBM Plex Sans', sans-serif;
+  color: var(--ink-dim, #6b7390);
+  font: 500 15px 'IBM Plex Sans', sans-serif;
   line-height: 1.4;
 }
 .rush-start-melo {
-  filter: drop-shadow(0 0 18px rgba(255, 46, 136, 0.55));
   animation: rush-bob 1.2s ease-in-out infinite;
 }
 @keyframes rush-bob {
@@ -9327,18 +9317,18 @@ body {
 }
 .rush-speed {
   appearance: none;
-  border: 2px solid #6b4cff;
-  background: transparent;
-  color: #cfc6ff;
+  border: 0;
+  background: #fff;
+  color: #6b7390;
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(20, 30, 70, 0.08));
   cursor: pointer;
 }
 .rush-speed-on {
-  border-color: #00e5ff;
+  background: #3b6fef;
   color: #fff;
-  box-shadow: 0 0 10px #00e5ff, inset 0 0 10px rgba(0, 229, 255, 0.4);
 }
 .rush-go {
   appearance: none;
@@ -9346,31 +9336,28 @@ body {
   min-width: 220px;
   padding: 16px 28px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ff2e88, #c04dff);
+  background: linear-gradient(90deg, #f0634f, #f3a43b 30%, #4cb86b 62%, #4c7cf0);
   color: #fff;
   font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  letter-spacing: 1px;
-  box-shadow: 0 0 18px rgba(255, 46, 136, 0.7), 0 0 40px rgba(192, 77, 255, 0.5);
+  box-shadow: 0 10px 22px -10px rgba(60, 60, 140, 0.55);
   cursor: pointer;
 }
 .rush-change {
   appearance: none;
   border: none;
   background: none;
-  color: #a99cff;
+  color: #4c6ef5;
   font: 600 14px 'IBM Plex Sans', sans-serif;
-  text-decoration: underline;
   cursor: pointer;
 }
 .rush-best {
   margin: 0;
-  color: #ffe600;
+  color: #b7791f;
   font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  text-shadow: 0 0 8px rgba(255, 230, 0, 0.6);
 }
 .rush-score-big {
   font: 700 56px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  text-shadow: 0 0 10px #00e5ff, 0 0 24px #00e5ff;
+  color: var(--ink);
 }
 .rush-stars {
   display: flex;
@@ -9379,29 +9366,24 @@ body {
 .rush-stars svg {
   width: 46px;
   height: 46px;
-  color: #3a2a6b;
+  color: #e3e6f0;
 }
 .rush-stars .rush-star-on {
-  color: #ffe600;
-  filter: drop-shadow(0 0 8px #ffe600);
+  color: #ffc83d;
 }
 .rush-stats {
   display: flex;
   gap: 18px;
-  color: #d9d2ff;
+  color: #6b7390;
   font: 600 15px 'IBM Plex Sans', sans-serif;
 }
 .rush-stats b {
-  color: #fff;
+  color: var(--ink);
   font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
-}
-.rush-done .sticker-pick,
-.rush-done .sticker-today {
-  color: #1d1830;
 }
 
 .rush-play {
-  gap: 6px;
+  gap: 8px;
 }
 .rush-hud {
   display: flex;
@@ -9411,58 +9393,58 @@ body {
 }
 .rush-score {
   font: 700 28px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  text-shadow: 0 0 8px #00e5ff;
+  color: var(--ink);
   min-width: 90px;
 }
 .rush-mult {
-  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 2px solid currentColor;
-  color: #7d6bff;
+  font: 700 18px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #6b7390;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(20, 30, 70, 0.08));
 }
-.rush-mult-2 { color: #39ff14; box-shadow: 0 0 10px #39ff14; }
-.rush-mult-3 { color: #ffe600; box-shadow: 0 0 12px #ffe600; }
-.rush-mult-4 { color: #ff2e88; box-shadow: 0 0 16px #ff2e88; animation: rush-pulse 0.6s ease-in-out infinite; }
+.rush-mult-2 { background: #d3f9d8; color: #2b8a3e; }
+.rush-mult-3 { background: #fff3bf; color: #b7791f; }
+.rush-mult-4 { background: #ffdeeb; color: #c2255c; animation: rush-pulse 0.6s ease-in-out infinite; }
 @keyframes rush-pulse {
   50% { transform: scale(1.08); }
 }
 .rush-combo {
   margin-left: auto;
-  color: #ffb000;
+  color: #e8590c;
   font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  text-shadow: 0 0 8px rgba(255, 122, 0, 0.8);
 }
 .rush-power {
   height: 10px;
   border-radius: 999px;
-  background: #24154d;
+  background: #e6e9f2;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px #4b36a3;
 }
 .rush-power i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #39ff14, #00e5ff);
-  box-shadow: 0 0 10px #39ff14;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4cb86b, #29b6d8);
   transition: width 0.25s;
 }
 .rush-power .rush-power-low {
-  background: linear-gradient(90deg, #ff2e2e, #ff7a00);
-  box-shadow: 0 0 10px #ff2e2e;
+  background: linear-gradient(90deg, #f0634f, #f3a43b);
 }
 .rush-stage {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 24px;
+  background: radial-gradient(120% 90% at 50% 0%, #fff7e8 0%, #fdeff7 45%, #eef3ff 100%);
+  box-shadow: var(--shadow, 0 10px 30px -18px rgba(20, 30, 70, 0.35));
 }
 .rush-highway {
   position: absolute;
   inset: 0;
   clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
-  background: linear-gradient(#0a0520 0%, #1a0b44 100%);
+  background: rgba(255, 255, 255, 0.55);
 }
 .rush-highway svg {
   position: absolute;
@@ -9470,11 +9452,11 @@ body {
   width: 100%;
   height: 100%;
 }
-/* Fret bars rushing toward you, closer together far away. */
+/* Soft bars moving toward you along the road. */
 .rush-frets {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(192, 77, 255, 0.35) 46px 48px);
+  background: repeating-linear-gradient(to bottom, transparent 0 46px, rgba(120, 110, 180, 0.12) 46px 48px);
   animation: rush-frets 0.7s linear infinite;
   mask-image: linear-gradient(transparent, #000 30%);
   -webkit-mask-image: linear-gradient(transparent, #000 30%);
@@ -9483,9 +9465,6 @@ body {
   from { background-position: 0 0; }
   to { background-position: 0 48px; }
 }
-.rush-edge {
-  filter: drop-shadow(0 0 3px #c04dff) drop-shadow(0 0 6px #ff2e88);
-}
 .rush-line {
   position: absolute;
   left: 4%;
@@ -9493,8 +9472,7 @@ body {
   top: 84%;
   height: 6px;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 0 8px #fff, 0 0 18px #00e5ff, 0 0 32px #ff2e88;
+  background: linear-gradient(90deg, #f0634f, #f3a43b, #f2c230, #4cb86b, #29b6d8, #4c7cf0, #9b6cf0);
 }
 .rush-note {
   position: absolute;
@@ -9503,9 +9481,9 @@ body {
   z-index: 2;
   transform-origin: 50% 100%;
   background: #fff;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 2px 4px;
-  box-shadow: 0 0 0 3px #00e5ff, 0 0 18px #00e5ff;
+  box-shadow: 0 0 0 3px #c9d4ff, 0 8px 18px -8px rgba(40, 50, 110, 0.45);
   will-change: top, transform;
 }
 .rush-note .staff {
@@ -9514,7 +9492,7 @@ body {
   height: auto;
 }
 .rush-note-zone {
-  box-shadow: 0 0 0 3px #39ff14, 0 0 24px #39ff14;
+  box-shadow: 0 0 0 4px #4cb86b, 0 8px 18px -8px rgba(40, 110, 60, 0.5);
 }
 .rush-flash {
   position: absolute;
@@ -9522,17 +9500,21 @@ body {
   left: 50%;
   top: 66%;
   transform: translateX(-50%);
-  font: 700 34px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 16px -8px rgba(20, 30, 70, 0.45);
+  font: 700 28px 'Fredoka', ui-rounded, system-ui, sans-serif;
   white-space: nowrap;
   pointer-events: none;
   animation: rush-flash 0.7s ease-out forwards;
 }
-.rush-flash-perfect { color: #fff; text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14; }
-.rush-flash-good { color: #fff; text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff; }
-.rush-flash-miss { color: #ff4d6d; text-shadow: 0 0 10px #ff2e2e; font-size: 28px; }
+.rush-flash-perfect { color: #2b8a3e; }
+.rush-flash-good { color: #1c7ed6; }
+.rush-flash-miss { color: #e03131; font-size: 22px; }
 @keyframes rush-flash {
   0% { opacity: 0; transform: translateX(-50%) scale(0.6); }
-  20% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+  20% { opacity: 1; transform: translateX(-50%) scale(1.1); }
   100% { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(1); }
 }
 .rush-burst {
@@ -9544,7 +9526,6 @@ body {
   margin: -20px 0 0 -20px;
   border-radius: 50%;
   border: 4px solid var(--c);
-  box-shadow: 0 0 20px var(--c);
   pointer-events: none;
   animation: rush-burst 0.5s ease-out forwards;
 }
@@ -9561,25 +9542,22 @@ body {
   appearance: none;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 3px solid var(--c);
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 45%, #12082b) 0%, #12082b 75%);
+  border: 0;
+  background: var(--c);
   color: #fff;
   font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  text-shadow: 0 0 8px var(--c);
-  box-shadow: 0 0 10px var(--c), inset 0 0 8px color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 70%, #000), 0 8px 14px -8px rgba(20, 30, 70, 0.5);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s;
+  transition: transform 0.08s, box-shadow 0.08s;
 }
 .rush-btn-down {
-  transform: scale(0.9);
-  background: var(--c);
-  box-shadow: 0 0 24px var(--c), 0 0 40px var(--c);
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 70%, #000);
 }
 .rush-btn:disabled {
-  opacity: 0.25;
-  box-shadow: none;
+  opacity: 0.35;
 }
 @media (prefers-reduced-motion: reduce) {
   .rush-frets, .rush-start-melo, .rush-mult-4 { animation: none; }
@@ -10176,3 +10154,39 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .closet-buy-no { appearance: none; border: 0; background: none; color: #6b7390; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; }
 .closet-price-shop { background: #fff3cd; color: #8a6100; }
 .closet-price-afford { background: #d3f9d8; color: #1a7a3a; }
+
+/* The home page's top card with Melo's place (Melo's Closet) as its
+   whole background. */
+.home-hero-place {
+  background: none;
+}
+.home-hero > .place-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.home-hero-place .home-hello {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.9);
+}
+.home-hero-dark .home-hello {
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.home-hero-dark .home-tagline,
+.home-hero-dark .streak-badge {
+  color: #fff;
+}
+
+/* Stickers/stars to spend: its own line under the title (in the corner,
+   "521 to spend" covered the title). */
+.closet-stars {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto 10px;
+}

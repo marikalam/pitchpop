@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Melo from './Melo.jsx';
 import Sticker from './Sticker.jsx';
-import Icon from './Icon.jsx';
 import { playCorrectChime } from './piano.js';
 import { newSound } from './soundBus.js';
 import { speakWords, speechLanguage } from './speech.js';
@@ -124,6 +123,7 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
       } else {
         say(t('{n} more stickers to buy the {item}. Finish a round to get a sticker!', { n: item.price - toSpend, item: name }));
       }
+      if (item.color) playColor(item);
       return;
     }
     if (isUnlocked(playerId, item, count)) {
@@ -210,7 +210,7 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
           </button>
         ))}
       </div>
-      {kind === 'ribbon' && <p className="closet-hint">{t('Each color’s ribbon unlocks when you hear that color right 9 times out of 10.')}</p>}
+      {kind === 'ribbon' && <p className="closet-hint">{t('Buy a color’s ribbon with stickers, or get it free by hearing that color right 9 times out of 10.')}</p>}
       <div className="closet-grid">
         {items.map((item) => {
           const open = isUnlocked(playerId, item, count);
@@ -227,11 +227,7 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
               <Melo size={56} wear={{ [item.kind]: item.id }} scene />
               {item.color && <span className="closet-color-name">{colorLabel(item.color)}</span>}
               {!open &&
-                (item.color ? (
-                  <span className="closet-price">
-                    <Icon name="ear" /> 9/10
-                  </span>
-                ) : item.price ? (
+                (item.price ? (
                   <span className={`closet-price closet-price-shop${toSpend >= item.price ? ' closet-price-afford' : ''}`}>
                     <Sticker index={0} size={14} /> {item.price}
                   </span>
@@ -248,11 +244,11 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
       {next && (
         <div className="closet-goal">
           <div className="closet-bar">
-            <i style={{ width: `${Math.min(100, (count / next.need) * 100)}%` }} />
+            <i style={{ width: `${Math.min(100, (toSpend / next.price) * 100)}%` }} />
           </div>
           <span>
             {t('{n} more stickers for the {item}. Every round you finish gets a sticker!', {
-              n: next.need - count,
+              n: next.price - toSpend,
               item: itemName(next),
             })}
           </span>
