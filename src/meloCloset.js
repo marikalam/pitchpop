@@ -29,38 +29,41 @@ const STICKER_ITEMS = [
   ['wizard', 'hat', 'wizard hat', 18],
   ['rainbow', 'ribbon', 'rainbow ribbon', 21],
   ['gold', 'ribbon', 'gold ribbon', 25],
-  // For players with lots of stickers: bigger prizes, further apart, up to
-  // a Rainbow Melo at 500.
-  ['lei', 'hat', 'flower crown', 30],
-  ['stage', 'place', 'spotlight stage', 35],
-  ['pirate', 'hat', 'pirate hat', 40],
-  ['goggles', 'glasses', 'swim goggles', 45],
-  ['birdie', 'friend', 'bluebird friend', 50],
-  ['chef', 'hat', 'chef hat', 55],
-  ['beach', 'place', 'Hawaii beach', 60],
-  ['notes', 'magic', 'dancing notes', 65],
-  ['tophat', 'hat', 'top hat', 75],
-  ['monocle', 'glasses', 'fancy monocle', 80],
-  ['kitty', 'friend', 'kitty friend', 90],
-  ['bubbles', 'magic', 'bubbles', 100],
-  ['space', 'place', 'outer space', 110],
-  ['unicorn', 'hat', 'unicorn horn', 125],
-  ['puppy', 'friend', 'puppy friend', 140],
-  ['concert', 'place', 'concert hall', 160],
-  ['sparkles', 'magic', 'sparkles', 180],
-  ['galaxy', 'ribbon', 'galaxy ribbon', 200],
-  ['baby', 'friend', 'baby Melo', 225],
-  ['sea', 'place', 'under the sea', 250],
-  ['dragon', 'friend', 'little dragon', 300],
-  ['golden', 'magic', 'Golden Melo', 375],
-  ['rainbowmelo', 'magic', 'Rainbow Melo', 500],
 ].map(([id, kind, name, need]) => ({ id, kind, name, need }));
+
+// The shop: bigger prizes bought with stickers (spent, unlike the free
+// unlocks above), up to a Rainbow Melo at 150. [id, kind, name, price].
+const SHOP_ITEMS = [
+  ['lei', 'hat', 'flower crown', 10],
+  ['stage', 'place', 'spotlight stage', 12],
+  ['pirate', 'hat', 'pirate hat', 14],
+  ['goggles', 'glasses', 'swim goggles', 15],
+  ['birdie', 'friend', 'bluebird friend', 18],
+  ['chef', 'hat', 'chef hat', 20],
+  ['beach', 'place', 'Hawaii beach', 22],
+  ['notes', 'magic', 'dancing notes', 25],
+  ['tophat', 'hat', 'top hat', 28],
+  ['monocle', 'glasses', 'fancy monocle', 30],
+  ['kitty', 'friend', 'kitty friend', 32],
+  ['bubbles', 'magic', 'bubbles', 35],
+  ['space', 'place', 'outer space', 40],
+  ['unicorn', 'hat', 'unicorn horn', 45],
+  ['puppy', 'friend', 'puppy friend', 50],
+  ['concert', 'place', 'concert hall', 55],
+  ['sparkles', 'magic', 'sparkles', 60],
+  ['galaxy', 'ribbon', 'galaxy ribbon', 65],
+  ['baby', 'friend', 'baby Melo', 70],
+  ['sea', 'place', 'under the sea', 80],
+  ['dragon', 'friend', 'little dragon', 90],
+  ['golden', 'magic', 'Golden Melo', 120],
+  ['rainbowmelo', 'magic', 'Rainbow Melo', 150],
+].map(([id, kind, name, price]) => ({ id, kind, name, price }));
 
 // A ribbon for each chord color, in the order they're learned.
 const COLOR_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige', 'lavender'];
 const COLOR_ITEMS = COLOR_ORDER.map((c) => ({ id: c, kind: 'ribbon', name: `${c} ribbon`, color: c }));
 
-export const CLOSET_ITEMS = [...STICKER_ITEMS, ...COLOR_ITEMS];
+export const CLOSET_ITEMS = [...STICKER_ITEMS, ...SHOP_ITEMS, ...COLOR_ITEMS];
 export const CLOSET_KINDS = [
   ['hat', 'Hats'],
   ['glasses', 'Glasses'],
@@ -99,8 +102,33 @@ export function mastered(playerId, color) {
   return total >= MIN_TRIES && right / total >= MASTERED;
 }
 
+// Shop prizes owned: bought, or tried on before the shop opened (when they
+// unlocked by stickers alone; nobody loses one).
+const SHOP_IDS = new Set(SHOP_ITEMS.map((i) => i.id));
+export function owned(playerId) {
+  const c = closetFor(playerId);
+  return new Set([...(c.bought || []), ...(c.seen || []).filter((id) => SHOP_IDS.has(id))]);
+}
+// Stickers left to spend: all earned, less what's been bought.
+export function stickersToSpend(playerId, count = stickerCount(playerId)) {
+  const spent = (closetFor(playerId).bought || []).reduce((n, id) => n + (itemById(id)?.price || 0), 0);
+  return Math.max(0, count - spent);
+}
+
 export function isUnlocked(playerId, item, count = stickerCount(playerId)) {
-  return item.color ? mastered(playerId, item.color) : count >= item.need;
+  if (item.color) return mastered(playerId, item.color);
+  if (item.price) return owned(playerId).has(item.id);
+  return count >= item.need;
+}
+
+// Buys a shop prize with stickers: true if bought.
+export function buy(playerId, id) {
+  const item = itemById(id);
+  if (!item?.price || isUnlocked(playerId, item)) return false;
+  if (stickersToSpend(playerId) < item.price) return false;
+  const c = closetFor(playerId);
+  save(playerId, { ...c, bought: [...new Set([...(c.bought || []), id])] });
+  return true;
 }
 
 function readAll() {

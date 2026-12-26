@@ -10168,3 +10168,11 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 }
 .auth-select:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59, 111, 239, 0.15); }
 .auth-select + input { margin-top: 6px; border: 1px solid #d9deeb; border-radius: 12px; padding: 12px 14px; background: #fbfcff; color: var(--ink); font: 15px 'IBM Plex Sans', sans-serif; }
+
+/* Melo's Closet shop: stickers to spend, prices, and the Buy button. */
+.closet-stars-label { font-size: 12px; font-weight: 600; opacity: 0.7; }
+.closet-buy-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.closet-buy { appearance: none; border: 0; border-radius: 999px; padding: 8px 14px; background: #2b8a3e; color: #fff; font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.closet-buy-no { appearance: none; border: 0; background: none; color: #6b7390; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.closet-price-shop { background: #fff3cd; color: #8a6100; }
+.closet-price-afford { background: #d3f9d8; color: #1a7a3a; }
