@@ -9681,8 +9681,11 @@ body:has(.newcolor) .brand-row {
 .sheet-page { position: relative; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 6px 16px -12px rgba(20, 30, 70, 0.5); cursor: pointer; }
 .sheet-page img { display: block; width: 100%; height: auto; }
 .sheet-page-loading { padding: 40px 0; text-align: center; color: var(--ink-dim); }
-.sheet-page-now { position: absolute; border-radius: 4px; background: rgba(255, 212, 59, 0.35); outline: 2px solid #fab005; pointer-events: none; transition: left 0.15s, top 0.15s, width 0.15s, height 0.15s; }
-.sheet-page-loop { position: absolute; background: rgba(76, 110, 245, 0.14); pointer-events: none; }
+/* The measure playing now: a bar under it (a box over it hid the notes,
+   and the reader's measure boxes are only roughly where the music is). */
+.sheet-page-now { position: absolute; pointer-events: none; transition: left 0.15s, top 0.15s, width 0.15s, height 0.15s; }
+.sheet-page-now::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 5px; border-radius: 3px; background: #fab005; box-shadow: 0 0 0 1.5px #fff; }
+.sheet-page-loop { position: absolute; pointer-events: none; border-bottom: 3px solid rgba(76, 110, 245, 0.55); }
 .sheet-loop { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--ink); }
 .sheet-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .sheet-stepper button { appearance: none; width: 30px; height: 30px; border: 2px solid #dfe4f0; border-radius: 50%; background: #fff; color: var(--ink); font: 700 16px 'IBM Plex Sans', sans-serif; cursor: pointer; }
@@ -10165,3 +10168,11 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 }
 .auth-select:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59, 111, 239, 0.15); }
 .auth-select + input { margin-top: 6px; border: 1px solid #d9deeb; border-radius: 12px; padding: 12px 14px; background: #fbfcff; color: var(--ink); font: 15px 'IBM Plex Sans', sans-serif; }
+
+/* Melo's Closet shop: stickers to spend, prices, and the Buy button. */
+.closet-stars-label { font-size: 12px; font-weight: 600; opacity: 0.7; }
+.closet-buy-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.closet-buy { appearance: none; border: 0; border-radius: 999px; padding: 8px 14px; background: #2b8a3e; color: #fff; font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.closet-buy-no { appearance: none; border: 0; background: none; color: #6b7390; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.closet-price-shop { background: #fff3cd; color: #8a6100; }
+.closet-price-afford { background: #d3f9d8; color: #1a7a3a; }

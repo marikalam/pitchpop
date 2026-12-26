@@ -654,9 +654,13 @@ function SheetPlayer({ piece, engine, problem, onBack, onAddPage, onReread, onAd
             <Stepper
               value={loop.from + first}
               min={first}
-              max={loop.to + first}
+              max={bars.length + first - 1}
               onChange={(v) => {
-                const next = { ...loop, from: v - first };
+                // Moving the start moves the end with it (the same number
+                // of measures), so a later passage is one tap away.
+                const from = v - first;
+                const to = Math.min(bars.length - 1, loop.to + (from - loop.from));
+                const next = { from, to: Math.max(from, to) };
                 setLoop(next);
                 restartWith({ loop: next });
               }}

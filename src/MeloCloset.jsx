@@ -6,7 +6,7 @@ import { playCorrectChime } from './piano.js';
 import { newSound } from './soundBus.js';
 import { speakWords, speechLanguage } from './speech.js';
 import { colorLabel, screenLanguage, t } from './i18n.js';
-import { CLOSET_ITEMS, CLOSET_KINDS, closetFor, colorScore, isUnlocked, nextItem, stickerCount, tryOn } from './meloCloset.js';
+import { CLOSET_ITEMS, CLOSET_KINDS, buy, closetFor, colorScore, isUnlocked, nextItem, stickerCount, stickersToSpend, tryOn } from './meloCloset.js';
 
 // Japanese names for the closet's things.
 const JA_ITEMS = {
@@ -66,6 +66,8 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
   const [kind, setKind] = useState('hat');
   const [note, setNote] = useState(null);
   const [cheer, setCheer] = useState(0);
+  // A shop prize the player tapped and can afford: asks before buying.
+  const [ask, setAsk] = useState(null);
   useEffect(() => {
     const reload = () => setCount(stickerCount(playerId));
     // Dressed up on another phone in the family account.
@@ -96,8 +98,34 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
     }
   }
 
+  const toSpend = stickersToSpend(playerId, count);
+
+  function wearNew(item, name) {
+    const { closet: after } = tryOn(playerId, item.id);
+    setCloset(after);
+    playCorrectChime();
+    setCheer((n) => n + 1);
+    say(t('Ta-da! My new {item}!', { item: name }));
+  }
+
+  function confirmBuy() {
+    const item = ask;
+    setAsk(null);
+    if (item && buy(playerId, item.id)) wearNew(item, itemName(item));
+  }
+
   function tap(item) {
     const name = itemName(item);
+    setAsk(null);
+    if (item.price && !isUnlocked(playerId, item, count)) {
+      if (toSpend >= item.price) {
+        setAsk(item);
+        setNote(t('Buy the {item} for {n} stickers?', { item: name, n: item.price }));
+      } else {
+        say(t('{n} more stickers to buy the {item}. Finish a round to get a sticker!', { n: item.price - toSpend, item: name }));
+      }
+      return;
+    }
     if (isUnlocked(playerId, item, count)) {
       const { closet: after, isNew } = tryOn(playerId, item.id);
       setCloset(after);
@@ -138,11 +166,32 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
   return (
     <div className="closet">
       <h2 className="screen-title">{t("Melo's Closet")}</h2>
-      <div className="closet-stars" aria-label={`${count} stickers`}>
-        <Sticker index={0} size={22} /> {count}
+      <div className="closet-stars" aria-label={t('{n} stickers to spend', { n: toSpend })}>
+        <Sticker index={0} size={22} /> {toSpend} <small className="closet-stars-label">{t('to spend')}</small>
       </div>
       <div className="closet-stage">
-        {note && <div className="closet-bubble">{note}</div>}
+        {note && (
+          <div className="closet-bubble">
+            {note}
+            {ask && (
+              <span className="closet-buy-row">
+                <button type="button" className="closet-buy" onClick={confirmBuy}>
+                  {t('Buy')} · <Sticker index={0} size={14} /> {ask.price}
+                </button>
+                <button
+                  type="button"
+                  className="closet-buy-no"
+                  onClick={() => {
+                    setAsk(null);
+                    setNote(null);
+                  }}
+                >
+                  {t('Not now')}
+                </button>
+              </span>
+            )}
+          </div>
+        )}
         <span key={cheer} className={cheer ? 'closet-melo closet-melo-pop' : 'closet-melo'}>
           <Melo size={130} mood={cheer ? 'cheer' : 'wave'} wear={closet.wear} scene />
         </span>
@@ -181,6 +230,10 @@ export default function MeloCloset({ playerId, playerColors = [], colors = [], e
                 (item.color ? (
                   <span className="closet-price">
                     <Icon name="ear" /> 9/10
+                  </span>
+                ) : item.price ? (
+                  <span className={`closet-price closet-price-shop${toSpend >= item.price ? ' closet-price-afford' : ''}`}>
+                    <Sticker index={0} size={14} /> {item.price}
                   </span>
                 ) : (
                   <span className="closet-price">
