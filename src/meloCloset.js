@@ -29,7 +29,7 @@ const STICKER_ITEMS = [
   ['wizard', 'hat', 'wizard hat', 18],
   ['rainbow', 'ribbon', 'rainbow ribbon', 21],
   ['gold', 'ribbon', 'gold ribbon', 25],
-].map(([id, kind, name, need]) => ({ id, kind, name, need }));
+].map(([id, kind, name, need]) => (need ? { id, kind, name, price: need } : { id, kind, name, need: 0 }));
 
 // The shop: bigger prizes bought with stickers (spent, unlike the free
 // unlocks above), up to a Rainbow Melo at 150. [id, kind, name, price].
@@ -61,7 +61,10 @@ const SHOP_ITEMS = [
 
 // A ribbon for each chord color, in the order they're learned.
 const COLOR_ORDER = ['red', 'yellow', 'blue', 'black', 'green', 'orange', 'purple', 'pink', 'brown', 'light green', 'beige', 'lavender'];
-const COLOR_ITEMS = COLOR_ORDER.map((c) => ({ id: c, kind: 'ribbon', name: `${c} ribbon`, color: c }));
+// A color's ribbon: 5 stickers, or free for hearing that color right 9
+// times out of 10.
+export const RIBBON_PRICE = 5;
+const COLOR_ITEMS = COLOR_ORDER.map((c) => ({ id: c, kind: 'ribbon', name: `${c} ribbon`, color: c, price: RIBBON_PRICE }));
 
 export const CLOSET_ITEMS = [...STICKER_ITEMS, ...SHOP_ITEMS, ...COLOR_ITEMS];
 export const CLOSET_KINDS = [
@@ -104,7 +107,7 @@ export function mastered(playerId, color) {
 
 // Shop prizes owned: bought, or tried on before the shop opened (when they
 // unlocked by stickers alone; nobody loses one).
-const SHOP_IDS = new Set(SHOP_ITEMS.map((i) => i.id));
+const SHOP_IDS = new Set([...STICKER_ITEMS, ...SHOP_ITEMS, ...COLOR_ITEMS].filter((i) => i.price).map((i) => i.id));
 export function owned(playerId) {
   const c = closetFor(playerId);
   return new Set([...(c.bought || []), ...(c.seen || []).filter((id) => SHOP_IDS.has(id))]);
@@ -115,10 +118,13 @@ export function stickersToSpend(playerId, count = stickerCount(playerId)) {
   return Math.max(0, count - spent);
 }
 
-export function isUnlocked(playerId, item, count = stickerCount(playerId)) {
-  if (item.color) return mastered(playerId, item.color);
+// Everything is bought with stickers except the two starting things; a
+// color's ribbon also comes free with that color heard right 9 of 10.
+// eslint-disable-next-line no-unused-vars
+export function isUnlocked(playerId, item, count) {
+  if (item.color && mastered(playerId, item.color)) return true;
   if (item.price) return owned(playerId).has(item.id);
-  return count >= item.need;
+  return true;
 }
 
 // Buys a shop prize with stickers: true if bought.
@@ -152,7 +158,7 @@ function save(playerId, closet) {
 }
 
 export function closetFor(playerId) {
-  return readAll()[playerId] || { seen: STICKER_ITEMS.filter((i) => !i.need).map((i) => i.id), wear: {} };
+  return readAll()[playerId] || { seen: STICKER_ITEMS.filter((i) => i.need === 0).map((i) => i.id), wear: {} };
 }
 
 // Puts an unlocked item on (or takes it off if it's on). The first time,
@@ -175,8 +181,10 @@ export function newItems(playerId) {
   return CLOSET_ITEMS.filter((i) => isUnlocked(playerId, i, n) && !c.seen.includes(i.id));
 }
 
-// The next sticker item to unlock.
+// The cheapest thing not owned yet that needs more stickers than the
+// player has to spend (what they're saving up for).
 export function nextItem(playerId) {
-  const n = stickerCount(playerId);
-  return STICKER_ITEMS.find((i) => n < i.need) || null;
+  const left = stickersToSpend(playerId);
+  const mine = owned(playerId);
+  return [...STICKER_ITEMS, ...SHOP_ITEMS].filter((i) => i.price && !mine.has(i.id) && i.price > left).sort((a, b) => a.price - b.price)[0] || null;
 }
