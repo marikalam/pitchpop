@@ -16,7 +16,8 @@ import Melo from './Melo.jsx';
 // player's NoteSpeller settings (clef, part of the staff, letters).
 const TOTAL = 30;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-const NEON = { C: '#ff2e88', D: '#ff7a00', E: '#ffe600', F: '#39ff14', G: '#00e5ff', A: '#4d7cff', B: '#c04dff' };
+// Each letter's color: PitchPop's soft rainbow.
+const NEON = { C: '#f0634f', D: '#f3a43b', E: '#e8b923', F: '#4cb86b', G: '#29b6d8', A: '#4c7cf0', B: '#9b6cf0' };
 // How long a note takes to reach the line, and how often a new one comes.
 const SPEEDS = [
   { id: 'chill', label: 'Chill', fall: 5200, every: 2700 },
@@ -220,7 +221,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
         <div className="rush-start-melo">
           <Melo size={110} mood="cheer" wear={{ hat: 'headphones', glasses: 'sun' }} />
         </div>
-        <p className="rush-how">{t('Notes slide down the neon highway. Tap their letter before they reach the line!')}</p>
+        <p className="rush-how">{t('Notes slide down the rainbow road. Tap their letter before they reach the line!')}</p>
         <div className="rush-speeds" role="radiogroup" aria-label={t('Speed')}>
           {SPEEDS.map((s) => (
             <button
@@ -307,15 +308,15 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
                   key={l}
                   d={`M${top(i)} 0 L${top(i + 1)} 0 L${bottom(i + 1)} 100 L${bottom(i)} 100 Z`}
                   fill={NEON[l]}
-                  fillOpacity="0.07"
+                  fillOpacity="0.12"
                   stroke={NEON[l]}
-                  strokeOpacity="0.5"
+                  strokeOpacity="0.35"
                   strokeWidth="0.4"
                   vectorEffect="non-scaling-stroke"
                 />
               );
             })}
-            <path className="rush-edge" d="M32 0 L0 100 M68 0 L100 100" stroke="#e599ff" strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
+            <path className="rush-edge" d="M32 0 L0 100 M68 0 L100 100" stroke="#c9d4ff" strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
           </svg>
           <div className="rush-frets" />
         </div>

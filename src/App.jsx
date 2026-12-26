@@ -2025,7 +2025,7 @@ export default function App() {
 
   if (view === 'noterush') {
     return (
-      <div className="page page-fit page-neon">
+      <div className="page page-fit">
         <div className="app app-fit">
           <AppHeader
             profile={profile}
