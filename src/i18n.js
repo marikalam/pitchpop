@@ -268,7 +268,7 @@ const JA = {
   'Every note right!': 'ぜんぶ せいかい！',
   'Your notes': 'よんだ おんぷ',
   'Keep practicing: {notes}': 'つぎも れんしゅう: {notes}',
-  'Notes slide down the neon highway. Tap their letter before they reach the line!': 'おんぷが ネオンの みちを すべってくるよ。せんに つくまえに おとの なまえを タップしよう！',
+  'Notes slide down the rainbow road. Tap their letter before they reach the line!': 'おんぷが にじの みちを すべってくるよ。せんに つくまえに おとの なまえを タップしよう！',
   Chill: 'ゆっくり',
   Rock: 'ふつう',
   Shred: 'はやい',
