@@ -380,6 +380,28 @@ export async function mergeCloudExtras(profileId, stickers, rounds, settings) {
   }
 }
 
+// Everything else each player does (familySync.js): { [profileKey]: { store: { v, at } } }.
+export async function loadCloudExtras() {
+  if (!(await sessionUser())) return null;
+  try {
+    const { data, error } = await supabase.from('pitchpop_profiles').select('profile_key, extra');
+    if (error) return null;
+    return Object.fromEntries(data.map((r) => [r.profile_key, r.extra || {}]));
+  } catch {
+    return null;
+  }
+}
+// Named apart from mergeCloudExtras (stickers, rounds, settings) above.
+export async function mergeCloudStores(profileId, extra) {
+  if (!(await sessionUser())) return false;
+  try {
+    const { error } = await supabase.rpc('merge_pitchpop_extra', { p_profile_key: profileId, p_extra: extra });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 // The practice going on for a player, and which phone it's on (null when
 // none; undefined when the account can't be reached). See livePractice.js.
 export async function getLivePractice(profileId) {
