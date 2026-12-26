@@ -24,6 +24,16 @@ Supabase database (shared by PitchPop and MathPop).
   wait for a yes.
 - **To undo a bad change,** copy the rows back from that day's snapshot table.
 
+## Sync by family account, not by device
+
+The owner wants everything a player does kept with the family account, so
+it's the same on every phone and tablet they sign in on. Anything new that
+remembers something about a player (progress, levels, scores, things they
+built or unlocked) must sync through the account: add its storage key to
+the list in `src/familySync.js` (or give it its own sync), keyed by player
+id. Only things about the phone itself (sound on/off, the last screen
+open, purchase status) stay on the device.
+
 ## Releasing
 
 - Every change goes to TestFlight first (a push to main builds it).

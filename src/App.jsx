@@ -51,6 +51,7 @@ import { PlayTriangleIcon, SpeakerIcon, CheckIcon, XIcon } from './icons.jsx';
 import { dayKey, loadStreakDays, recordStreakDay, streakFor } from './streak.js';
 import { setKeepRecords } from './records.js';
 import { startHistorySync } from './historySync.js';
+import { startFamilySync } from './familySync.js';
 import { practiceElsewhere, startLivePractice } from './livePractice.js';
 import { FREE_COLORS, hasPlan, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
 import Paywall from './Paywall.jsx';
@@ -1026,8 +1027,20 @@ export default function App() {
   }, [cloudUser]);
   useEffect(() => {
     if (!syncedProfileIds) return undefined;
-    return startHistorySync(syncedProfileIds.split(','));
+    const stopHistory = startHistorySync(syncedProfileIds.split(','));
+    // And everything else (familySync.js): Hanon, Scales, best scores...
+    const stopFamily = startFamilySync(syncedProfileIds.split(','));
+    return () => {
+      stopHistory();
+      stopFamily();
+    };
   }, [syncedProfileIds]);
+  // Progress from another phone of the family (familySync.js).
+  useEffect(() => {
+    const reload = () => setProgress(loadProgress());
+    window.addEventListener('pitchpop-family-synced', reload);
+    return () => window.removeEventListener('pitchpop-family-synced', reload);
+  }, []);
   useEffect(() => {
     const reload = () => setStreakDays(loadStreakDays());
     window.addEventListener('pitchpop-history-synced', reload);
