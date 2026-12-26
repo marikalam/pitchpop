@@ -10176,3 +10176,39 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .closet-buy-no { appearance: none; border: 0; background: none; color: #6b7390; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; }
 .closet-price-shop { background: #fff3cd; color: #8a6100; }
 .closet-price-afford { background: #d3f9d8; color: #1a7a3a; }
+
+/* The home page's top card with Melo's place (Melo's Closet) as its
+   whole background. */
+.home-hero-place {
+  background: none;
+}
+.home-hero > .place-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.home-hero-place .home-hello {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.9);
+}
+.home-hero-dark .home-hello {
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.home-hero-dark .home-tagline,
+.home-hero-dark .streak-badge {
+  color: #fff;
+}
+
+/* Stickers/stars to spend: its own line under the title (in the corner,
+   "521 to spend" covered the title). */
+.closet-stars {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto 10px;
+}

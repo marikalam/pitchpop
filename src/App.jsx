@@ -66,7 +66,7 @@ import PayingCard from './PayingCard.jsx';
 import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/mathpopApi.js';
 import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
-import Melo from './Melo.jsx';
+import Melo, { DARK_PLACES, PlaceBackdrop } from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, newItems as newClosetItems } from './meloCloset.js';
 import { usesBlackKeys } from './blackKeys.js';
@@ -2423,7 +2423,9 @@ export default function App() {
               onOpenTool={openTool}
               onOpenPractice={openPracticeFromBadge}
             />
-            <section className="home-hero">
+            <section className={`home-hero${closetFor(profile).wear.place ? ` home-hero-place${DARK_PLACES.includes(closetFor(profile).wear.place) ? ' home-hero-dark' : ''}` : ''}`}>
+              {/* The place Melo is in (Melo's Closet) fills the whole card. */}
+              {closetFor(profile).wear.place && <PlaceBackdrop id={closetFor(profile).wear.place} />}
               {/* The player's newest stickers (or a few to start with)
                   decorate the greeting. */}
               {(() => {
@@ -2441,7 +2443,7 @@ export default function App() {
               </div>
               {/* Melo, dressed from the closet: tap to open Melo's Closet. */}
               <button className="home-melo" onClick={() => openTool('closet')} aria-label={t("Melo's Closet")}>
-                <Melo size={64} wear={closetFor(profile).wear} scene />
+                <Melo size={64} wear={closetFor(profile).wear} />
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
               </button>
               <h2 className="home-hello">

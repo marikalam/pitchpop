@@ -243,8 +243,8 @@ function Glasses({ id }) {
 }
 
 // Places: a scene behind Melo (shown in Melo's Closet).
-function Place({ id }) {
-  const frame = { x: -18, y: -43, width: 146, height: 191, rx: 22 };
+function Place({ id, square = false }) {
+  const frame = { x: -18, y: -43, width: 146, height: 191, rx: square ? 0 : 22 };
   switch (id) {
     case 'stage':
       return (
@@ -307,6 +307,17 @@ function Place({ id }) {
     default:
       return null;
   }
+}
+
+// A place filling a whole card (the home page's top card), stretched to
+// fit it. DARK_PLACES need light text on top.
+export const DARK_PLACES = ['stage', 'space', 'concert', 'sea'];
+export function PlaceBackdrop({ id }) {
+  return (
+    <svg className="place-backdrop" viewBox="-18 -43 146 191" preserveAspectRatio="none" aria-hidden="true">
+      <Place id={id} square />
+    </svg>
+  );
 }
 
 // Friends: a little buddy beside Melo, bottom left.
