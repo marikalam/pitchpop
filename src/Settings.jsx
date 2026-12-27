@@ -569,7 +569,7 @@ export function SyncStatus({ user, onOpenAccount }) {
 }
 
 // Choices for "How did you hear about us?" on sign-up.
-const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'TikTok', 'Facebook', 'YouTube', 'Google search', 'Other'];
+const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'Google search', 'Other'];
 
 export function AccountScreen({
   user,
