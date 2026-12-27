@@ -2,13 +2,15 @@ import { Capacitor } from '@capacitor/core';
 import { phoneArea } from './area.js';
 import { phoneDevice } from './device.js';
 import { createClient } from '@supabase/supabase-js';
+import { viewAs, viewFetch } from './viewAs.js';
 
 // Publishable (client-side) key - safe to ship in the browser. Row-level
 // security on pitchpop_profiles limits each family account to its own rows.
 const SUPABASE_URL = 'https://wtjhceycjiowvdpfwkjj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_hcaechWMVkIchjiS_BGQjg_E8N1XHA1';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Viewing the app as another family (viewAs.js): nothing is saved.
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, viewAs ? { global: { fetch: viewFetch } } : undefined);
 
 // PitchPop works without internet (airplane mode, no Wi-Fi). A signed-in
 // family stays signed in: the account last used on this device is

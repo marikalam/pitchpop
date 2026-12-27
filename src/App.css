@@ -10202,3 +10202,35 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .pw-text span { font-size: 14px; opacity: 0.85; }
 .pw-badge { flex: none; padding: 5px 11px; border-radius: 999px; background: #fff; font-weight: 800; font-size: 15px; }
 .pw-new { position: absolute; top: -8px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; }
+
+/* Viewing as another family (ViewAsBanner.jsx): a strip at the bottom. */
+.view-as-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 16px;
+  background: #1d1830;
+  color: #fff;
+  font: 500 14px 'IBM Plex Sans', sans-serif;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.view-as-banner span {
+  flex: 1;
+  min-width: 0;
+}
+.view-as-banner button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: #ffc83d;
+  color: #1d1830;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
