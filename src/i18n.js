@@ -205,6 +205,7 @@ const JA = {
   'to spend': 'つかえる',
   Buy: 'かう',
   'Not now': 'あとで',
+  'On another phone': 'ほかの でんわで れんしゅう中',
   'Buy a color’s ribbon with stickers, or get it free by hearing that color right 9 times out of 10.': 'いろの リボンは シールで かえるよ。その いろを 10かいに 9かい あてると ただで もらえるよ。',
   Friends: 'ともだち',
   Magic: 'まほう',
