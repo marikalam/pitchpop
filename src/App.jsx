@@ -1466,7 +1466,7 @@ export default function App() {
       // Part 2: Twin practice with this week's most mixed-up pair, right
       // away (when there is one). The results come after it.
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
-      const pair = worst && [worst.name, worst.partner].map((n) => COLORS.find((c) => c.name === n));
+      const pair = worst && [worst.name, worst.partner, worst.third].filter(Boolean).map((n) => COLORS.find((c) => c.name === n));
       if (pair && pair.every(Boolean)) {
         setTwinPair(pair);
         setView('play-twins');
@@ -1659,7 +1659,7 @@ export default function App() {
     const { pair } = noteWeek(profile);
     if (!pair) return openTool('singlenotes');
     prewarmVoices();
-    setNoteTwinPair([pair.a, pair.b]);
+    setNoteTwinPair([pair.a, pair.b, pair.c].filter(Boolean));
     openTool('notetwins');
   }
 
@@ -1675,7 +1675,7 @@ export default function App() {
     if (id === 'note-twins') return openNoteTwins();
     if (id === 'twins') {
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
-      const pair = worst && [worst.name, worst.partner].map((n) => COLORS.find((c) => c.name === n));
+      const pair = worst && [worst.name, worst.partner, worst.third].filter(Boolean).map((n) => COLORS.find((c) => c.name === n));
       if (!pair || pair.some((c) => !c)) return startPlay();
       prewarmVoices();
       setTwinPair(pair);

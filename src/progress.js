@@ -26,9 +26,25 @@ export function weekProgress(rounds = [], days = [], colorNames = [], today = ne
       Object.entries(c.mixedWith || {}).forEach(([o, n]) => (mixed[o] = (mixed[o] || 0) + n));
     });
     const partner = Object.entries(mixed).sort((a, b) => b[1] - a[1])[0];
-    return { name, pct: t ? Math.round((100 * r) / t) : null, partner: partner ? partner[0] : null, misses: t - r };
+    return { name, pct: t ? Math.round((100 * r) / t) : null, partner: partner ? partner[0] : null, misses: t - r, mixed };
   });
   const worst = colors.filter((c) => c.pct !== null && c.pct < 90 && c.partner).sort((a, b) => a.pct - b.pct)[0] || null;
+  // A third color for Twin practice: the one most mixed up with either of
+  // the two (either way round), else the one with the lowest score.
+  if (worst) {
+    const two = [worst.name, worst.partner];
+    const score = {};
+    colors.forEach((c) => {
+      Object.entries(c.mixed).forEach(([o, n]) => {
+        if (two.includes(c.name) && !two.includes(o)) score[o] = (score[o] || 0) + n;
+        if (two.includes(o) && !two.includes(c.name)) score[c.name] = (score[c.name] || 0) + n;
+      });
+    });
+    const others = colorNames.filter((n) => !two.includes(n));
+    const byMix = Object.entries(score).filter(([n]) => others.includes(n)).sort((x, y) => y[1] - x[1])[0];
+    const byScore = colors.filter((c) => others.includes(c.name)).sort((x, y) => (x.pct ?? 101) - (y.pct ?? 101))[0];
+    worst.third = byMix ? byMix[0] : byScore ? byScore.name : null;
+  }
 
   // Ready for a new color: 90%+ on every color in each of the last 2 rounds.
   const lastTwo = rounds.slice(-2);
