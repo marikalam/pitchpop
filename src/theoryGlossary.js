@@ -119,7 +119,7 @@ export const GLOSSARY = [
     id: 'step',
     category: 'staff',
     term: 'Step',
-    text: 'From a line to the very next space (or a space to the next line): the next key on the piano.',
+    text: 'From a line to the very next space (or a space to the next line): the next letter name, the next white key on the piano.',
     picture: {
       width: 5,
       staff: true,
@@ -133,7 +133,7 @@ export const GLOSSARY = [
     id: 'skip',
     category: 'staff',
     term: 'Skip',
-    text: 'From a line to the next line (or a space to the next space): it skips one key on the piano.',
+    text: 'From a line to the next line (or a space to the next space): it skips one letter name, one white key on the piano.',
     picture: {
       width: 5,
       staff: true,
@@ -401,7 +401,7 @@ export const GLOSSARY = [
     id: 'repeat',
     category: 'signs',
     term: 'Repeat sign',
-    text: 'Bar lines with two dots. Play the music between the repeat signs again.',
+    text: 'Bar lines with two dots. Play the music between the two repeat signs again. The dots face the music: the start sign has them after it, the end sign before it. With no start sign, go back to the very beginning.',
     picture: {
       focus: { glyphs: [0, 3] },
       width: 8,
@@ -526,3 +526,6 @@ export const THEORY_LEVELS = [
   { id: 2, label: 'More', hint: 'Adds ledger lines, steps and skips, time signatures, eighth notes, rests, crescendo and more' },
   { id: 3, label: 'All', hint: 'Every term, including accents, slurs, pedal marks and sixteenth notes' },
 ];
+
+// The quiz's choices: what each term means, in a few words.
+export const MEANINGS = {'staff': 'Five lines music is written on', 'treble-clef': 'The sign for higher notes', 'bass-clef': 'The sign for lower notes', 'line-note': 'A note sitting on a line', 'space-note': 'A note sitting in a space', 'middle-c': 'The C in the middle of the piano', 'going-up': 'Each note higher than the last', 'going-down': 'Each note lower than the last', 'step': 'Move to the very next letter (white key)', 'skip': 'Jump over one letter (white key)', 'ledger-lines': 'Little extra lines above or below the staff', 'bar-line': 'Splits the music into measures', 'final-bar-line': 'The end of the music', 'time-signature': 'How many beats in each measure', 'common-time': 'Four beats in each measure (4/4)', 'whole-note': 'Hold for 4 beats', 'half-note': 'Hold for 2 beats', 'quarter-note': 'Hold for 1 beat', 'eighth-note': 'Hold for half a beat', 'sixteenth-note': 'Hold for a quarter of a beat', 'dotted-note': 'Hold it half as long again', 'whole-rest': 'Be quiet for a whole measure', 'half-rest': 'Be quiet for 2 beats', 'quarter-rest': 'Be quiet for 1 beat', 'eighth-rest': 'Be quiet for half a beat', 'sharp': 'Play the next key up', 'flat': 'Play the next key down', 'natural': 'Cancel the sharp or flat', 'piano': 'Play soft', 'forte': 'Play loud', 'mezzo-forte': 'Play medium loud', 'crescendo': 'Get louder little by little', 'diminuendo': 'Get softer little by little', 'repeat': 'Play that part again', 'fermata': 'Hold the note longer', 'staccato': 'Short and bouncy', 'accent': 'Play that note stronger', 'tie': 'Join two notes into one long note', 'slur': 'Play the notes smooth and connected', 'pedal': 'Press and lift the sustain pedal'};
