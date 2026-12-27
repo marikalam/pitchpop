@@ -433,7 +433,10 @@ export default function SingleNotes({
 const TWIN_GOAL = 10;
 const TWIN_MAX = 30;
 export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, stickerSlot }) {
-  const ks = pair.map((n) => KEYS.findIndex((k) => `${k.letter}${k.octave}` === n)).filter((i) => i >= 0);
+  const two = pair.map((n) => KEYS.findIndex((k) => `${k.letter}${k.octave}` === n)).filter((i) => i >= 0);
+  // Three to choose from: the two mixed up most, and a third (the one mixed
+  // up with them next most, else the key beside them).
+  const ks = two.length === 2 ? [...two, Math.max(...two) + 1 < KEYS.length ? Math.max(...two) + 1 : Math.min(...two) - 1].sort((x, y) => x - y) : [...two].sort((x, y) => x - y);
   const pick = (prev) => {
     // Never the same one more than three times running.
     const last = prev.slice(-3);
@@ -503,7 +506,7 @@ export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, sticke
         </div>
         <h2 className="screen-title">{won ? t('10 in a row!') : t('Good practice!')}</h2>
         <p className="screen-sub">
-          {t('{a} or {b}: best {best} in a row.', { a: name(ks[0]), b: name(ks[1]), best })}
+          {t('{a} or {b}: best {best} in a row.', { a: ks.slice(0, -1).map(name).join(', '), b: name(ks[ks.length - 1]), best })}
         </p>
         {(stickerSlot || ((then) => then))(
           <button
@@ -528,7 +531,7 @@ export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, sticke
   return (
     <div className="ns-screen sn-screen">
       <span className="sn-part">{t('Note twins')}</span>
-      <h2 className="screen-title ns-title">{t('{a} or {b}?', { a: name(ks[0]), b: name(ks[1]) })}</h2>
+      <h2 className="screen-title ns-title">{t('{a} or {b}?', { a: ks.slice(0, -1).map(name).join(', '), b: name(ks[ks.length - 1]) })}</h2>
       <button
         className="rainbow-play-wrap rainbow-play-wrap-compact sn-rainbow"
         onClick={() => {

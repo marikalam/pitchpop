@@ -63,5 +63,13 @@ export function noteWeek(playerId) {
   });
   const [best] = Object.entries(pairs).sort((p, q) => q[1] - p[1]);
   const pair = best && best[1] >= 2 ? { a: best[0].split('|')[0], b: best[0].split('|')[1], count: best[1] } : null;
+  // A third note for Note twins: the one most mixed up with either.
+  if (pair) {
+    const near = Object.entries(pairs)
+      .map(([id, n]) => [id.split('|'), n])
+      .filter(([[x, y]]) => [x, y].some((k) => k === pair.a || k === pair.b) && ![x, y].every((k) => k === pair.a || k === pair.b))
+      .sort((p, q) => q[1] - p[1])[0];
+    if (near) pair.c = near[0].find((k) => k !== pair.a && k !== pair.b);
+  }
   return { keys, pair };
 }
