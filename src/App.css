@@ -10268,3 +10268,14 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   background: transparent;
   opacity: 0.4;
 }
+/* Theory quiz: the term is the question, its meanings the choices. */
+.tq-ask {
+  margin: -6px 0 0;
+  text-align: center;
+  color: #6b7390;
+  font: 600 16px 'IBM Plex Sans', sans-serif;
+}
+.tq-choice {
+  font-size: 15px;
+  line-height: 1.2;
+}
