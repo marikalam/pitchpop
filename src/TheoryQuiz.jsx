@@ -234,10 +234,11 @@ export default function TheoryQuiz({ level = 3, onComplete, stickerSlot }) {
           </p>
         </div>
       ) : null}
-      <div className={`tq-choices${answered?.correct ? ' tq-choices-one' : ''}`}>
+      {/* Right: the choices go (the line above says the answer), so Next is
+          the only button. Wrong: they stay, flat, showing the right one. */}
+      {!answered?.correct && (
+      <div className={`tq-choices${answered ? ' tq-choices-answered' : ''}`}>
         {choices
-          // Right: only the right answer stays.
-          .filter((choice) => !answered?.correct || choice.id === entry.id)
           .map((choice) => (
             <button
               key={choice.id}
@@ -249,6 +250,7 @@ export default function TheoryQuiz({ level = 3, onComplete, stickerSlot }) {
             </button>
           ))}
       </div>
+      )}
       {answered && (
         <button className="pill-btn-primary tq-next" onClick={next}>
           {index + 1 >= total ? 'Finish' : 'Next'} →
