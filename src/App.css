@@ -10234,3 +10234,15 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
   cursor: pointer;
 }
+
+/* "On another phone": may wrap onto two lines, never wider than the card. */
+.home-hero-actions,
+.home-fit .home-hero-actions {
+  max-width: 100%;
+}
+.home-fit .home-hero-actions .home-practice.home-practice-away,
+.home-hero-actions .home-practice.home-practice-away {
+  white-space: normal;
+  line-height: 1.1;
+  text-align: left;
+}
