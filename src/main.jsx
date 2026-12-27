@@ -1,8 +1,10 @@
+import './viewAs.js';
 import './oldPhones.js';
 import './muteGuard.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import ViewAsBanner from './ViewAsBanner.jsx';
 import EmailHandoff from './EmailHandoff.jsx';
 import SoundNotices from './SoundNotices.jsx';
 import { keepPortrait } from './orientation.js';
@@ -48,6 +50,7 @@ class StartSafely extends React.Component {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StartSafely>
+      <ViewAsBanner />
       <App />
       <EmailHandoff />
       <SoundNotices />

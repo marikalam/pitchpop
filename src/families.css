@@ -241,3 +241,14 @@
 
 /* Sort: newest sign-up or last played */
 .fam-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.fam-view-as {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  margin: 4px 0 6px;
+  padding: 9px 16px;
+  background: #1d1830;
+  color: #fff;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
