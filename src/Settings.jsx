@@ -589,7 +589,7 @@ export function AccountScreen({
   // account, so the owner can see who each family is).
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  // Optional "How did you hear about us?" (kept on the account, for the
+  // "How did you hear about us?" (asked at sign-up; (kept on the account, for the
   // owner's Families list).
   const [heard, setHeard] = useState('');
   const [heardOther, setHeardOther] = useState('');
@@ -610,6 +610,10 @@ export function AccountScreen({
     setNotice('');
     if (mode === 'sign-up' && (!firstName.trim() || !lastName.trim())) {
       setError('Please enter your first and last name.');
+      return;
+    }
+    if (mode === 'sign-up' && (!heard || (heard === 'Other' && !heardOther.trim()))) {
+      setError(heard ? 'Please say where you heard about us.' : 'Please choose how you heard about us.');
       return;
     }
     if (mode === 'sign-up' && password !== confirmPassword) {
@@ -869,7 +873,7 @@ export function AccountScreen({
           )}
           {mode === 'sign-up' && (
             <label className="auth-field">
-              <span>How did you hear about us? (optional)</span>
+              <span>How did you hear about us?</span>
               <select className="auth-select" value={heard} onChange={(e) => setHeard(e.target.value)}>
                 <option value="">Choose one</option>
                 {HEARD.map((h) => (
