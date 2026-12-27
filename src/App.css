@@ -10190,3 +10190,15 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   width: fit-content;
   margin: 0 auto 10px;
 }
+
+/* ---- Melo's World: one button on home, the Closet and Sticker book inside (MeloWorld.jsx) ---- */
+.pw { display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; padding: 0 4px 24px; }
+.pw-card { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 22px; text-align: left; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12); font-family: inherit; }
+.pw-closet { background: #ffe3ee; color: #6b1238; }
+.pw-stickers { background: #ece4ff; color: #3b1f7a; }
+.pw-art { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: rgba(255, 255, 255, 0.75); overflow: hidden; }
+.pw-text { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.pw-text b { font-size: 20px; font-weight: 800; }
+.pw-text span { font-size: 14px; opacity: 0.85; }
+.pw-badge { flex: none; padding: 5px 11px; border-radius: 999px; background: #fff; font-weight: 800; font-size: 15px; }
+.pw-new { position: absolute; top: -8px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; }

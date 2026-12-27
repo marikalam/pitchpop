@@ -188,6 +188,13 @@ const JA = {
   'All done!': 'おわり！',
   // Melo's Closet
   "Melo's Closet": 'メロの クローゼット',
+  "Melo's World": 'メロの せかい',
+  'Dress Melo and pick where Melo lives.': 'メロに ふくを きせて、すむ ばしょを えらぼう。',
+  'You have stickers to pick!': 'えらべる シールが あるよ！',
+  'Every sticker you have won.': 'もらった シールが ぜんぶ あるよ。',
+  sticker: 'まい',
+  stickers: 'まい',
+  NEW: 'あたらしい',
   Hats: 'ぼうし',
   Glasses: 'メガネ',
   Ribbons: 'リボン',

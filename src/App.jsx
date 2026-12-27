@@ -19,8 +19,6 @@ import Progress from './Progress.jsx';
 import StickerPicker from './StickerPicker.jsx';
 import StickerBook from './StickerBook.jsx';
 import { earnSticker, pendingStickers, playerStickers } from './stickerStore.js';
-import Sticker from './Sticker.jsx';
-import { STICKERS } from './stickers.js';
 import { weekProgress } from './progress.js';
 import { scheduleReminders } from './reminders.js';
 import { inSingleNotes, inTinyTots } from './tinyTots.js';
@@ -68,7 +66,8 @@ import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
 import Melo, { DARK_PLACES, PlaceBackdrop } from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
-import { closetFor, newItems as newClosetItems } from './meloCloset.js';
+import { closetFor, newItems as newClosetItems, stickersToSpend } from './meloCloset.js';
+import MeloWorld from './MeloWorld.jsx';
 import { usesBlackKeys } from './blackKeys.js';
 import { noteNames, setNoteNames, setNoteNamesNow } from './noteNames.js';
 import { colorLabel, colorWord, namedByNotes, screenLang, screenLanguage, setScreenLang, setScreenLanguage, t } from './i18n.js';
@@ -680,6 +679,8 @@ export default function App() {
   // At most OPENING_MAX_MS (e.g. with no internet the cached players are
   // used), and at least OPENING_MIN_MS so it doesn't just flicker.
   const [opening, setOpening] = useState(() => !!rememberedAccount());
+  // Closet or Sticker book opened from Melo's World (closeTool goes back there).
+  const [fromWorld, setFromWorld] = useState(false);
   useEffect(() => {
     if (!opening) return undefined;
     const started = performance.now();
@@ -1521,7 +1522,7 @@ export default function App() {
   // Piano, Practice Mode and Music Theory are side trips like Explore:
   // closing one goes back to wherever the player was (a quiz in progress
   // included) instead of restarting the color game.
-  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet'];
+  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet', 'world'];
 
   // The header's practice pill, on every screen: back to the timer (in
   // Practice Mode itself, to its Timer tab).
@@ -1743,6 +1744,12 @@ export default function App() {
   function closeTool() {
     setPlacingSticker(null);
     setEndPracticeOnOpen(false);
+    // Opened from Melo's World: back goes there.
+    if (fromWorld && (view === 'closet' || view === 'stickers')) {
+      setFromWorld(false);
+      setView('world');
+      return;
+    }
     if (view === 'stickers' && stickerBackTo) {
       setStickerBackTo(null);
       setView(stickerBackTo);
@@ -2091,7 +2098,7 @@ export default function App() {
     return <Piano engine={engineRef.current} onClose={closeTool} />;
   }
 
-  if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'notetwins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet') {
+  if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'notetwins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet' || view === 'world') {
     // Practice Mode fits on one screen (its tools are tabs); the Music
     // Theory glossary and the method explanation are reading pages and
     // scroll.
@@ -2126,6 +2133,22 @@ export default function App() {
               stickerSlot={stickerPicker('practice')}
               next={nextUpButton('practice')}
             />
+          ) : view === 'world' ? (
+            <>
+              <h2 className="screen-title">{t("Melo's World")}</h2>
+              <MeloWorld
+                wear={closetFor(profile).wear}
+                toSpend={stickersToSpend(profile)}
+                closetNew={newClosetItems(profile).length > 0}
+                stickerCount={playerStickers(profile).length}
+                waiting={cloudUser ? pendingStickers(profile) : 0}
+                onOpen={(id) => {
+                  newSound();
+                  setFromWorld(true);
+                  setView(id);
+                }}
+              />
+            </>
           ) : view === 'scales' ? (
             <Scales engine={engineRef.current} />
           ) : view === 'hanon' ? (
@@ -2426,23 +2449,11 @@ export default function App() {
             <section className={`home-hero${closetFor(profile).wear.place ? ` home-hero-place${DARK_PLACES.includes(closetFor(profile).wear.place) ? ' home-hero-dark' : ''}` : ''}`}>
               {/* The place Melo is in (Melo's Closet) fills the whole card. */}
               {closetFor(profile).wear.place && <PlaceBackdrop id={closetFor(profile).wear.place} />}
-              {/* The player's newest stickers (or a few to start with)
-                  decorate the greeting. */}
-              {(() => {
-                const mine = cloudUser ? playerStickers(profile).slice(-4).map((s) => s.index) : [];
-                const pick = (name) => STICKERS.findIndex(([n]) => n === name);
-                const shown = mine.length >= 2 ? mine : [pick('Star'), pick('Music notes'), pick('Heart'), pick('Balloon')];
-                return shown.slice(0, 4).map((index, i) => (
-                  <span key={`${index}-${i}`} className={`home-hero-sticker home-hero-sticker-${i}`} aria-hidden="true">
-                    <Sticker index={index} size={44} />
-                  </span>
-                ));
-              })()}
               <div className="home-hero-rainbow">
                 <Rainbow colors={COLORS} activeName={null} visible pretty />
               </div>
-              {/* Melo, dressed from the closet: tap to open Melo's Closet. */}
-              <button className="home-melo" onClick={() => openTool('closet')} aria-label={t("Melo's Closet")}>
+              {/* Melo, dressed from the closet: tap to open Melo's World. */}
+              <button className="home-melo" onClick={() => openTool('world')} aria-label={t("Melo's World")}>
                 <Melo size={64} wear={closetFor(profile).wear} />
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
               </button>
@@ -2488,18 +2499,15 @@ export default function App() {
                     openPracticeFromBadge();
                   }}
                 />
-                <button className="home-practice home-stickers" onClick={() => openTool('stickers')}>
+                {/* Melo's Closet and the Sticker book behind one button, so
+                    the home page stays simple (MeloWorld.jsx). */}
+                <button className="home-practice home-stickers" onClick={() => openTool('world')}>
                   <span className="home-practice-icon" aria-hidden="true">
-                    <Icon name="notebook" />
+                    <Icon name="gift" />
                   </span>
-                  {/* Shorter during a practice, to fit beside End practice. */}
-                  <span className="home-stickers-word">
-                    {t(['running', 'paused'].includes(readPracticeTimer().status) ? 'Stickers' : 'Sticker book')}
-                  </span>
-                  {cloudUser && pendingStickers(profile) > 0 && (
-                    <span className="home-stickers-badge" aria-label={`${pendingStickers(profile)} waiting`}>
-                      <Icon name="gift" /> {pendingStickers(profile)}
-                    </span>
+                  <span className="home-stickers-word">{t("Melo's World")}</span>
+                  {((cloudUser && pendingStickers(profile) > 0) || newClosetItems(profile).length > 0) && (
+                    <span className="home-stickers-badge">{t('NEW')}</span>
                   )}
                 </button>
               </div>
