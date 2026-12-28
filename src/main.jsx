@@ -1,3 +1,4 @@
+window.__pitchpopStep = 'code loaded';
 import './viewAs.js';
 import './oldPhones.js';
 import './muteGuard.js';
@@ -47,6 +48,7 @@ class StartSafely extends React.Component {
   }
 }
 
+window.__pitchpopStep = 'drawing the first screen';
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StartSafely>
@@ -61,6 +63,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 requestAnimationFrame(() => {
   if (document.getElementById('root')?.childElementCount) window.__pitchpopStarted = true;
 });
-setTimeout(() => {
-  if (document.getElementById('root')?.childElementCount) window.__pitchpopStarted = true;
-}, 3000);
+// Watched until it's on screen, however long the first screen takes.
+const startWatch = setInterval(() => {
+  if (document.getElementById('root')?.childElementCount) {
+    window.__pitchpopStarted = true;
+    clearInterval(startWatch);
+  }
+}, 500);
