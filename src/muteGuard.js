@@ -133,3 +133,34 @@ if (typeof window !== 'undefined') {
     /* ignore */
   }
 }
+
+// Leaving the app (home screen, another app, the screen locked): every
+// sound stops right away (speech, chords, chimes, the metronome, audio),
+// instead of playing on in the background. Sounds start again with the
+// next one the app plays.
+if (typeof document !== 'undefined') {
+  const stopAll = () => {
+    try {
+      (origCancel || window.speechSynthesis?.cancel)?.call(window.speechSynthesis);
+    } catch {
+      /* ignore */
+    }
+    contexts.forEach((c) => {
+      if (c.state === 'running') (origSuspend || c.suspend).call(c).catch(() => {});
+    });
+    document.querySelectorAll('audio, video').forEach((m) => {
+      try {
+        m.pause();
+      } catch {
+        /* ignore */
+      }
+    });
+    window.dispatchEvent(new Event('app-left'));
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') stopAll();
+  });
+  window.addEventListener('pagehide', stopAll);
+  // The iPhone app's own "going to the background" signal (Capacitor).
+  document.addEventListener('pause', stopAll);
+}
