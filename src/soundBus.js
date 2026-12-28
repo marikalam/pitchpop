@@ -301,3 +301,7 @@ if (typeof document !== 'undefined') {
     if (!document.hidden) wakeAudio();
   });
 }
+
+// Leaving the app (muteGuard.js): anything still waiting to play (the
+// notes after a color name, a voice line) is cancelled too.
+if (typeof window !== 'undefined') window.addEventListener('app-left', () => newSound());
