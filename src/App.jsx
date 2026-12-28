@@ -1,4 +1,3 @@
-import HeardCard from './HeardCard.jsx';
 import { logActivity, setActivityWho } from './cloud.js';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -2542,8 +2541,6 @@ export default function App() {
               />
             )}
 
-            {/* How they heard about PitchPop, asked once if never answered. */}
-            <HeardCard user={cloudUser} />
 
             {/* A short list for today, made from this player's history. */}
             <TodayPlan

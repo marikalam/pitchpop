@@ -283,7 +283,7 @@ export default function Families({ app, stepName }) {
                           <b>Phone:</b> {phone || 'not known yet (older app version)'}
                         </span>
                         <span>
-                          <b>Heard about us:</b> {r.a.heard || 'not answered yet (the app asks them on the home page)'}
+                          <b>Heard about us:</b> {r.a.heard || 'not answered'}
                         </span>
                       </p>
                     );
