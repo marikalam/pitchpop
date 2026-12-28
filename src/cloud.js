@@ -132,6 +132,17 @@ export async function signIn(email, password) {
   return data.user;
 }
 
+// The answer to "How did you hear about us?" for a family who signed up
+// without one (HeardCard.jsx). True when saved.
+export async function saveHeard(heard) {
+  try {
+    const { error } = await supabase.auth.updateUser({ data: { heard: String(heard).slice(0, 80) } });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export async function signUp(email, password, { firstName = '', lastName = '', heard = '' } = {}) {
   // Without emailRedirectTo, the confirmation link goes to the project's
   // Site URL setting instead of back to PitchPop.

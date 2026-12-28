@@ -10279,3 +10279,63 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   font-size: 15px;
   line-height: 1.2;
 }
+
+/* "How did you hear about us?", asked once on the home page (HeardCard.jsx). */
+.heard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 18px -12px rgba(20, 30, 70, 0.35);
+  font: 500 15px 'IBM Plex Sans', sans-serif;
+  color: #1f2a3c;
+}
+.heard-card b {
+  font: 700 17px 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
+.heard-row {
+  display: flex;
+  gap: 8px;
+}
+.heard-select,
+.heard-other {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid #dfe5ee;
+  border-radius: 12px;
+  background: #f8faff;
+  font: inherit;
+  color: inherit;
+}
+.heard-save {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  background: #3b6fef;
+  color: #fff;
+  font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
+.heard-save:disabled {
+  opacity: 0.45;
+}
+.heard-later {
+  align-self: flex-start;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #6b7390;
+  font: 600 13px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+}
+.heard-card-thanks {
+  align-items: center;
+  color: #2b8a3e;
+  font-weight: 700;
+}
