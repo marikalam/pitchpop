@@ -47,6 +47,12 @@
         var problems = [];
         function show() {
           if (window.__pitchpopStarted || document.getElementById('pp-oops')) return;
+          // Opened after all (a slow start): nothing to show.
+          var root = document.getElementById('root');
+          if (!problems.length && root && root.childElementCount) {
+            window.__pitchpopStarted = true;
+            return;
+          }
           var box = document.createElement('div');
           box.id = 'pp-oops';
           box.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#f4f6fb;color:#1c2540;font:16px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center');
@@ -58,7 +64,7 @@
           p.textContent = 'Please take a screenshot of this screen and send it, so it can be fixed for this iPhone.';
           var d = document.createElement('pre');
           d.setAttribute('style', 'margin:0;max-width:100%;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#5b6478;background:#fff;border-radius:12px;padding:10px');
-          d.textContent = (problems.join('\n') || 'It did not finish opening.') + '\n' + navigator.userAgent;
+          d.textContent = (problems.join('\n') || 'It did not finish opening.') + '\nStep: ' + (window.__pitchpopStep || 'not started') + '\n' + navigator.userAgent;
           var b = document.createElement('button');
           b.textContent = 'Try again';
           b.setAttribute('style', 'border:none;border-radius:999px;background:#4a7cf5;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;padding:12px 28px');
@@ -78,7 +84,12 @@
           problems.push(String((e && e.message) || (el && el.src) || 'error').slice(0, 300));
           setTimeout(show, 2500);
         }, true);
-        setTimeout(show, 12000);
+        // Checked at 12 seconds, and again at 20 for a very slow start.
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.childElementCount) window.__pitchpopStarted = true;
+          if (!window.__pitchpopStarted) setTimeout(show, 8000);
+        }, 12000);
       })();
     </script>
     <script>
