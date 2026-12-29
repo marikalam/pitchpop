@@ -290,7 +290,7 @@ const JA = {
   'Song complete!': 'クリア！',
   notes: 'おんぷ',
   'best streak': 'さいこう れんぞく',
-  'Change speed': 'はやさを かえる',
+  'Next song goes a little faster!': 'つぎの きょくは すこし はやく なるよ！',
   '{n} streak': '{n}れんぞく',
   Power: 'パワー',
   Miss: 'ミス',
