@@ -10378,3 +10378,21 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .home-fit .home-tiles:not(.home-more) {
   grid-template-rows: repeat(2, minmax(96px, auto));
 }
+
+/* Players & colors: which keys Single notes plays, in the keys' colors
+   (left-out ones grey). */
+.ns-letter-picks.sn-key-picks {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.sn-key-picks .ns-letter-pick-on {
+  border-color: currentColor;
+}
+.sn-key-picks .ns-letter-pick:not(.ns-letter-pick-on) {
+  background: #f1f3f8;
+  color: #a6abbf;
+  border-color: #e4e7f0;
+}
+.sn-key-picks sup {
+  font-size: 0.6em;
+  margin-left: 1px;
+}

@@ -138,6 +138,7 @@ const JA = {
   '{count} of {target} today · tap each color and listen': 'きょう {count}/{target} · いろを タップして きいてね',
   '{count} of {target} today · {colors}': 'きょう {count}/{target} · {colors}',
   '{count} of {target} today · 20 single notes, middle C to high C': 'きょう {count}/{target} · まんなかの ドから たかい ドまで 20こ',
+  '{count} of {target} today · 20 single notes: {notes}': 'きょう {count}/{target} · {notes} の 20こ',
   'NoteSpeller: {notes}': 'おんぷよみ：{notes}',
   'Missed {n} times last time · 20 notes': 'まえかい {n}かい まちがえた · 20こ',
   'All right last time! · 20 notes': 'まえかいは ぜんぶ せいかい！ · 20こ',

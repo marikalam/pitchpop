@@ -5,6 +5,7 @@ import { practiceStats } from './practiceLog.js';
 import { earnSticker } from './stickerStore.js';
 import { colorLabel, noteText, screenLanguage, t } from './i18n.js';
 import { noteWeek } from './noteStats.js';
+import { singleNotesKeys } from './tinyTots.js';
 // A Single Notes key for people: 'E4' -> E, 'C4' -> middle C, 'C5' -> high C.
 export function keyLabel(key) {
   if (key === 'C4') return t('middle C');
@@ -137,7 +138,13 @@ export function todayPlan({
         id: 'single-notes',
         icon: 'keys',
         title: t('Single Notes'),
-        sub: t('{count} of {target} today · 20 single notes, middle C to high C', { count: notesToday, target: PITCH_ROUNDS_A_DAY }),
+        sub: (() => {
+          // All eight keys, or only the ones picked in Players & colors.
+          const keys = singleNotesKeys(playerId);
+          if (keys.length === 8) return t('{count} of {target} today · 20 single notes, middle C to high C', { count: notesToday, target: PITCH_ROUNDS_A_DAY });
+          const names = keys.map((k) => (k === 0 ? t('middle C') : k === 7 ? t('high C') : noteText(['C', 'D', 'E', 'F', 'G', 'A', 'B'][k])));
+          return t('{count} of {target} today · 20 single notes: {notes}', { count: notesToday, target: PITCH_ROUNDS_A_DAY, notes: list(names) });
+        })(),
         count: notesToday,
         target: PITCH_ROUNDS_A_DAY,
         done: notesToday >= PITCH_ROUNDS_A_DAY,
