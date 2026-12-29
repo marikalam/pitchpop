@@ -10356,3 +10356,25 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   color: #2b8a3e;
   font-weight: 700;
 }
+
+/* Home page tool tiles: bigger icons and labels, easy to read and tap. */
+.home-fit .home-tiles:not(.home-more) .home-tile,
+.home-tiles:not(.home-more) .home-tile {
+  min-height: 96px;
+  gap: 6px;
+  padding: 12px 2px 10px;
+  justify-content: center;
+  flex-direction: column;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-icon,
+.home-tiles:not(.home-more) .home-tile-icon {
+  font-size: 34px;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-title,
+.home-tiles:not(.home-more) .home-tile-title {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.home-fit .home-tiles:not(.home-more) {
+  grid-template-rows: repeat(2, minmax(96px, auto));
+}
