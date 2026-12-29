@@ -4267,7 +4267,29 @@ body {
 /* Hanon: the Start / Turn around / Finish tabs, the part's text and its
    play button, and the key sounding now. */
 .hanon-parts {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 0;
+  background: none;
+}
+.hanon-parts .practice-tab {
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: #5d6380;
+  box-shadow: inset 0 0 0 2px #dfe4f2;
+  transform: none;
+}
+.hanon-parts .practice-tab-active {
+  background: var(--accent-blue);
+  color: #fff;
+  box-shadow: 0 3px 10px -3px rgba(59, 91, 219, 0.55);
+}
+.hanon-parts .practice-tab-label {
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
 }
 
 .hanon-part-head {
@@ -9355,6 +9377,11 @@ body {
   color: #b7791f;
   font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
 }
+.rush-level-up {
+  margin: 0;
+  color: #2f9e5b;
+  font: 700 16px 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
 .rush-score-big {
   font: 700 56px 'Fredoka', ui-rounded, system-ui, sans-serif;
   color: var(--ink);
@@ -9532,32 +9559,22 @@ body {
 @keyframes rush-burst {
   to { transform: scale(4); opacity: 0; }
 }
-.rush-buttons {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-  padding: 4px 0 2px;
-}
-.rush-btn {
-  appearance: none;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 0;
-  background: var(--c);
-  color: #fff;
-  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 70%, #000), 0 8px 14px -8px rgba(20, 30, 70, 0.5);
-  cursor: pointer;
+/* Note Rush's piano (C to B, like Single notes). */
+.tn-piano.rush-piano {
+  height: clamp(110px, 17vh, 160px);
+  margin-top: 4px;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s, box-shadow 0.08s;
 }
-.rush-btn-down {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 70%, #000);
+.rush-key {
+  touch-action: manipulation;
 }
-.rush-btn:disabled {
-  opacity: 0.35;
+.rush-key-down {
+  transform: translateY(3px);
+  filter: brightness(0.92);
+}
+.tn-key.rush-key-off {
+  background: #c9cde0;
+  color: #8a8fa8;
 }
 @media (prefers-reduced-motion: reduce) {
   .rush-frets, .rush-start-melo, .rush-mult-4 { animation: none; }
@@ -10202,3 +10219,185 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .pw-text span { font-size: 14px; opacity: 0.85; }
 .pw-badge { flex: none; padding: 5px 11px; border-radius: 999px; background: #fff; font-weight: 800; font-size: 15px; }
 .pw-new { position: absolute; top: -8px; right: 10px; padding: 2px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; }
+
+/* Viewing as another family (ViewAsBanner.jsx): a strip at the bottom. */
+.view-as-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 16px;
+  background: #1d1830;
+  color: #fff;
+  font: 500 14px 'IBM Plex Sans', sans-serif;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.view-as-banner span {
+  flex: 1;
+  min-width: 0;
+}
+.view-as-banner button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: #ffc83d;
+  color: #1d1830;
+  font: 700 14px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* "On another phone": may wrap onto two lines, never wider than the card. */
+.home-hero-actions,
+.home-fit .home-hero-actions {
+  max-width: 100%;
+}
+.home-fit .home-hero-actions .home-practice.home-practice-away,
+.home-hero-actions .home-practice.home-practice-away {
+  white-space: normal;
+  line-height: 1.1;
+  text-align: left;
+}
+
+/* Theory quiz, after a wrong answer: the choices are only a picture of the
+   answer now, flat (no shadow or button look), so Next is the one button. */
+.tq-choices-answered .tq-choice {
+  cursor: default;
+  box-shadow: none;
+  min-height: 44px;
+  font-size: 15px;
+}
+.tq-choices-answered .tq-choice-right {
+  background: #e6f6ea;
+  color: #2b8a3e;
+  box-shadow: inset 0 0 0 2px #8ce99a;
+}
+.tq-choices-answered .tq-choice-wrong {
+  background: #fff0ef;
+  box-shadow: inset 0 0 0 2px #ffa8a8;
+}
+.tq-choices-answered .tq-choice-dim {
+  background: transparent;
+  opacity: 0.4;
+}
+/* Theory quiz: the term is the question, its meanings the choices. */
+.tq-ask {
+  margin: -6px 0 0;
+  text-align: center;
+  color: #6b7390;
+  font: 600 16px 'IBM Plex Sans', sans-serif;
+}
+.tq-choice {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+/* "How did you hear about us?", asked once on the home page (HeardCard.jsx). */
+.heard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 18px -12px rgba(20, 30, 70, 0.35);
+  font: 500 15px 'IBM Plex Sans', sans-serif;
+  color: #1f2a3c;
+}
+.heard-card b {
+  font: 700 17px 'Fredoka', ui-rounded, system-ui, sans-serif;
+}
+.heard-row {
+  display: flex;
+  gap: 8px;
+}
+.heard-select,
+.heard-other {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid #dfe5ee;
+  border-radius: 12px;
+  background: #f8faff;
+  font: inherit;
+  color: inherit;
+}
+.heard-save {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  background: #3b6fef;
+  color: #fff;
+  font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
+.heard-save:disabled {
+  opacity: 0.45;
+}
+.heard-later {
+  align-self: flex-start;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #6b7390;
+  font: 600 13px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+}
+.heard-card-thanks {
+  align-items: center;
+  color: #2b8a3e;
+  font-weight: 700;
+}
+
+/* Home page tool tiles: bigger icons and labels, easy to read and tap. */
+.home-fit .home-tiles:not(.home-more) .home-tile,
+.home-tiles:not(.home-more) .home-tile {
+  min-height: 96px;
+  gap: 6px;
+  padding: 12px 2px 10px;
+  justify-content: center;
+  flex-direction: column;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-icon,
+.home-tiles:not(.home-more) .home-tile-icon {
+  font-size: 34px;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-title,
+.home-tiles:not(.home-more) .home-tile-title {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.home-fit .home-tiles:not(.home-more) {
+  grid-template-rows: repeat(2, minmax(96px, auto));
+}
+
+/* Players & colors: which keys Single notes plays, in the keys' colors
+   (left-out ones grey). */
+.ns-letter-picks.sn-key-picks {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.sn-key-picks .ns-letter-pick-on {
+  border-color: currentColor;
+}
+.sn-key-picks .ns-letter-pick:not(.ns-letter-pick-on) {
+  background: #f1f3f8;
+  color: #a6abbf;
+  border-color: #e4e7f0;
+}
+.sn-key-picks sup {
+  font-size: 0.6em;
+  margin-left: 1px;
+}
+
+/* Scales: Going up / Going down, over the keyboard. */
+.scales-dirs {
+  margin: 4px 0 2px;
+}

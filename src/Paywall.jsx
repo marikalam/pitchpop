@@ -4,8 +4,6 @@ import {
   TERMS_URL,
   buyPlan,
   freeForever,
-  freeForeverWithoutHawaii,
-  freeInHawaii,
   hasPlan,
   planErrorMessage,
   planOptions,
@@ -87,7 +85,6 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
   const [options, setOptions] = useState(null); // the plans, once loaded
   const owned = hasPlan(user);
   const forever = freeForever(user);
-  const hawaiiOnly = forever && freeInHawaii() && !freeForeverWithoutHawaii(user);
   const plan = savedPlan();
 
   async function run(task) {
@@ -174,7 +171,7 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
         <p className="paywall-sub">
           {forever ? (
             <>
-              {hawaiiOnly ? "Free for families in Hawaii. Aloha!" : "Thank you for being here from the start."} <Icon name="heart" />
+              "Thank you for being here from the start." <Icon name="heart" />
             </>
           ) : owned ? (
             plan.lifetime ? (

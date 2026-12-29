@@ -852,13 +852,12 @@ export default function App() {
   // Note twins' two notes ('E4', 'F4'), set when it opens.
   const [noteTwinPair, setNoteTwinPair] = useState(null);
   // A color this player hasn't met yet (just added in Players & colors):
-  // on the home page, it's introduced chord first (NewColor.jsx).
+  // introduced chord first (NewColor.jsx) when they start Pitch Practice,
+  // not before.
   const [newColorName, setNewColorName] = useState(null);
-  const colorKey = profileColorNames.join(',');
   useEffect(() => {
-    setNewColorName(view === 'home' && cloudUser ? newColorFor(profile, profileColorNames) : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, profile, colorKey, cloudUser]);
+    setNewColorName(null);
+  }, [view, profile]);
   // Swipe back / the browser's back button go to the previous screen.
   useScreenHistory(view, setView);
   const [preExploreView, setPreExploreView] = useState('home');
@@ -1303,8 +1302,14 @@ export default function App() {
     setRoundFocus(round.focus);
   }
 
-  function startPlay() {
+  function startPlay(skipNewColor = false) {
     prewarmVoices();
+    // A new color first, before the round (Pitch Practice only).
+    const fresh = !skipNewColor && cloudUser && !inTinyTots(profile) && view === 'home' ? newColorFor(profile, profileColorNames) : null;
+    if (fresh) {
+      setNewColorName(fresh);
+      return;
+    }
     // Tiny Tots players get big colors to tap instead of the game.
     if (inTinyTots(profile)) {
       openTool('tinytots');
@@ -1466,7 +1471,7 @@ export default function App() {
       // Part 2: Twin practice with this week's most mixed-up pair, right
       // away (when there is one). The results come after it.
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
-      const pair = worst && [worst.name, worst.partner].map((n) => COLORS.find((c) => c.name === n));
+      const pair = worst && [worst.name, worst.partner, worst.third].filter(Boolean).map((n) => COLORS.find((c) => c.name === n));
       if (pair && pair.every(Boolean)) {
         setTwinPair(pair);
         setView('play-twins');
@@ -1659,7 +1664,7 @@ export default function App() {
     const { pair } = noteWeek(profile);
     if (!pair) return openTool('singlenotes');
     prewarmVoices();
-    setNoteTwinPair([pair.a, pair.b]);
+    setNoteTwinPair([pair.a, pair.b, pair.c].filter(Boolean));
     openTool('notetwins');
   }
 
@@ -1675,7 +1680,7 @@ export default function App() {
     if (id === 'note-twins') return openNoteTwins();
     if (id === 'twins') {
       const { worst } = weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames);
-      const pair = worst && [worst.name, worst.partner].map((n) => COLORS.find((c) => c.name === n));
+      const pair = worst && [worst.name, worst.partner, worst.third].filter(Boolean).map((n) => COLORS.find((c) => c.name === n));
       if (!pair || pair.some((c) => !c)) return startPlay();
       prewarmVoices();
       setTwinPair(pair);
@@ -2473,7 +2478,7 @@ export default function App() {
                     <span className="home-practice-icon" aria-hidden="true">
                       <Icon name="phone" />
                     </span>
-                    Practicing on another phone
+                    {t('On another phone')}
                   </button>
                 ) : !['running', 'paused'].includes(readPracticeTimer().status) && (
                   <button
@@ -2524,15 +2529,18 @@ export default function App() {
                 onDone={() => {
                   newSound();
                   markColorMet(profile, newColorName);
-                  setNewColorName(newColorFor(profile, profileColorNames));
+                  setNewColorName(null);
+                  startPlay(true);
                 }}
                 onLater={() => {
                   newSound();
                   putOffNewColor(profile, newColorName);
-                  setNewColorName(newColorFor(profile, profileColorNames));
+                  setNewColorName(null);
+                  startPlay(true);
                 }}
               />
             )}
+
 
             {/* A short list for today, made from this player's history. */}
             <TodayPlan
@@ -2936,7 +2944,7 @@ export default function App() {
                     <button className="pill-btn-secondary" onClick={() => openTool('progress')}>
                       <Icon name="chart" /> Progress
                     </button>
-                    <button className="pill-btn-secondary" onClick={startPlay}>
+                    <button className="pill-btn-secondary" onClick={() => startPlay()}>
                       Play again
                     </button>
                   </div>

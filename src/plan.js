@@ -1,7 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { loadMyGifts, loadMyPitchPopPlan, verifyPitchPopPurchase } from './cloud.js';
-import { isHawaii, phoneArea } from './area.js';
 
 // PitchPop Family: the paid plan, sold in the iPhone app straight through
 // Apple (StoreKit 2, the same way MathPop sells Plus; no RevenueCat): a
@@ -98,20 +97,14 @@ export function savedPlan() {
   }
 }
 
-// Families in Hawaii (the phone set to Hawaii time) get everything free:
-// for the students of a music studio there.
-export function freeInHawaii() {
-  if (tryingPayments()) return false;
-  return isHawaii(phoneArea().timeZone);
-}
-
-// Has PitchPop Family because they had PitchPop before it was paid, or
-// play from Hawaii.
+// Has PitchPop Family because they had PitchPop before it was paid.
+// (Families who heard about it from a teacher or school get it as a gift,
+// on the server: supabase gift_teacher_school.)
 export function freeForever(user) {
   if (!plansOn() || tryingPayments()) return false;
-  return freeForeverWithoutHawaii(user) || freeInHawaii();
+  return freeForeverBefore(user);
 }
-export function freeForeverWithoutHawaii(user) {
+export function freeForeverBefore(user) {
   if (!plansOn() || tryingPayments()) return false;
   return phoneGrandfathered() || accountGrandfathered(user);
 }

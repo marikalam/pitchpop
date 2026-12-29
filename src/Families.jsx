@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadFamilyAccounts, ownerRpc, setPlusGift } from './cloud.js';
 import { isHawaii, placeName } from './area.js';
 import FamilyTimeline from './FamilyTimeline.jsx';
+import { startViewAs } from './viewAs.js';
 import './families.css';
 
 // For the owner, on the Stats page of both apps (the same file in PitchPop
@@ -255,6 +256,10 @@ export default function Families({ app, stepName }) {
               </button>
               {isOpen && (
                 <div className="fam-details">
+                  {/* See the app the way this family does (nothing saved). */}
+                  <button type="button" className="fam-view-as" onClick={() => startViewAs(r.a)}>
+                    View the app as this family
+                  </button>
                   {/* Give it free, or take a gift back; not for families who
                       already have it (paying or founders). */}
                   {(() => {
@@ -278,7 +283,7 @@ export default function Families({ app, stepName }) {
                           <b>Phone:</b> {phone || 'not known yet (older app version)'}
                         </span>
                         <span>
-                          <b>Heard about us:</b> {r.a.heard || 'not asked (signed up before the question)'}
+                          <b>Heard about us:</b> {r.a.heard || 'not answered'}
                         </span>
                       </p>
                     );

@@ -5,7 +5,18 @@ import { deleteAccount, requestPasswordReset, signIn, signOut, signUp, updatePas
 import { firstDay, streakFor } from './streak.js';
 import { LEARNING_ORDER, READY_PCT, READY_ROUNDS } from './progress.js';
 import { setTypesNotes, typesNotes } from './typeNotes.js';
-import { inSingleNotes, inTinyTots, setSingleNotes, setSingleNotesStyle, setTinyTots } from './tinyTots.js';
+import {
+  inSingleNotes,
+  inTinyTots,
+  setSingleNotes,
+  setSingleNotesKeys,
+  setSingleNotesStyle,
+  setTinyTots,
+  singleNotesKeys,
+  SINGLE_NOTE_KEYS,
+} from './tinyTots.js';
+// Single notes' eight white keys, middle C up to high C.
+const SN_KEY_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
 import { takeExpiredEmailLink } from './appLink.js';
 import {
   CLEF_MODES,
@@ -239,6 +250,20 @@ export function PlayerSettingsCard({
     </div>
   );
 
+  // Which keys Single notes plays for this player (at least two stay on).
+  const [snKeys, setSnKeys] = useState(() => singleNotesKeys(profile.id));
+  function toggleSnKey(k) {
+    const on = snKeys.includes(k);
+    if (on && snKeys.length <= 2) return;
+    const next = [...Array(SINGLE_NOTE_KEYS).keys()].filter((i) => (i === k ? !on : snKeys.includes(i)));
+    setSnKeys(next);
+    setSingleNotesKeys(profile.id, next);
+  }
+  const snKeysText =
+    snKeys.length === SINGLE_NOTE_KEYS
+      ? 'All 8 notes, middle C to high C. Tap a note to leave it out.'
+      : `Only ${snKeys.map((k) => (k === 0 ? 'middle C' : k === 7 ? 'high C' : SN_KEY_NAMES[k])).join(', ')}`;
+
   // NoteSpeller's letters for this player (at least two stay on).
   function toggleReadLetter(letter) {
     const on = readLetters.includes(letter);
@@ -338,6 +363,29 @@ export function PlayerSettingsCard({
               </button>
             ))}
           </div>
+          {/* Single notes: which keys this player hears. */}
+          {level === 'parts' && (
+            <>
+              <div className="ps-row">
+                <span className="ps-label">Single notes</span>
+                <div className="ns-letter-picks sn-key-picks" role="group" aria-label="Single notes">
+                  {SN_KEY_NAMES.map((l, k) => (
+                    <button
+                      key={k}
+                      aria-pressed={snKeys.includes(k)}
+                      aria-label={k === 0 ? 'middle C' : k === 7 ? 'high C' : l}
+                      className={`ns-letter-pick ns-key-${l}${snKeys.includes(k) ? ' ns-letter-pick-on' : ''}`}
+                      onClick={() => toggleSnKey(k)}
+                    >
+                      {l}
+                      {k === 7 && <sup>↑</sup>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="ps-hint ps-hint-indent">{snKeysText}</p>
+            </>
+          )}
           {/* With chord colors, or with Single Notes as Part 2. */}
           {level !== 'tots' && (
             <label className="ps-switch-row">
@@ -569,7 +617,7 @@ export function SyncStatus({ user, onOpenAccount }) {
 }
 
 // Choices for "How did you hear about us?" on sign-up.
-const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'TikTok', 'Facebook', 'YouTube', 'Google search', 'Other'];
+const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'Google search', 'Other'];
 
 export function AccountScreen({
   user,
@@ -589,7 +637,7 @@ export function AccountScreen({
   // account, so the owner can see who each family is).
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  // Optional "How did you hear about us?" (kept on the account, for the
+  // "How did you hear about us?" (asked at sign-up; (kept on the account, for the
   // owner's Families list).
   const [heard, setHeard] = useState('');
   const [heardOther, setHeardOther] = useState('');
@@ -610,6 +658,10 @@ export function AccountScreen({
     setNotice('');
     if (mode === 'sign-up' && (!firstName.trim() || !lastName.trim())) {
       setError('Please enter your first and last name.');
+      return;
+    }
+    if (mode === 'sign-up' && (!heard || (heard === 'Other' && !heardOther.trim()))) {
+      setError(heard ? 'Please say where you heard about us.' : 'Please choose how you heard about us.');
       return;
     }
     if (mode === 'sign-up' && password !== confirmPassword) {
@@ -869,7 +921,7 @@ export function AccountScreen({
           )}
           {mode === 'sign-up' && (
             <label className="auth-field">
-              <span>How did you hear about us? (optional)</span>
+              <span>How did you hear about us?</span>
               <select className="auth-select" value={heard} onChange={(e) => setHeard(e.target.value)}>
                 <option value="">Choose one</option>
                 {HEARD.map((h) => (

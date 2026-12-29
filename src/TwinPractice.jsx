@@ -8,7 +8,7 @@ import Rainbow from "./Rainbow.jsx";
 import { SpeakerIcon } from "./icons.jsx";
 
 // Twin practice (Today's practice): the two colors this player mixes up
-// most this week (progress.js), on their own. Many mix-ups are "twins":
+// most this week, and a third (the one mixed up with them next most) (progress.js), on their own. Many mix-ups are "twins":
 // the same chord shape one step apart (Black A-C-F and Blue B-D-G), so
 // only the pitch tells them apart.
 //  1. Listen: the two chords play back to back, three times each, each
@@ -30,12 +30,14 @@ const LISTEN_TIMES = 3;
 
 const cap = (n) => colorLabel(n);
 
-// The next chord: either one, but never three of the same in a row.
-function nextName(history, a, b) {
+// The next chord: any of them, but never three of the same in a row.
+function nextName(history, names) {
   const [x, y] = history.slice(-2);
-  if (x && x === y) return x === a ? b : a;
-  return Math.random() < 0.5 ? a : b;
+  const pool = x && x === y ? names.filter((n) => n !== x) : names;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
+// "Black, Blue or Green".
+const orList = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0] || '');
 
 // pair: the two color objects ({ name, hex, text, notes }).
 export default function TwinPractice({
@@ -54,24 +56,26 @@ export default function TwinPractice({
     ([one, two]) =>
       pair.some((c) => c.name === one) && pair.some((c) => c.name === two),
   );
-  const [a, b] = twin ? twin.map((n) => pair.find((c) => c.name === n)) : pair;
+  // The twins first (in their order), then the third color, if any.
+  const items = twin ? [...twin.map((n) => pair.find((c) => c.name === n)), ...pair.filter((c) => !twin.includes(c.name))] : pair;
+  const [a, b] = items;
+  const names = items.map((c) => c.name);
   const [stage, setStage] = useState("meet"); // meet | play | done
   const [lit, setLit] = useState(null); // the card lit while its chord plays
   const [listening, setListening] = useState(false);
-  const [history, setHistory] = useState(() => [nextName([], a.name, b.name)]);
+  const [history, setHistory] = useState(() => [nextName([], names)]);
   const [answered, setAnswered] = useState(null); // { name, correct }
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const index = history.length - 1;
-  const color = history[index] === a.name ? a : b;
-  const other = color === a ? b : a;
+  const color = items.find((c) => c.name === history[index]) || a;
   const finished = useRef(false);
   const won = streak >= GOAL;
 
   useEffect(() => {
     prewarmVoices();
-    [a, b].forEach((c) => engine.getChordBuffer(c.notes));
+    items.forEach((c) => engine.getChordBuffer(c.notes));
     return () => newSound();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -85,13 +89,13 @@ export default function TwinPractice({
     later(() => setLit(null), CHORD_MS);
   }
 
-  // 1. Back to back: A, B, A, B, A, B, each card lit as it plays.
+  // 1. One after another: A, B, (C,) A, B, ..., each card lit as it
+  // plays (three times each with two, twice each with three).
   function listenBoth() {
     const id = newSound();
     setListening(true);
-    const order = Array.from({ length: LISTEN_TIMES * 2 }, (_, i) =>
-      i % 2 ? b : a,
-    );
+    const times = items.length > 2 ? 2 : LISTEN_TIMES;
+    const order = Array.from({ length: times * items.length }, (_, i) => items[i % items.length]);
     order.forEach((c, i) =>
       later(
         () => {
@@ -137,6 +141,8 @@ export default function TwinPractice({
   function answer(name) {
     if (answered) return;
     const correct = name === color.name;
+    // A miss plays the right one, then the one tapped, to hear the difference.
+    const other = items.find((c) => c.name === name) || b;
     setAnswered({ name, correct });
     const id = newSound();
     const at = index;
@@ -186,16 +192,16 @@ export default function TwinPractice({
           : "Great work! Try again tomorrow.",
       );
       onComplete?.(correctCount, history.length);
-      onFinish?.({ correct: correctCount, total: history.length, best, won, pair: [a.name, b.name] });
+      onFinish?.({ correct: correctCount, total: history.length, best, won, pair: names });
       return;
     }
-    setHistory((h) => [...h, nextName(h, a.name, b.name)]);
+    setHistory((h) => [...h, nextName(h, names)]);
     setAnswered(null);
   }
 
   function restart() {
     finished.current = false;
-    setHistory([nextName([], a.name, b.name)]);
+    setHistory([nextName([], names)]);
     setAnswered(null);
     setStreak(0);
     setBest(0);
@@ -238,23 +244,24 @@ export default function TwinPractice({
       <div className="ns-screen sn-screen twin-screen">
         <span className="sn-part">{part ? `${t(part)} · ${t("Twin practice")}` : t("Twin practice")}</span>
         <h2 className="screen-title ns-title">
-          {cap(a.name)} or {cap(b.name)}?
+          {orList(names.map(cap))}?
         </h2>
         <p className="screen-sub twin-sub">
           {listening
-            ? t("Listen to both, one after the other…")
-            : t("These two get mixed up most this week. Tap each one to hear it again.")}
+            ? items.length > 2 ? t("Listen to each one, one after the other…") : t("Listen to both, one after the other…")
+            : items.length > 2
+              ? t("These get mixed up most this week. Tap each one to hear it again.")
+              : t("These two get mixed up most this week. Tap each one to hear it again.")}
         </p>
-        <div className="sn-colors sn-colors-2 twin-meet">
-          {button(a, () => hear(a))}
-          {button(b, () => hear(b))}
+        <div className={`sn-colors sn-colors-${items.length} twin-meet`}>
+          {items.map((c) => button(c, () => hear(c)))}
         </div>
         <button
           className="pill-btn-secondary pill-btn-full twin-again"
           onClick={listenBoth}
           disabled={listening}
         >
-          <Icon name="speaker" /> {t("Hear both again")}
+          <Icon name="speaker" /> {items.length > 2 ? t("Hear them all again") : t("Hear both again")}
         </button>
         <button
           className="pill-btn-primary pill-btn-full twin-start"
@@ -282,8 +289,8 @@ export default function TwinPractice({
         </h2>
         <p className="screen-sub">
           {won
-            ? t("{a} and {b}: {right} of {total} right.", { a: cap(a.name), b: cap(b.name), right: correctCount, total: history.length })
-            : t("Best: {best} in a row. {a} and {b} again tomorrow!", { best, a: cap(a.name), b: cap(b.name) })}
+            ? t("{a} and {b}: {right} of {total} right.", { a: names.slice(0, -1).map(cap).join(', '), b: cap(names[names.length - 1]), right: correctCount, total: history.length })
+            : t("Best: {best} in a row. {a} and {b} again tomorrow!", { best, a: names.slice(0, -1).map(cap).join(', '), b: cap(names[names.length - 1]) })}
         </p>
         {(stickerSlot || ((then) => then))(
           <button className="pill-btn-primary" onClick={restart}>
@@ -330,11 +337,11 @@ export default function TwinPractice({
               ? won
                 ? t("{n} in a row! That's {color}.", { n: GOAL, color: cap(color.name) })
                 : t("Yes! That's {name}.", { name: cap(color.name) })
-              : t("That's {right}. Now hear {other}…", { right: cap(color.name), other: cap(other.name) })
+              : t("That's {right}. Now hear {other}…", { right: cap(color.name), other: cap(answered.name) })
             : t("Listen, count 1, 2, then pick")}
         </p>
-        <div className="sn-colors sn-colors-2">
-          {[a, b].map((c) => {
+        <div className={`sn-colors sn-colors-${items.length}`}>
+          {items.map((c) => {
             const right = answered && c.name === color.name;
             const wrong =
               answered && !answered.correct && c.name === answered.name;

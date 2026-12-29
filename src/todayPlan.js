@@ -5,6 +5,7 @@ import { practiceStats } from './practiceLog.js';
 import { earnSticker } from './stickerStore.js';
 import { colorLabel, noteText, screenLanguage, t } from './i18n.js';
 import { noteWeek } from './noteStats.js';
+import { singleNotesKeys } from './tinyTots.js';
 // A Single Notes key for people: 'E4' -> E, 'C4' -> middle C, 'C5' -> high C.
 export function keyLabel(key) {
   if (key === 'C4') return t('middle C');
@@ -121,7 +122,7 @@ export function todayPlan({
       items.push({
         id: 'twins',
         icon: 'target',
-        title: t('Twin practice: {a} or {b}?', { a: cap(worst.name), b: cap(worst.partner) }),
+        title: t('Twin practice: {a} or {b}?', { a: [worst.name, worst.partner, worst.third].filter(Boolean).slice(0, -1).map(cap).join(', '), b: cap(worst.third || worst.partner) }),
         sub:
           screenLanguage() === 'ja'
             ? t('Mixed up {n} times this week · get 10 in a row, just these two', { n: worst.misses })
@@ -137,7 +138,13 @@ export function todayPlan({
         id: 'single-notes',
         icon: 'keys',
         title: t('Single Notes'),
-        sub: t('{count} of {target} today · 20 single notes, middle C to high C', { count: notesToday, target: PITCH_ROUNDS_A_DAY }),
+        sub: (() => {
+          // All eight keys, or only the ones picked in Players & colors.
+          const keys = singleNotesKeys(playerId);
+          if (keys.length === 8) return t('{count} of {target} today · 20 single notes, middle C to high C', { count: notesToday, target: PITCH_ROUNDS_A_DAY });
+          const names = keys.map((k) => (k === 0 ? t('middle C') : k === 7 ? t('high C') : noteText(['C', 'D', 'E', 'F', 'G', 'A', 'B'][k])));
+          return t('{count} of {target} today · 20 single notes: {notes}', { count: notesToday, target: PITCH_ROUNDS_A_DAY, notes: list(names) });
+        })(),
         count: notesToday,
         target: PITCH_ROUNDS_A_DAY,
         done: notesToday >= PITCH_ROUNDS_A_DAY,
@@ -148,7 +155,7 @@ export function todayPlan({
         items.push({
           id: 'note-twins',
           icon: 'target',
-          title: t('Note twins: {a} or {b}?', { a: keyLabel(pair.a), b: keyLabel(pair.b) }),
+          title: t('Note twins: {a} or {b}?', { a: [pair.a, pair.b, pair.c].filter(Boolean).slice(0, -1).map(keyLabel).join(', '), b: keyLabel(pair.c || pair.b) }),
           sub: t('Mixed up {n} times this week · get 10 in a row', { n: pair.count }),
           done: timesToday(doneToday, 'note-twins') >= 1,
         });

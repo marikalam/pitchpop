@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { noteText, t } from './i18n.js';
+import { keyText } from './noteNames.js';
 import { playWrongBuzz } from './piano.js';
 import { newSound } from './soundBus.js';
 import { buildNoteQueue, lettersFor, readingClef, readingLetters, readingLevel } from './noteReading.js';
@@ -18,12 +19,37 @@ const TOTAL = 30;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // Each letter's color: PitchPop's soft rainbow.
 const NEON = { C: '#f0634f', D: '#f3a43b', E: '#e8b923', F: '#4cb86b', G: '#29b6d8', A: '#4c7cf0', B: '#9b6cf0' };
-// How long a note takes to reach the line, and how often a new one comes.
-const SPEEDS = [
-  { id: 'chill', label: 'Chill', fall: 5200, every: 2700 },
-  { id: 'rock', label: 'Rock', fall: 4200, every: 2100 },
-  { id: 'shred', label: 'Shred', fall: 3300, every: 1600 },
-];
+// The speed follows the player: each one has a Note Rush level (0 to
+// MAX_SPEED, kept with the family account), first worked out from their
+// note-reading level and best score. A song played well moves it up one, a
+// hard one moves it back down. Within a song the notes also speed up a
+// little toward the end. fall: how long a note takes to reach the line;
+// every: how often a new one comes.
+const MAX_SPEED = 10;
+const SPEED_KEY = 'pitchpop-noterush-speed-v1';
+const RAMP = 0.15; // the last note of a song comes this much faster than the first
+function speedFor(level) {
+  return { fall: 5600 - level * 250, every: 2900 - level * 130 };
+}
+function loadSpeed(playerId, readingLevel, best) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SPEED_KEY))?.[playerId];
+    if (Number.isFinite(saved)) return Math.max(0, Math.min(MAX_SPEED, saved));
+  } catch {
+    /* ignore */
+  }
+  const fromReading = { easy: 0, medium: 1, hard: 3 }[readingLevel] ?? 1;
+  const fromBest = best >= 2500 ? 2 : best >= 1500 ? 1 : 0;
+  return Math.min(MAX_SPEED, fromReading + fromBest);
+}
+function saveSpeed(playerId, level) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SPEED_KEY)) || {};
+    localStorage.setItem(SPEED_KEY, JSON.stringify({ ...all, [playerId]: level }));
+  } catch {
+    /* ignore */
+  }
+}
 const PERFECT_FROM = 0.7; // how far down the highway a tap counts as Perfect
 const BEST_KEY = 'pitchpop-noterush-best-v1';
 
@@ -53,7 +79,9 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
   }));
   const offered = lettersFor(settings.clef, settings.level, settings.letters);
   const [stage, setStage] = useState('start'); // start | play | done
-  const [speed, setSpeed] = useState(SPEEDS[0]);
+  const [best, setBest] = useState(() => loadBest(playerId));
+  const [speedLevel, setSpeedLevel] = useState(() => loadSpeed(playerId, settings.level, loadBest(playerId)));
+  const [levelChange, setLevelChange] = useState(0); // +1 / -1 after a song
   const [now, setNow] = useState(0);
   const [notes, setNotes] = useState([]); // { id, note, born }
   const [score, setScore] = useState(0);
@@ -64,18 +92,17 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
   const [flash, setFlash] = useState(null); // { text, kind, n }
   const [bursts, setBursts] = useState([]); // { id, letter }
   const [pressed, setPressed] = useState(null);
-  const [best, setBest] = useState(() => loadBest(playerId));
   const [newBest, setNewBest] = useState(false);
   const [failed, setFailed] = useState(false);
   const game = useRef(null);
 
   // Notes' pitches ready ahead of time.
-  function start(sp = speed) {
+  function start() {
     const queue = buildNoteQueue(settings.clef, TOTAL, settings.level, settings.letters);
     queue.forEach((n) => engine.getPitchBuffer?.(n.letter, n.octave));
     const t0 = performance.now();
-    game.current = { queue, spawned: 0, nextAt: t0 + 600, resolved: 0, id: 0, paused: null, notes: [], score: 0, combo: 0, hits: 0, power: 70 };
-    setSpeed(sp);
+    game.current = { speed: speedFor(speedLevel), queue, spawned: 0, nextAt: t0 + 600, resolved: 0, id: 0, paused: null, notes: [], score: 0, combo: 0, hits: 0, power: 70 };
+    setLevelChange(0);
     setNotes([]);
     setScore(0);
     setCombo(0);
@@ -101,6 +128,15 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       setBest(g.score);
       saveBest(playerId, g.score);
     }
+    // Next time's speed: up after a strong song, down after a hard one.
+    const pct = g.hits / TOTAL;
+    const change = !didFail && pct >= 0.85 ? 1 : didFail || pct < 0.6 ? -1 : 0;
+    const next = Math.max(0, Math.min(MAX_SPEED, speedLevel + change));
+    if (next !== speedLevel) {
+      setSpeedLevel(next);
+      saveSpeed(playerId, next);
+    }
+    setLevelChange(next - speedLevel);
     if (!didFail) onComplete?.(g.hits, TOTAL);
   }
 
@@ -117,13 +153,15 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       if (g.spawned < TOTAL && time >= g.nextAt) {
         const note = g.queue[g.spawned];
         g.spawned += 1;
-        g.nextAt = time + speed.every;
+        // A little faster as the song goes on.
+        const quicker = 1 - (RAMP * (g.spawned - 1)) / (TOTAL - 1);
+        g.nextAt = time + g.speed.every * quicker;
         g.id += 1;
-        g.notes = [...g.notes, { id: g.id, note, born: time }];
+        g.notes = [...g.notes, { id: g.id, note, born: time, fall: g.speed.fall * quicker }];
       }
-      const late = g.notes.filter((n) => time - n.born >= speed.fall);
+      const late = g.notes.filter((n) => time - n.born >= n.fall);
       if (late.length) {
-        g.notes = g.notes.filter((n) => time - n.born < speed.fall);
+        g.notes = g.notes.filter((n) => time - n.born < n.fall);
         late.forEach(() => missed());
       }
       setNotes(g.notes);
@@ -135,7 +173,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, speed]);
+  }, [stage]);
 
   // Leaving the app pauses the song.
   useEffect(() => {
@@ -185,7 +223,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     // The note nearest the line.
     const target = g.notes[0];
     if (!target) return;
-    const progress = (performance.now() - target.born) / speed.fall;
+    const progress = (performance.now() - target.born) / target.fall;
     g.notes = g.notes.slice(1);
     setNotes(g.notes);
     g.resolved += 1;
@@ -222,20 +260,6 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
           <Melo size={110} mood="cheer" wear={{ hat: 'headphones', glasses: 'sun' }} />
         </div>
         <p className="rush-how">{t('Notes slide down the rainbow road. Tap their letter before they reach the line!')}</p>
-        <div className="rush-speeds" role="radiogroup" aria-label={t('Speed')}>
-          {SPEEDS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={speed.id === s.id}
-              className={`rush-speed${speed.id === s.id ? ' rush-speed-on' : ''}`}
-              onClick={() => setSpeed(s)}
-            >
-              {t(s.label)}
-            </button>
-          ))}
-        </div>
         <button type="button" className="rush-go" onClick={() => start()}>
           {t('Start')}
         </button>
@@ -259,6 +283,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
         </div>
         <div className="rush-score-big">{score}</div>
         <p className="rush-best">{newBest ? t('New best!') : t('Best: {best}', { best })}</p>
+        {levelChange > 0 && <p className="rush-level-up">{t('Next song goes a little faster!')}</p>}
         <div className="rush-stats">
           <span>
             <b>{hits}</b>/{TOTAL} {t('notes')}
@@ -278,9 +303,6 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
             </button>,
           )
         )}
-        <button type="button" className="rush-change" onClick={() => setStage('start')}>
-          {t('Change speed')}
-        </button>
       </div>
     );
   }
@@ -322,7 +344,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
         </div>
         <div className="rush-line" aria-hidden="true" />
         {notes.map((n) => {
-          const p = Math.min(1, Math.max(0, (now - n.born) / speed.fall));
+          const p = Math.min(1, Math.max(0, (now - n.born) / n.fall));
           return (
             <div
               key={n.id}
@@ -342,15 +364,16 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
           <span key={b.id} className="rush-burst" style={{ '--c': NEON[b.letter] }} aria-hidden="true" />
         ))}
       </div>
-      <div className="rush-buttons">
+      {/* A piano octave, C to B, like the Single notes test: tap the
+          note's key. The black keys are only for looks. */}
+      <div className="tn-piano rush-piano">
         {LETTERS.map((l) => {
           const on = offered.includes(l);
           return (
             <button
               key={l}
               type="button"
-              className={`rush-btn${pressed === l ? ' rush-btn-down' : ''}`}
-              style={{ '--c': NEON[l] }}
+              className={`tn-key ns-key-${l} rush-key${pressed === l ? ' rush-key-down' : ''}${on ? '' : ' rush-key-off'}`}
               disabled={!on}
               onPointerDown={(e) => {
                 e.preventDefault();
@@ -358,10 +381,15 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
               }}
               aria-label={l}
             >
-              {l}
+              <span className="tn-key-letter">{keyText(l)}</span>
             </button>
           );
         })}
+        {LETTERS.map((l, i) =>
+          ['C', 'D', 'F', 'G', 'A'].includes(l) ? (
+            <span key={`${l}#`} className="tn-black ns-black" style={{ '--k': i + 1 }} aria-hidden="true" />
+          ) : null,
+        )}
       </div>
     </div>
   );

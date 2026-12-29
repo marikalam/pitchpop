@@ -9,6 +9,7 @@ import Icon from './Icon.jsx';
 import Rainbow from './Rainbow.jsx';
 import { SpeakerIcon } from './icons.jsx';
 import { recordNote } from './noteStats.js';
+import { singleNotesKeys } from './tinyTots.js';
 
 // Single notes: the level after the white-key chord colors (set per player
 // in Players & colors), as Part 2 of Pitch Practice: after the usual round
@@ -49,7 +50,7 @@ const shuffle = (list) => {
 // 20 questions: single white keys (never the same twice in a row), and
 // with black-key colors to practice, some of their chords mixed in (6 for
 // one color, 8 for more).
-function buildQueue(chordColors, total = SESSION_ROUNDS) {
+function buildQueue(chordColors, total = SESSION_ROUNDS, allowed = [...KEYS.keys()]) {
   const chords = chordColors.length ? Math.min(chordColors.length === 1 ? 6 : 8, Math.floor(total / 2)) : 0;
   const chordItems = Array.from({ length: chords }, (_, i) => ({
     type: 'chord',
@@ -57,7 +58,7 @@ function buildQueue(chordColors, total = SESSION_ROUNDS) {
   }));
   const notes = [];
   while (notes.length < total - chords) {
-    const k = Math.floor(Math.random() * KEYS.length);
+    const k = allowed[Math.floor(Math.random() * allowed.length)];
     if (k !== notes[notes.length - 1]?.k) notes.push({ type: 'note', k });
   }
   // Chords go in at random places among the notes.
@@ -98,7 +99,14 @@ export default function SingleNotes({
       return null;
     }
   });
-  const [queue, setQueue] = useState(() => saved?.queue || buildQueue(chordColors, rounds));
+  // The keys this player hears (Players & colors; all eight unless some
+  // were picked). A round saved with other keys starts again.
+  const [allowed] = useState(() => (playerId ? singleNotesKeys(playerId) : [...KEYS.keys()]));
+  const [queue, setQueue] = useState(() =>
+    saved?.queue && saved.queue.every((q) => q.type !== 'note' || allowed.includes(q.k))
+      ? saved.queue
+      : buildQueue(chordColors, rounds, allowed),
+  );
   // The first question not answered yet.
   const [roundIndex, setRoundIndex] = useState(() =>
     saved ? Math.min(rounds - 1, saved.roundIndex + (saved.roundIndex in (saved.outcomes || {}) ? 1 : 0)) : 0,
@@ -236,7 +244,7 @@ export default function SingleNotes({
         /* private mode */
       }
     }
-    setQueue(buildQueue(chordColors, rounds));
+    setQueue(buildQueue(chordColors, rounds, allowed));
     setRoundIndex(0);
     setAnswered(null);
     setCorrectCount(0);
@@ -287,7 +295,8 @@ export default function SingleNotes({
           {KEYS.map((k, i) => (
             <button
               key={i}
-              className={`tn-key ns-key-${k.letter}${warmKey === i ? ' ns-key-right' : ''}`}
+              className={`tn-key ns-key-${k.letter}${warmKey === i ? ' ns-key-right' : ''}${allowed.includes(i) ? '' : ' sn-key-off'}`}
+              disabled={!allowed.includes(i)}
               onClick={() => {
                 newSound();
                 setWarmKey(i);
@@ -401,9 +410,9 @@ export default function SingleNotes({
               return (
                 <button
                   key={i}
-                  className={`tn-key ns-key-${k.letter}${right ? ' ns-key-right' : ''}${wrong ? ' tn-key-wrong' : ''}`}
+                  className={`tn-key ns-key-${k.letter}${right ? ' ns-key-right' : ''}${wrong ? ' tn-key-wrong' : ''}${allowed.includes(i) ? '' : ' sn-key-off'}`}
                   onClick={() => answer(i)}
-                  disabled={!!answered}
+                  disabled={!!answered || !allowed.includes(i)}
                   aria-label={name(i)}
                 >
                   <span className="tn-key-letter">{keyText(k.letter)}</span>
@@ -433,7 +442,10 @@ export default function SingleNotes({
 const TWIN_GOAL = 10;
 const TWIN_MAX = 30;
 export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, stickerSlot }) {
-  const ks = pair.map((n) => KEYS.findIndex((k) => `${k.letter}${k.octave}` === n)).filter((i) => i >= 0);
+  const two = pair.map((n) => KEYS.findIndex((k) => `${k.letter}${k.octave}` === n)).filter((i) => i >= 0);
+  // Three to choose from: the two mixed up most, and a third (the one mixed
+  // up with them next most, else the key beside them).
+  const ks = two.length === 2 ? [...two, Math.max(...two) + 1 < KEYS.length ? Math.max(...two) + 1 : Math.min(...two) - 1].sort((x, y) => x - y) : [...two].sort((x, y) => x - y);
   const pick = (prev) => {
     // Never the same one more than three times running.
     const last = prev.slice(-3);
@@ -503,7 +515,7 @@ export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, sticke
         </div>
         <h2 className="screen-title">{won ? t('10 in a row!') : t('Good practice!')}</h2>
         <p className="screen-sub">
-          {t('{a} or {b}: best {best} in a row.', { a: name(ks[0]), b: name(ks[1]), best })}
+          {t('{a} or {b}: best {best} in a row.', { a: ks.slice(0, -1).map(name).join(', '), b: name(ks[ks.length - 1]), best })}
         </p>
         {(stickerSlot || ((then) => then))(
           <button
@@ -528,7 +540,7 @@ export function NoteTwins({ engine, pair, rainbowColors = [], onComplete, sticke
   return (
     <div className="ns-screen sn-screen">
       <span className="sn-part">{t('Note twins')}</span>
-      <h2 className="screen-title ns-title">{t('{a} or {b}?', { a: name(ks[0]), b: name(ks[1]) })}</h2>
+      <h2 className="screen-title ns-title">{t('{a} or {b}?', { a: ks.slice(0, -1).map(name).join(', '), b: name(ks[ks.length - 1]) })}</h2>
       <button
         className="rainbow-play-wrap rainbow-play-wrap-compact sn-rainbow"
         onClick={() => {
