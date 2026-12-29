@@ -39,8 +39,8 @@ function bars(ex) {
 // down (the first bar down, the last bar and the last note), each with
 // their fingers.
 const PARTS = [
-  { id: 'up', label: 'Going up' },
-  { id: 'down', label: 'Going down' },
+  { id: 'up', label: 'Going up', arrow: '↑' },
+  { id: 'down', label: 'Going down', arrow: '↓' },
 ];
 
 function parts(ex) {
@@ -315,7 +315,9 @@ export default function Hanon({ engine }) {
               className={`practice-tab${partId === p.id ? ' practice-tab-active' : ''}`}
               onClick={() => update({ part: p.id })}
             >
-              <span className="practice-tab-label">{p.label}</span>
+              <span className="practice-tab-label">
+                {p.arrow} {p.label}
+              </span>
             </button>
           ))}
         </div>
