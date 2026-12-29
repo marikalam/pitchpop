@@ -303,5 +303,20 @@ if (typeof document !== 'undefined') {
 }
 
 // Leaving the app (muteGuard.js): anything still waiting to play (the
-// notes after a color name, a voice line) is cancelled too.
-if (typeof window !== 'undefined') window.addEventListener('app-left', () => newSound());
+// notes after a color name, a voice line) is cancelled too, and the sound
+// is closed completely. A paused one can stay silent on the iPhone after
+// coming back, however often it's resumed; closed, the next sound makes a
+// new one that plays (as turning the speaker off and on does).
+if (typeof window !== 'undefined') {
+  window.addEventListener('app-left', () => {
+    newSound();
+    if (shared && !muted) {
+      try {
+        shared.close().catch(() => {});
+      } catch {
+        /* ignore */
+      }
+      shared = null;
+    }
+  });
+}
