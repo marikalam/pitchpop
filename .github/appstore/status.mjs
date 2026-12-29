@@ -28,6 +28,11 @@ console.log(`App: ${app.attributes.name}`);
 for (const v of (await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=4`)).data) {
   console.log(`Version ${v.attributes.versionString}: ${v.attributes.appStoreState}`);
 }
+const v116 = (await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=1`)).data[0];
+for (const loc of (await get(`/v1/appStoreVersions/${v116.id}/appStoreVersionLocalizations?limit=20`)).data) {
+  const d = loc.attributes.description || '';
+  console.log(`Description ${loc.attributes.locale} (version ${v116.attributes.versionString}): Terms of Use link ${/stdeula|terms of use/i.test(d) ? 'there' : 'MISSING'}`);
+}
 for (const s of (await get(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=5`)).data) {
   const items = (await get(`/v1/reviewSubmissions/${s.id}/items?limit=20`)).data;
   const kinds = items.map((i) => Object.keys(i.relationships || {}).find((k) => i.relationships[k]?.data) || '?');
