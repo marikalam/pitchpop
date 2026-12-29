@@ -160,6 +160,14 @@ export default function Scales({ engine }) {
   const key = keys[Math.min(choice.index, keys.length - 1)];
   const form = choice.mode === 'major' ? 'major' : choice.form;
   const notes = buildScale(key.tonic, FORMS[form]);
+  // Going up or going down (the buttons over the keyboard): going down
+  // starts at the top, with the fingers in reverse, and melodic minor
+  // comes back down as the natural minor.
+  const dir = choice.dir === 'down' ? 'down' : 'up';
+  const downNotes = buildScale(key.tonic, FORMS[form === 'melodic' ? 'natural' : form]).reverse();
+  const shown = dir === 'down' ? downNotes : notes;
+  const shownRh = dir === 'down' ? key.rh.split('').reverse() : key.rh.split('');
+  const shownLh = dir === 'down' ? key.lh.split('').reverse() : key.lh.split('');
   const title = `${prettyName(key.tonic)} ${choice.mode === 'major' ? 'major' : `${choice.form} minor`}`;
 
   const chordCount = choice.chords === 3 ? 3 : 5;
@@ -183,12 +191,15 @@ export default function Scales({ engine }) {
 
   // Plays the scale (up and down) or the cadence; tapping either button
   // while something plays stops it.
-  async function play(what) {
+  // `goDir` (from the Going up / Going down buttons) plays that way
+  // straight away, even if something is playing.
+  async function play(what, goDir = null) {
     if (playing) {
       const was = playing;
       stop();
-      if (was === what) return;
+      if (was === what && !goDir) return;
     }
+    const way = goDir || dir;
     newSound();
     const id = ++run.current;
     setPlaying(what);
@@ -203,17 +214,12 @@ export default function Scales({ engine }) {
     // When each step sounds (ms) and what it lights up.
     let steps;
     if (what === 'scale') {
-      // Melodic minor comes back down as the natural minor.
-      const down = buildScale(key.tonic, FORMS[form === 'melodic' ? 'natural' : form])
-        .reverse()
-        .slice(1);
-      const freqs = [...notes, ...down].map((n) => midiFreq(n.midi));
+      // The way chosen: up from the bottom, or down from the top.
+      const list = way === 'down' ? downNotes : notes;
+      const freqs = list.map((n) => midiFreq(n.midi));
       length = freqs.length * 300;
       start = () => engine.playMelody(freqs);
-      steps = [
-        ...notes.map((n, i) => ({ midi: n.midi, col: i })),
-        ...down.map((n, j) => ({ midi: n.midi, col: notes.length - 2 - j })),
-      ].map((a, i) => [i * 300, a]);
+      steps = list.map((n, i) => [i * 300, { midi: n.midi, col: i }]);
     } else {
       length = cadenceFreqs.length * CHORD_GAP_MS;
       start = () => engine.playChords(cadenceFreqs, CHORD_GAP_MS);
@@ -295,12 +301,31 @@ export default function Scales({ engine }) {
             {playing === 'scale' ? '■ Stop' : '▶\uFE0E Play'}
           </button>
         </div>
-        <Keyboard notes={notes} rh={key.rh} lh={key.lh} active={playing === 'scale' ? active?.midi : undefined} />
+        <div className="practice-tabs hanon-parts scales-dirs" role="tablist" aria-label="Going up or going down">
+          {[
+            { id: 'up', label: '↑ Going up' },
+            { id: 'down', label: '↓ Going down' },
+          ].map((d) => (
+            <button
+              key={d.id}
+              role="tab"
+              aria-selected={dir === d.id}
+              className={`practice-tab${dir === d.id ? ' practice-tab-active' : ''}`}
+              onClick={() => {
+                update({ dir: d.id });
+                play('scale', d.id);
+              }}
+            >
+              <span className="practice-tab-label">{d.label}</span>
+            </button>
+          ))}
+        </div>
+        <Keyboard notes={shown} rh={shownRh} lh={shownLh} active={playing === 'scale' ? active?.midi : undefined} />
         <table className="scales-table">
           <tbody>
             <tr>
               <th scope="row">Notes</th>
-              {notes.map((n, i) => (
+              {shown.map((n, i) => (
                 <td key={i} className={playing === 'scale' && active?.col === i ? 'hanon-now' : undefined}>
                   {n.name}
                 </td>
@@ -310,7 +335,7 @@ export default function Scales({ engine }) {
               <th scope="row" className="scales-rh">
                 Right hand
               </th>
-              {key.rh.split('').map((f, i) => (
+              {shownRh.map((f, i) => (
                 <td key={i} className={playing === 'scale' && active?.col === i ? 'hanon-now' : undefined}>
                   {f}
                 </td>
@@ -320,7 +345,7 @@ export default function Scales({ engine }) {
               <th scope="row" className="scales-lh">
                 Left hand
               </th>
-              {key.lh.split('').map((f, i) => (
+              {shownLh.map((f, i) => (
                 <td key={i} className={playing === 'scale' && active?.col === i ? 'hanon-now' : undefined}>
                   {f}
                 </td>
@@ -329,8 +354,12 @@ export default function Scales({ engine }) {
           </tbody>
         </table>
         <p className="scales-note">
-          {form === 'melodic' ? 'Going down, play the natural minor notes. ' : ''}1 = thumb. Fingers shown going up;
-          coming down, use the same fingers in reverse.
+          {form === 'melodic'
+            ? dir === 'down'
+              ? 'Going down, melodic minor uses the natural minor notes. '
+              : 'Going up, the 6th and 7th notes are raised. '
+            : ''}
+          {dir === 'down' ? 'From the top down: the same fingers as going up, in reverse. ' : ''}1 = thumb.
         </p>
       </section>
 

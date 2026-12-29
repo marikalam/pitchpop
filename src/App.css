@@ -10396,3 +10396,8 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   font-size: 0.6em;
   margin-left: 1px;
 }
+
+/* Scales: Going up / Going down, over the keyboard. */
+.scales-dirs {
+  margin: 4px 0 2px;
+}
