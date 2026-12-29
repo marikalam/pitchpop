@@ -262,6 +262,45 @@ for (let attempt = 1; ; attempt++) {
     await new Promise((r) => setTimeout(r, 30000));
   }
 }
+// PitchPop Family's plans that Apple hasn't had yet (READY_TO_SUBMIT).
+// The first time, Apple only takes them while this version is in the
+// review submission (as MathPop does), so they're added here, after the
+// version and before sending. If Apple won't take one, nothing is sent:
+// the version waits in App Store Connect.
+const plans = [];
+for (const group of (await api('GET', `/v1/apps/${app.id}/subscriptionGroups?limit=50`)).data) {
+  for (const sub of (await api('GET', `/v1/subscriptionGroups/${group.id}/subscriptions?limit=50`)).data) {
+    plans.push({ kind: 'subscription', id: sub.id, productId: sub.attributes.productId, state: sub.attributes.state });
+  }
+}
+for (const iap of (await api('GET', `/v1/apps/${app.id}/inAppPurchasesV2?limit=50`)).data) {
+  plans.push({ kind: 'inAppPurchase', id: iap.id, productId: iap.attributes.productId, state: iap.attributes.state });
+}
+for (const plan of plans) {
+  if (plan.state !== 'READY_TO_SUBMIT') {
+    console.log(`${plan.productId}: ${plan.state}`);
+    continue;
+  }
+  try {
+    if (plan.kind === 'subscription') {
+      await api('POST', '/v1/subscriptionSubmissions', {
+        type: 'subscriptionSubmissions',
+        relationships: { subscription: { data: { type: 'subscriptions', id: plan.id } } },
+      });
+    } else {
+      await api('POST', '/v1/inAppPurchaseSubmissions', {
+        type: 'inAppPurchaseSubmissions',
+        relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: plan.id } } },
+      });
+    }
+    console.log(`${plan.productId}: sent for review with this version`);
+  } catch (err) {
+    console.log(`${plan.productId} could not be added: ${String(err).slice(0, 800)}`);
+    console.log(`Not sent. Version ${VERSION} waits in App Store Connect.`);
+    process.exit(1);
+  }
+}
+
 await api('PATCH', `/v1/reviewSubmissions/${submission.id}`, {
   type: 'reviewSubmissions',
   id: submission.id,
