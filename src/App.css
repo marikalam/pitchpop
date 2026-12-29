@@ -10073,6 +10073,16 @@ body:has(.newcolor) .brand-row {
 .ft-screen span {
   color: #5a4a78;
 }
+.ft-list { max-height: 520px; }
+.ft-session { background: #fff; border-radius: 12px; }
+.ft-session-head { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 30px 9px 12px; border: 0; background: none; text-align: left; font: inherit; font-size: 14px; color: #2a2140; cursor: pointer; }
+.ft-session-head small { font-size: 12px; color: #7a6a92; }
+.ft-session-head i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: #7a6a92; }
+.ft-session-on { box-shadow: 0 0 0 2px #d9d0ff; }
+.ft-session-body { padding: 0 12px 10px; }
+.ft-session-body .ft-time-list { margin: 0 0 8px; padding: 8px 0; border-top: 1px solid #efeaf7; border-bottom: 1px solid #efeaf7; }
+.ft-session-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ft-session-items .ft-item { background: #f6f3fc; padding: 5px 9px; }
 
 /* The iPhone's status bar (clock, battery) sits over the page, which
    scrolls under it: a strip in the page's color keeps what scrolls up from

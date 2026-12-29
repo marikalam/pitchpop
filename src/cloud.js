@@ -766,6 +766,10 @@ export function loadFamilyMinutes(email, app) {
 }
 
 // For the owner: one family's timeline in one app, newest first.
+export function loadFamilyTimeLog(email, app) {
+  return ownerRpc('owner_family_time_log', { target_email: email, for_app: app });
+}
+
 export function loadFamilyTimeline(email, app) {
   return ownerRpc('owner_family_timeline', { target_email: email, for_app: app });
 }
