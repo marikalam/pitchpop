@@ -106,6 +106,9 @@ const COPYRIGHT = `© ${new Date().getFullYear()} Marika Lam`;
 await api('PATCH', `/v1/appStoreVersions/${version.id}`, { type: 'appStoreVersions', id: version.id, attributes: { copyright: COPYRIGHT } });
 console.log(`Copyright: ${COPYRIGHT}`);
 
+const TERMS_LINES =
+  'Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n' +
+  'Privacy Policy: https://marikalam.github.io/apps/pitchpop/privacy.html';
 const locs = (await api('GET', `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data;
 for (const loc of locs) {
   await api('PATCH', `/v1/appStoreVersionLocalizations/${loc.id}`, {
@@ -114,6 +117,17 @@ for (const loc of locs) {
     attributes: { whatsNew: WHATS_NEW },
   });
   console.log(`What's New set (${loc.attributes.locale})`);
+  // Apple wants the Terms of Use (EULA) linked in the description of an
+  // app with subscriptions: added at the end when it isn't there.
+  const description = loc.attributes.description || '';
+  if (description && !/stdeula/i.test(description)) {
+    await api('PATCH', `/v1/appStoreVersionLocalizations/${loc.id}`, {
+      type: 'appStoreVersionLocalizations',
+      id: loc.id,
+      attributes: { description: `${description.trimEnd()}\n\n${TERMS_LINES}` },
+    });
+    console.log(`Terms of Use link added to the description (${loc.attributes.locale})`);
+  }
 }
 
 // The App Store screenshots, when asked for (SCREENSHOTS=yes): the ones in
@@ -223,6 +237,17 @@ if (detail) {
 // Add for Review -> Submit for Review.
 if (process.env.SUBMIT === 'no') {
   console.log(`Version ${VERSION} is ready with build ${build.attributes.version} - not sent (SUBMIT=no).`);
+  process.exit(0);
+}
+
+// A submission Apple sent back (Unresolved Issues) that still holds this
+// version and its plans: fixed above, so it's simply sent again.
+const sentBack = (
+  await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES`)
+).data[0];
+if (sentBack) {
+  await api('PATCH', `/v1/reviewSubmissions/${sentBack.id}`, { type: 'reviewSubmissions', id: sentBack.id, attributes: { submitted: true } });
+  console.log(`Sent the submission Apple sent back again, with version ${VERSION} (build ${build.attributes.version}).`);
   process.exit(0);
 }
 
