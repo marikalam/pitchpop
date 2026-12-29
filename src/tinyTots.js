@@ -85,3 +85,33 @@ export function setSingleNotesStyle(profileId, style) {
     /* ignore */
   }
 }
+
+// Which of the eight white keys (0 = middle C ... 7 = high C) each player
+// gets in Single notes ({ [playerId]: [2, 3, 4] }): all of them unless a
+// grown-up picked some in Players & colors (a teacher may start with a few
+// in the middle). At least two.
+const SN_KEYS_KEY = 'pitchpop-single-notes-keys-v1';
+export const SINGLE_NOTE_KEYS = 8;
+
+export function singleNotesKeys(profileId) {
+  try {
+    const saved = (JSON.parse(localStorage.getItem(SN_KEYS_KEY)) || {})[profileId];
+    const keys = Array.isArray(saved) ? [...new Set(saved.filter((k) => Number.isInteger(k) && k >= 0 && k < SINGLE_NOTE_KEYS))].sort((a, b) => a - b) : [];
+    if (keys.length >= 2) return keys;
+  } catch {
+    /* ignore */
+  }
+  return [...Array(SINGLE_NOTE_KEYS).keys()];
+}
+
+export function setSingleNotesKeys(profileId, keys) {
+  touchSettingsLater(profileId);
+  try {
+    const all = JSON.parse(localStorage.getItem(SN_KEYS_KEY)) || {};
+    if (keys.length >= SINGLE_NOTE_KEYS) delete all[profileId];
+    else all[profileId] = keys;
+    localStorage.setItem(SN_KEYS_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+}
