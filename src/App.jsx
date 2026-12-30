@@ -122,14 +122,65 @@ const HOME_CARDS = [
   { id: 'explore', icon: 'notes', title: 'Explore', from: '#ec8a1c', to: '#c9610c' },
   { id: 'piano', icon: 'keys', title: 'Piano', from: '#8758ea', to: '#6539c9' },
   { id: 'practice', icon: 'timer', title: 'Practice', from: '#ec6a2c', to: '#c84a12' },
-  { id: 'scales', icon: 'scales', title: 'Scales', from: '#1a9aac', to: '#0b7283' },
-  { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#4f62e0', to: '#3442b8' },
-  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c' },
-  // Note Rush, the neon note-reading game, beside Notes. (How it works
-  // is in the menu, as The Eguchi method.)
-  { id: 'noterush', icon: 'flame', title: 'Note Rush', from: '#4a5a8c', to: '#2f3b66' },
+  // Two tools that go together share a tile, with tabs inside to switch
+  // (TOOL_GROUPS): it opens the one used last.
+  { id: 'scales', icon: 'scales', title: 'Scales & Hanon', from: '#1a9aac', to: '#0b7283', group: 'technique' },
+  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c', group: 'reading' },
   { id: 'theory', icon: 'book', title: 'Theory', from: '#e2507f', to: '#bb3461' },
 ];
+// Tools that share a home tile, and the tabs at the top of each.
+const TOOL_GROUPS = {
+  technique: [
+    { id: 'scales', label: 'Scales' },
+    { id: 'hanon', label: 'Hanon' },
+  ],
+  reading: [
+    { id: 'notespeller', label: 'Notes' },
+    { id: 'noterush', label: 'Note Rush' },
+  ],
+};
+const GROUP_OF = Object.fromEntries(Object.entries(TOOL_GROUPS).flatMap(([g, tabs]) => tabs.map((t) => [t.id, g])));
+const GROUP_KEY = 'pitchpop-tool-tab-v1';
+function lastInGroup(group) {
+  try {
+    const id = JSON.parse(localStorage.getItem(GROUP_KEY) || '{}')[group];
+    if (TOOL_GROUPS[group].some((t) => t.id === id)) return id;
+  } catch {
+    /* ignore */
+  }
+  return TOOL_GROUPS[group][0].id;
+}
+function rememberInGroup(id) {
+  const group = GROUP_OF[id];
+  if (!group) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(GROUP_KEY) || '{}');
+    all[group] = id;
+    localStorage.setItem(GROUP_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+}
+// The tabs at the top of a grouped tool (Scales | Hanon, Notes | Note Rush).
+function ToolTabs({ view, onPick }) {
+  const tabs = TOOL_GROUPS[GROUP_OF[view]];
+  if (!tabs) return null;
+  return (
+    <div className="practice-tabs tool-group-tabs" role="tablist">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          role="tab"
+          aria-selected={view === tab.id}
+          className={`practice-tab${view === tab.id ? ' practice-tab-active' : ''}`}
+          onClick={() => view !== tab.id && onPick(tab.id)}
+        >
+          <span className="practice-tab-label">{t(tab.label)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 const MELODY_SESSION_TAPS = 20;
 // The screen PitchPop was on when it last went into the background, to
 // reopen a piano tool (Scales, Hanon...) after the iPhone closed PitchPop
@@ -1661,6 +1712,9 @@ export default function App() {
     setView(id);
   }
 
+  // Which of a shared tile's tools was used last, to open it next time.
+  useEffect(() => rememberInGroup(view), [view]);
+
   // Given PitchPop free while the plan page is open: back to the app.
   useEffect(() => {
     if (view === 'plan' && hidePlans(cloudUser)) goHome();
@@ -2142,6 +2196,7 @@ export default function App() {
             showBack
             onBack={goHome}
           />
+          <ToolTabs view={view} onPick={openTool} />
           <NoteRush
             key={profile}
             engine={engineRef.current}
@@ -2174,6 +2229,7 @@ export default function App() {
             showBack
             onBack={goHome}
           />
+          <ToolTabs view={view} onPick={openTool} />
           <NoteSpeller
             key={profile}
             engine={engineRef.current}
@@ -2214,6 +2270,7 @@ export default function App() {
             showBack
             onBack={closeTool}
           />
+          <ToolTabs view={view} onPick={openTool} />
           {view === 'practice' ? (
             <PracticeMode
               engine={engineRef.current}
@@ -2673,7 +2730,10 @@ export default function App() {
                   key={card.id}
                   className="home-tile"
                   style={{ '--card-from': card.from, '--card-to': card.to }}
-                  onClick={() => statHomeTap(card.id) || openTool(card.id)}
+                  onClick={() => {
+                    const id = card.group ? lastInGroup(card.group) : card.id;
+                    statHomeTap(id) || openTool(id);
+                  }}
                 >
                   {!planOK && PAID_VIEWS.includes(card.id) && (
                     <span className="home-card-lock" aria-label="PitchPop Family">
@@ -2683,7 +2743,7 @@ export default function App() {
                   <span className="home-tile-icon" aria-hidden="true">
                     <Icon name={card.icon} />
                   </span>
-                  <span className="home-tile-title">{t(card.title)}</span>
+                  <span className={`home-tile-title${t(card.title).length > 10 ? ' home-tile-title-long' : ''}`}>{t(card.title)}</span>
                 </button>
               ))}
             </div>

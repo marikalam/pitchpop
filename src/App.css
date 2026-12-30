@@ -10754,3 +10754,34 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .welcome-card .trial-small {
   font-size: 13px;
 }
+
+/* Home: six tools in three columns (Scales & Hanon, Notes & Note Rush
+   share a tile), roomier. */
+.home-tiles:not(.home-more),
+.home-fit .home-tiles:not(.home-more) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+/* Tabs at the top of a shared tile's tools. */
+.tool-group-tabs {
+  margin: 2px 0 10px;
+  flex: none;
+}
+.tool-group-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-tiles:not(.home-more) .home-tile-title {
+  white-space: nowrap;
+  padding: 0 2px;
+}
+@media (max-width: 400px) {
+  .home-tiles:not(.home-more) .home-tile-title,
+  .home-fit .home-tiles:not(.home-more) .home-tile-title {
+    font-size: 15px;
+  }
+}
+.home-tiles:not(.home-more) .home-tile-title.home-tile-title-long,
+.home-fit .home-tiles:not(.home-more) .home-tile-title.home-tile-title-long {
+  font-size: 13.5px;
+  letter-spacing: -0.1px;
+}
