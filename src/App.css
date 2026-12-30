@@ -10431,3 +10431,29 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .plt-games { list-style: none; margin: 0; padding: 4px 14px 10px; border-top: 1px solid #eef0f6; }
 .plt-games li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font: 500 14px 'IBM Plex Sans', system-ui, sans-serif; color: #2a3350; }
 .plt-games small { color: #8a90a6; }
+/* Home tiles: clearer pictures (bigger, in a slightly bigger white circle)
+   and white words that stand out on the colors. */
+.home-tiles:not(.home-more) .home-tile-icon .pp-icon {
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.home-tiles:not(.home-more) .home-tile-title {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.1px;
+}
+
+/* Families: Pitch Practice by color (each round, and a summary). */
+.ft-pitch { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.ft-pitch-player + .ft-pitch-player { border-top: 1px solid #efeaf7; margin-top: 8px; padding-top: 8px; }
+.ft-pitch-player p { margin: 0 0 6px; font-size: 14px; color: #2a2140; }
+.ft-colors { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.ft-colors li { display: grid; grid-template-columns: 12px 1fr auto; column-gap: 8px; align-items: center; font-size: 13.5px; color: #2a2140; }
+.ft-colors li i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.ft-colors li b { font-weight: 700; color: #5a4a78; }
+.ft-colors li b.ft-good { color: #2b8a3e; }
+.ft-colors li b.ft-low { color: #c92a2a; }
+.ft-colors li small { grid-column: 2 / 4; font-size: 12px; color: #7a6a92; }
+.ft-round-detail { margin-top: 4px; }
+.ft-round-detail p { margin: 4px 0 0; font-size: 12.5px; color: #5a4a78; }

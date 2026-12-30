@@ -118,16 +118,16 @@ const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'noterush', 's
 notePhone();
 
 const HOME_CARDS = [
-  { id: 'explore', icon: 'notes', title: 'Explore', from: '#f2a93b', to: '#e07b2a' },
-  { id: 'piano', icon: 'keys', title: 'Piano', from: '#9b6ef3', to: '#7a4fd6' },
-  { id: 'practice', icon: 'timer', title: 'Practice', from: '#f7a24f', to: '#e8792f' },
-  { id: 'scales', icon: 'scales', title: 'Scales', from: '#2fb3c4', to: '#1f8fa0' },
-  { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#5b6ee8', to: '#3f4fc4' },
-  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#3fbf7f', to: '#2a9d63' },
+  { id: 'explore', icon: 'notes', title: 'Explore', from: '#ec8a1c', to: '#c9610c' },
+  { id: 'piano', icon: 'keys', title: 'Piano', from: '#8758ea', to: '#6539c9' },
+  { id: 'practice', icon: 'timer', title: 'Practice', from: '#ec6a2c', to: '#c84a12' },
+  { id: 'scales', icon: 'scales', title: 'Scales', from: '#1a9aac', to: '#0b7283' },
+  { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#4f62e0', to: '#3442b8' },
+  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c' },
   // Note Rush, the neon note-reading game, beside Notes. (How it works
   // is in the menu, as The Eguchi method.)
   { id: 'noterush', icon: 'flame', title: 'Note Rush', from: '#4a5a8c', to: '#2f3b66' },
-  { id: 'theory', icon: 'book', title: 'Theory', from: '#f06f9a', to: '#d94f7e' },
+  { id: 'theory', icon: 'book', title: 'Theory', from: '#e2507f', to: '#bb3461' },
 ];
 const MELODY_SESSION_TAPS = 20;
 // The screen PitchPop was on when it last went into the background, to
