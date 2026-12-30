@@ -1,3 +1,4 @@
+import PlayTimes from './PlayTimes.jsx';
 import { logActivity, setActivityWho } from './cloud.js';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -649,6 +650,7 @@ function RoundSummary({ playerId, playerName, colorNames = [], correct, wrong, s
 // The settings page's tabs: [id, name, owner only].
 const SETTINGS_TABS = [
   ['players', 'Players', false],
+  ['times', 'Play times', false],
   ['help', 'Help & Sound', false],
   ['owner', 'Owner', true],
 ];
@@ -2337,6 +2339,7 @@ export default function App() {
           </button>
             </>
           )}
+          {activeSettingsTab === 'times' && <PlayTimes signedIn={Boolean(cloudUser)} onSignIn={openAccount} />}
           {activeSettingsTab === 'help' && (
             <>
               <p className="screen-sub">How PitchPop teaches, a sound check, and the voices on this phone.</p>
