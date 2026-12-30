@@ -88,41 +88,29 @@ jobs:
               f.write(pem)
           PY
 
-      # Each build's Mac makes a new development certificate that can't be
-      # reused once the machine is gone; Apple allows only a few, so clear
-      # out the earlier builds' ones first (see the script).
-      - name: Revoke development certificates left by earlier builds
-        continue-on-error: true
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 .github/scripts/revoke_ci_dev_certs.py "$RUNNER_TEMP/keys/AuthKey.p8"
+      # The newest released Xcode on the Mac (not a beta), so the app is
+      # built with the newest iPhone SDK Apple asks for.
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE 'beta' | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
 
-      - name: Archive
+      # Archives without signing, then signs while uploading (Xcode's cloud
+      # signing through the API key). That way no throwaway development
+      # certificate is made on each build's Mac, so none has to be revoked
+      # (each revoke sent Apple's "certificate revoked" email). If that
+      # doesn't work, it falls back to the old way: revoke the leftover
+      # development certificates, archive signed, and upload.
+      - name: Archive and upload to TestFlight
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           BUILD_NUMBER=$((BUILD_NUMBER_OFFSET + GITHUB_RUN_NUMBER))
           echo "Build number: $BUILD_NUMBER"
-          xcodebuild archive \
-            -project ios/App/App.xcodeproj \
-            -scheme App \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
-
-      - name: Upload to TestFlight
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
+          KEY=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -143,14 +131,34 @@ jobs:
           </dict>
           </plist>
           PLIST
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          archive() {
+            rm -rf "$RUNNER_TEMP/App.xcarchive"
+            xcodebuild archive \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$RUNNER_TEMP/App.xcarchive" \
+              DEVELOPMENT_TEAM="$TEAM_ID" \
+              CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+              "$@"
+          }
+          upload() {
+            rm -rf "$RUNNER_TEMP/export"
+            xcodebuild -exportArchive \
+              -archivePath "$RUNNER_TEMP/App.xcarchive" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+              -exportPath "$RUNNER_TEMP/export" \
+              "${KEY[@]}"
+          }
+          if archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO && upload; then
+            echo "::notice::Uploaded without a development certificate"
+            exit 0
+          fi
+          echo "::warning::Upload without a development certificate didn't work; using the old way"
+          python3 .github/scripts/revoke_ci_dev_certs.py "$RUNNER_TEMP/keys/AuthKey.p8" || true
+          archive "${KEY[@]}"
+          upload
 
       - name: Remove the API key
         if: always()
