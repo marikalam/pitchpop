@@ -6,6 +6,30 @@ import { loadFamilyMinutes, loadFamilyTimeline, loadFamilyTimeLog } from './clou
 // and (from Dec 2026) the screens they opened.
 const NAMES = {
   'color-test': 'Pitch Practice',
+  // Pitch Practice's own screens, in the order a round goes.
+  'play-listen': 'Pitch Practice: about to hear a chord',
+  'play-question': 'Pitch Practice: picking the color',
+  'play-feedback': 'Pitch Practice: right answer shown',
+  'play-relisten': 'Pitch Practice: hearing the chord again',
+  'play-singles': 'Pitch Practice part 2: single notes',
+  'play-twins': 'Pitch Practice part 2: twin practice',
+  'play-complete': 'Pitch Practice: round finished, sticker',
+  account: 'Account page',
+  stats: 'Stats (owner)',
+  stickers: 'Sticker book',
+  closet: "Melo's closet",
+  world: "Melo's World",
+  explore: 'Explore (hear each color)',
+  piano: 'Piano keyboard',
+  plan: 'PitchPop Family plan page',
+  settings: 'Players & colors',
+  sheets: 'Sheet Music',
+  progress: 'Progress',
+  method: 'The Eguchi method',
+  scales: 'Scales',
+  hanon: 'Hanon',
+  singlenotes: 'Single notes',
+  tinytots: 'Tiny Tots',
   twins: 'Color Twins',
   'note-twins': 'Note Twins',
   notespeller: 'NoteSpeller',
@@ -18,6 +42,32 @@ const NAMES = {
   daily: 'Daily Math',
   madminute: 'Mad Minute',
 };
+// Time in a Pitch Practice round's steps counts as Pitch Practice.
+const STEPS = ['play-listen', 'play-question', 'play-feedback', 'play-relisten'];
+const gameOf = (what) => (STEPS.includes(what) ? 'color-test' : what);
+// A round's steps (hear, pick, see the answer, for every chord) as one
+// line, not a screen each.
+function foldSteps(items) {
+  const out = [];
+  for (const i of items) {
+    const step = i.kind === 'screen' && STEPS.includes(i.what);
+    const last = out[out.length - 1];
+    if (step && last?.what === 'pitch-steps') {
+      last.steps.add(i.what);
+      continue;
+    }
+    out.push(step ? { ...i, what: 'pitch-steps', steps: new Set([i.what]) } : i);
+  }
+  return out;
+}
+function stepsLine(steps) {
+  const did = [];
+  if (steps.has('play-listen') || steps.has('play-question')) did.push('heard chords');
+  if (steps.has('play-question')) did.push('picked colors');
+  if (steps.has('play-feedback')) did.push('saw the answers');
+  if (steps.has('play-relisten')) did.push('heard a chord again');
+  return `Pitch Practice: ${did.join(', ') || 'started'}`;
+}
 function pretty(what = '') {
   if (NAMES[what]) return NAMES[what];
   const game = what.startsWith('game-');
@@ -37,6 +87,7 @@ function line(i) {
     if (i.first != null && i.first < (i.correct ?? 0)) return `Worksheet · ${i.first} of ${i.total ?? 0} right first try · ${i.correct} with second tries${secs}`;
     return `Worksheet · ${i.first ?? i.correct ?? 0} of ${i.total ?? 0} right${i.first != null ? ' first try' : ''}${secs}`;
   }
+  if (i.what === 'pitch-steps') return stepsLine(i.steps);
   if (i.kind === 'screen') return `Opened ${pretty(i.what)}`;
   const score = i.total ? ` · ${i.correct ?? 0} of ${i.total} right` : '';
   return `${pretty(i.what)}${score}`;
@@ -178,12 +229,13 @@ function sessions(items, times) {
     s.end = Math.max(s.end, e.end);
     if (e.item) s.items.push(e.item);
     else {
-      s.games[e.time.what] = (s.games[e.time.what] || 0) + e.time.secs;
+      const g = gameOf(e.time.what);
+      s.games[g] = (s.games[g] || 0) + e.time.secs;
       s.secs += e.time.secs;
     }
   }
   for (const s of out) {
-    s.items.reverse();
+    s.items = foldSteps(s.items.reverse());
     if (!s.secs) s.secs = (s.end - s.start) / 1000;
     s.list = Object.entries(s.games).sort((a, b) => b[1] - a[1]);
     s.done = s.items.filter((i) => i.kind !== 'screen').length;
@@ -204,7 +256,18 @@ export default function FamilyTimeline({ email, apps }) {
     setLog(null);
     setOpen(null);
     loadFamilyTimeline(email, app).then((r) => live && setItems(r));
-    loadFamilyMinutes(email, app).then((r) => live && setTime(r));
+    loadFamilyMinutes(email, app).then((r) => {
+      if (!live) return;
+      // A round's steps add up under Pitch Practice.
+      const by = {};
+      (r || []).forEach((t) => {
+        const g = gameOf(t.what);
+        const x = (by[g] ||= { what: g, secs: 0, times: 0 });
+        x.secs += t.secs || 0;
+        x.times = Math.max(x.times, t.times || 0);
+      });
+      setTime(r ? Object.values(by).sort((a, b) => b.secs - a.secs) : r);
+    });
     loadFamilyTimeLog(email, app).then((r) => live && setLog(r || []));
     return () => {
       live = false;
