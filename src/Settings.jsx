@@ -837,7 +837,7 @@ export function AccountScreen({
           Sign out
         </button>
         {error && <div className="auth-error">{error}</div>}
-        <DeleteAccount email={user.email} lost="All its players and their progress will be deleted." busy={busy} onDelete={handleDeleteAccount} />
+        <DeleteAccount email={user.email} lost="All its players and their progress in PitchPop and MathPop will be deleted." busy={busy} onDelete={handleDeleteAccount} />
       </div>
     );
   }
