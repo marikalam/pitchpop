@@ -1,3 +1,4 @@
+import { TEACHER_HEARD } from './plan.js';
 import { useEffect, useState } from 'react';
 import { usesBlackKeys } from './blackKeys.js';
 import DeleteAccount from './DeleteAccount.jsx';
@@ -617,7 +618,7 @@ export function SyncStatus({ user, onOpenAccount }) {
 }
 
 // Choices for "How did you hear about us?" on sign-up.
-const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'Google search', 'Other'];
+const HEARD = ['Friend or family', TEACHER_HEARD, 'App Store search', 'Instagram', 'Google search', 'Other'];
 
 export function AccountScreen({
   user,

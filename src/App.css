@@ -10769,3 +10769,23 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   border-radius: 50%;
   background: #fff;
 }
+
+/* The free week, on the home page (TrialOffer.jsx) */
+.trial-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-size: 15px;
+}
+.trial-perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.welcome-card .trial-small {
+  font-size: 13px;
+}

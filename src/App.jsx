@@ -13,7 +13,8 @@ import { FULL_ROUND, giftReady, isFirstVisit, loadFirstVisit, ROUND_LENGTHS, rou
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
-import MainMenu, { setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
+import TrialOffer, { markTrialOfferSeen, trialOfferSeenToday } from './TrialOffer.jsx';
+import MainMenu, { setPlanInMenu, setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
 import NoteSpeller from './NoteSpeller.jsx';
 import NoteRush from './NoteRush.jsx';
@@ -54,7 +55,7 @@ import { setKeepRecords } from './records.js';
 import { startHistorySync } from './historySync.js';
 import { startFamilySync } from './familySync.js';
 import { practiceElsewhere, startLivePractice } from './livePractice.js';
-import { FREE_COLORS, hasPlan, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
+import { canOfferTrial, FREE_COLORS, hasPlan, hidePlans, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
@@ -822,6 +823,7 @@ export default function App() {
   const lastProfile = profiles.find((p) => p.id === lastActiveProfile) || profiles[0];
   // Without PitchPop Family, Pitch Practice plays the first few colors.
   const planOK = hasPlan(cloudUser);
+  setPlanInMenu(plansOn() && !hidePlans(cloudUser));
   // The voice speaks in whoever is playing's language.
   setSpeechLanguage(voiceLang(profile));
   // The screens too (i18n.js): English, or Japanese for this player.
@@ -1663,8 +1665,32 @@ export default function App() {
     setView(id);
   }
 
+  // Given PitchPop free while the plan page is open: back to the app.
+  useEffect(() => {
+    if (view === 'plan' && hidePlans(cloudUser)) goHome();
+  });
+
+  // Back on the home page after this player's first round of the day: the
+  // free week, for a grown-up (TrialOffer.jsx).
+  const [trialOffer, setTrialOffer] = useState(false);
+  const playedToday = (loadRoundHistory()[profile] || []).slice(-1)[0]?.day === dayKey();
+  const trialDue = view === 'home' && !!cloudUser && playedToday && !planOK;
+  useEffect(() => {
+    if (!trialDue || trialOfferSeenToday()) return undefined;
+    let live = true;
+    canOfferTrial(cloudUser).then((yes) => live && setTrialOffer(yes));
+    return () => {
+      live = false;
+    };
+  }, [trialDue, cloudUser]);
+  function closeTrialOffer() {
+    markTrialOfferSeen();
+    setTrialOffer(false);
+  }
+
   // The PitchPop Family page, with what led there (a locked feature).
   function openPlan(reason = null) {
+    if (hidePlans(cloudUser)) return;
     setPlanReason(reason);
     if (!TOOL_VIEWS.includes(view)) setPreToolView(view);
     setView('plan');
@@ -2645,6 +2671,18 @@ export default function App() {
                 wear={closetFor(profile).wear}
                 onOpen={() => openGift(giftReady(profile, currentProfile.colors))}
                 onLater={() => setGiftLater(true)}
+              />
+            )}
+
+            {trialOffer && trialDue && !newColorName && !showWelcome && (giftLater || !giftReady(profile, currentProfile.colors)) && (
+              <TrialOffer
+                name={currentProfile.name}
+                wear={closetFor(profile).wear}
+                onTrial={() => {
+                  closeTrialOffer();
+                  openPlan();
+                }}
+                onLater={closeTrialOffer}
               />
             )}
 

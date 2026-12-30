@@ -98,8 +98,8 @@ export function savedPlan() {
 }
 
 // Has PitchPop Family because they had PitchPop before it was paid.
-// (Families who heard about it from a teacher or school get it as a gift,
-// on the server: supabase gift_teacher_school.)
+// (Families who heard about it from a music teacher or studio get it as a
+// gift, on the server: supabase/teacher_free_plan.sql.)
 export function freeForever(user) {
   if (!plansOn() || tryingPayments()) return false;
   return freeForeverBefore(user);
@@ -112,11 +112,37 @@ export function freeForeverBefore(user) {
 // PitchPop Family given free by the owner to this family account
 // (plus_gifts), as last checked (kept so it works offline).
 const GIFT_KEY = 'pitchpop-gift-v1';
-export function giftedPlan(user) {
-  if (!user?.id) return false;
+// The last answer for this account: true, false, or null (not checked yet).
+function giftAnswer(user) {
   try {
     const g = JSON.parse(localStorage.getItem(GIFT_KEY));
-    return !!(g && g.id === user.id && g.pitchpop);
+    return user?.id && g?.id === user.id ? !!g.pitchpop : null;
+  } catch {
+    return null;
+  }
+}
+// Families who heard about PitchPop from a music teacher or studio get it
+// free (supabase/teacher_free_plan.sql). True from the moment they sign
+// up, before the first check has answered.
+export const TEACHER_HEARD = 'Music teacher or music studio';
+const fromTeacher = (user) => [TEACHER_HEARD, 'Teacher or school'].includes(user?.user_metadata?.heard);
+export function giftedPlan(user) {
+  return giftAnswer(user) ?? fromTeacher(user);
+}
+
+// Families given PitchPop free never see that it's sold: no plan page, no
+// menu item, no offers. (Unless they're paying already, so they can still
+// manage that; and the owner's own test switches.)
+export function hidePlans(user) {
+  return giftedPlan(user) && !savedPlan().active && !previewFree() && !tryingPayments();
+}
+
+// Whether to offer the free week (TrialOffer.jsx): a family known not to
+// have the plan or a gift, whose Apple ID can still have it.
+export async function canOfferTrial(user) {
+  if (!plansOn() || giftAnswer(user) !== false || hasPlan(user)) return false;
+  try {
+    return (await planOptions()).some((o) => o.trial) && !hasPlan(user);
   } catch {
     return false;
   }

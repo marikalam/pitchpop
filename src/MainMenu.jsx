@@ -1,6 +1,5 @@
 import { t } from './i18n.js';
 import { useEffect, useRef, useState } from 'react';
-import { plansOn } from './plan.js';
 import Icon from './Icon.jsx';
 
 // The ☰ menu: every part of the app besides picking a player, grouped like
@@ -10,7 +9,7 @@ import Icon from './Icon.jsx';
 const MENU_SECTIONS = [
   {
     id: 'home',
-    items: [{ id: 'home', icon: 'home', label: 'Home' }, ...(plansOn() ? [{ id: 'plan', icon: 'star', label: 'PitchPop Family' }] : [])],
+    items: [{ id: 'home', icon: 'home', label: 'Home' }, { id: 'plan', icon: 'star', label: 'PitchPop Family' }],
   },
   {
     id: 'pitch',
@@ -51,6 +50,12 @@ let statsInMenu = false;
 export function setStatsInMenu(on) {
   statsInMenu = !!on;
 }
+// PitchPop Family, when it's sold here and not to families who have it
+// free (App sets this on every render).
+let planInMenu = false;
+export function setPlanInMenu(on) {
+  planInMenu = !!on;
+}
 // Single Notes, under Pitch Practice, for a player on Color Chords +
 // Single Notes (App sets this on every render).
 let singleNotesInMenu = false;
@@ -62,7 +67,9 @@ const sections = () =>
   MENU_SECTIONS.map((section) =>
     section.id === 'pitch' && singleNotesInMenu
       ? { ...section, items: [section.items[0], SINGLE_NOTES_ITEM, ...section.items.slice(1)] }
-      : section,
+      : section.id === 'home' && !planInMenu
+        ? { ...section, items: section.items.filter((item) => item.id !== 'plan') }
+        : section,
   );
 
 const OWNER_SECTION = {

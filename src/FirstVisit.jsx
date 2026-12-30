@@ -4,7 +4,6 @@ import { later, newSound } from './soundBus.js';
 import { playCorrectChime, playWrongBuzz, noteLabel } from './piano.js';
 import { prewarmVoices, speakColorName } from './speech.js';
 import { statHomeTap, statRoundDone } from './stats.js';
-import { plansOn } from './plan.js';
 import { SoundNotice } from './SoundButton.jsx';
 import Icon from './Icon.jsx';
 import Melo, { Hat } from './Melo.jsx';
@@ -191,7 +190,6 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
             </button>
             <button className="fv-tool" onClick={() => onAccount('sign-up', 'scales')}>
               <span><b>Scales</b>Every key, with fingers shown.</span>
-              <em>{plansOn() ? 'Family plan' : 'Free account'}</em>
             </button>
             <div className="fv-bottom fv-stack">
               <button className="fv-main" onClick={() => go('meet')}>Try the color game</button>
