@@ -10858,3 +10858,19 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .del-list li + li {
   margin-top: 4px;
 }
+
+/* By Back, in a tool that shares a home tile: a small link to the other. */
+.tool-switch {
+  appearance: none;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid #d6dcf0;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b5bdb;
+  font: 600 13.5px 'IBM Plex Sans', sans-serif;
+  white-space: nowrap;
+}
+.tool-switch span {
+  margin-left: 2px;
+}
