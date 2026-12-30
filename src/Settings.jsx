@@ -620,6 +620,26 @@ export function SyncStatus({ user, onOpenAccount }) {
 // Choices for "How did you hear about us?" on sign-up.
 const HEARD = ['Friend or family', TEACHER_HEARD, 'App Store search', 'Instagram', 'Google search', 'Other'];
 
+// While signing in (checking the password, then getting the family's
+// players), a card over the page with a spinner, so it's clear PitchPop is
+// working; after a few seconds it says it can take a moment.
+function SigningIn({ signUp }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="signing-in" role="status" aria-live="polite">
+      <div className="signing-in-card">
+        <span className="spinner spinner-big" aria-hidden="true" />
+        <p className="signing-in-title">{signUp ? 'Making your account…' : 'Signing in…'}</p>
+        <p className="signing-in-sub">{slow ? 'Still working. This can take a few seconds on a slow connection.' : 'Getting your family’s players'}</p>
+      </div>
+    </div>
+  );
+}
+
 export function AccountScreen({
   user,
   playerCount,
@@ -979,9 +999,19 @@ export function AccountScreen({
           {error && <div className="auth-error">{error}</div>}
           {notice && <div className="auth-notice">{notice}</div>}
           <button className="pill-btn-primary pill-btn-full" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
+            {busy ? (
+              <span className="auth-busy">
+                <span className="spinner" aria-hidden="true" />
+                {mode === 'sign-in' ? 'Signing in…' : mode === 'sign-up' ? 'Making your account…' : 'Please wait…'}
+              </span>
+            ) : mode === 'sign-in' ? (
+              'Sign in'
+            ) : (
+              'Create account'
+            )}
           </button>
         </form>
+        {busy && (mode === 'sign-in' || mode === 'sign-up') && <SigningIn signUp={mode === 'sign-up'} />}
       </div>
     </div>
   );
