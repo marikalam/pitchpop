@@ -41,6 +41,104 @@ function line(i) {
   const score = i.total ? ` · ${i.correct ?? 0} of ${i.total} right` : '';
   return `${pretty(i.what)}${score}`;
 }
+// Pitch Practice: how each color went, worst first, with what it was
+// mixed up with; then the warm-up and the twin check.
+const HEX = { black: '#232323', blue: '#3B6FB0', red: '#D6473C', yellow: '#E4C13B', green: '#4C8858', orange: '#E98A2E', purple: '#7C4A9E', pink: '#D8688C', brown: '#7A5238', 'light green': '#9CCC65', beige: '#E4CFA6', lavender: '#B9A3E3' };
+const cap = (n = '') => n.charAt(0).toUpperCase() + n.slice(1);
+const mixText = (mixed) =>
+  Object.entries(mixed || {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([c, n]) => `${c}${n > 1 ? ` ×${n}` : ''}`)
+    .join(', ');
+function byColor(colors) {
+  return Object.entries(colors || {})
+    .filter(([, c]) => c && c.total > 0)
+    .sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total || b[1].total - a[1].total);
+}
+function ColorRows({ colors }) {
+  return (
+    <ul className="ft-colors">
+      {byColor(colors).map(([name, c]) => {
+        const mixed = mixText(c.mixedWith);
+        const pct = Math.round((c.right / c.total) * 100);
+        return (
+          <li key={name}>
+            <i style={{ background: HEX[name] || '#adb5bd' }} aria-hidden="true" />
+            <span className="ft-color-name">{cap(name)}</span>
+            <b className={pct >= 85 ? 'ft-good' : pct < 60 ? 'ft-low' : undefined}>
+              {c.right} of {c.total}
+            </b>
+            {mixed && <small>mixed up with {mixed}</small>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+function RoundDetail({ d }) {
+  if (!d) return null;
+  const w = d.warmup;
+  const k = d.checks;
+  return (
+    <div className="ft-round-detail">
+      {d.colors && <ColorRows colors={d.colors} />}
+      {w && w.total > 0 && (
+        <p>
+          <b>Warm-up:</b> {w.right} of {w.total}
+          {Array.isArray(w.items) && w.items.length > 0 && ` (${w.items.map((x) => `${x.name} ${x.right ? '✓' : '✗'}`).join(', ')})`}
+        </p>
+      )}
+      {k && k.total > 0 && (
+        <p>
+          <b>Twin check{Array.isArray(k.pair) ? `, ${k.pair.join(' or ')}` : ''}:</b> {k.right} of {k.total}
+        </p>
+      )}
+    </div>
+  );
+}
+// Each player's Pitch Practice over the rounds loaded (newest 120 things
+// done): their scores lately, and each color, hardest first.
+function PitchSummary({ items }) {
+  const rounds = (items || []).filter((i) => i.what === 'color-test' && i.kind === 'round');
+  if (!rounds.length) return null;
+  const players = [...new Set(rounds.map((i) => i.player || ''))];
+  return (
+    <div className="ft-pitch">
+      <p className="ft-time-title">Pitch Practice</p>
+      {players.map((pl) => {
+        const mine = rounds.filter((i) => (i.player || '') === pl);
+        const colors = {};
+        mine.forEach((i) =>
+          Object.entries(i.detail?.colors || {}).forEach(([name, c]) => {
+            const t = (colors[name] ||= { right: 0, total: 0, mixedWith: {} });
+            t.right += c.right || 0;
+            t.total += c.total || 0;
+            Object.entries(c.mixedWith || {}).forEach(([m, n]) => (t.mixedWith[m] = (t.mixedWith[m] || 0) + n));
+          }),
+        );
+        const right = mine.reduce((a, i) => a + (i.correct || 0), 0);
+        const total = mine.reduce((a, i) => a + (i.total || 0), 0);
+        return (
+          <div key={pl} className="ft-pitch-player">
+            <p>
+              {pl && <b>{pl}: </b>}
+              {mine.length} {mine.length === 1 ? 'round' : 'rounds'}
+              {total > 0 && ` · ${Math.round((right / total) * 100)}% right`}
+              {' · last: '}
+              {mine
+                .slice(0, 6)
+                .map((i) => `${i.correct ?? 0}/${i.total ?? 0}`)
+                .join(', ')}
+            </p>
+            {Object.keys(colors).length > 0 && <ColorRows colors={colors} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function mins(secs) {
   if (secs < 60) return `${Math.round(secs)} sec`;
   const m = Math.round(secs / 60);
@@ -123,6 +221,7 @@ export default function FamilyTimeline({ email, apps }) {
           ))}
         </div>
       )}
+      {app === 'pitchpop' && <PitchSummary items={items} />}
       {/* Time in each game or tool, all players together, most first. */}
       {time && time.length > 0 && (
         <div className="ft-time">
@@ -186,6 +285,7 @@ export default function FamilyTimeline({ email, apps }) {
                         <li key={n} className={`ft-item ft-${i.kind}`}>
                           <small>{clock(i.at)}</small>
                           <span>{line(i)}</span>
+                          {i.what === 'color-test' && <RoundDetail d={i.detail} />}
                         </li>
                       ))}
                     </ul>
