@@ -15,6 +15,11 @@ const PLATFORM_NAMES = { iphone: "iPhone", ipad: "iPad", web: "Website" };
 const LANG_NAMES = { en: "English", ja: "日本語" };
 const ACTIVITY_NAMES = {
   "color-test": "Pitch Practice",
+  "first-visit": "First visit",
+  "first:color": "First visit: color game",
+  "first:piano": "First visit: piano",
+  "first:account": "First visit: create account",
+  "first:not-now": "First visit: not now",
   tots: "Tiny Tots",
   "single-notes": "Single Notes",
   twins: "Twin practice",

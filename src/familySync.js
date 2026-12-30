@@ -26,6 +26,7 @@ const STORES = [
   { key: 'pitchpop-colors-met-v1' },
   { key: 'pitchpop-today-done-v1' },
   { key: 'pitchpop-today-bonus-v1' },
+  { key: 'pitchpop-new-player-v1' },
 ];
 const META_KEY = 'pitchpop-family-sync-v1';
 

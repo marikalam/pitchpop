@@ -10457,3 +10457,319 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .ft-colors li small { grid-column: 2 / 4; font-size: 12px; color: #7a6a92; }
 .ft-round-detail { margin-top: 4px; }
 .ft-round-detail p { margin: 4px 0 0; font-size: 12.5px; color: #5a4a78; }
+
+/* ---------- A new family's first visit (FirstVisit.jsx) ---------- */
+.fv-page {
+  overflow-y: auto;
+}
+.fv-page-prize {
+  background: #ffedaa;
+}
+.fv {
+  min-height: 100%;
+  gap: clamp(10px, 2.2vh, 20px);
+  text-align: center;
+}
+.fv h1,
+.fv h2 {
+  margin: 0;
+  font-family: Fredoka, ui-rounded, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.fv h1 {
+  font-size: clamp(25px, 4vh, 32px);
+}
+.fv h2 {
+  font-size: clamp(21px, 3vh, 26px);
+}
+.fv p {
+  margin: 0;
+  color: #4d5470;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.fv button {
+  -webkit-tap-highlight-color: transparent;
+}
+.fv button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.fv .fv-left {
+  text-align: left;
+}
+.fv-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 20px);
+}
+.fv-center .melo {
+  max-height: 34vh;
+}
+.fv-grow {
+  flex: 1;
+}
+.fv-bottom {
+  margin-top: auto;
+}
+.fv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fv-main,
+.fv-quiet {
+  appearance: none;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+}
+.fv-main {
+  min-height: 56px;
+  border-radius: 28px;
+  background: #2f5fdc;
+  font: 600 20px Fredoka, ui-rounded, system-ui, sans-serif;
+}
+.fv-main:disabled {
+  background: #dde2ee;
+  color: #565d78;
+  cursor: default;
+}
+.fv-main-light {
+  background: #fff;
+  color: #1f4684;
+}
+.fv-quiet {
+  min-height: 46px;
+  background: none;
+  color: #4d5470;
+  font: 600 16px 'IBM Plex Sans', sans-serif;
+}
+.fv-choice,
+.fv-tool {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  border: none;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  color: #4d5470;
+  font: 400 16px/1.35 'IBM Plex Sans', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.fv-choice > span:last-child,
+.fv-tool > span {
+  flex: 1;
+}
+.fv-choice b,
+.fv-tool b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font: 600 22px Fredoka, ui-rounded, system-ui, sans-serif;
+}
+.fv-choice-art {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 82px;
+}
+.fv-choice-art .rainbow {
+  width: 82px;
+  opacity: 1;
+  transform: none;
+}
+.fv-choice-keys {
+  color: #6539c9;
+}
+.fv-tool em {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: #e3ecfd;
+  color: #1f4684;
+  font: 600 13px 'IBM Plex Sans', sans-serif;
+}
+.fv-tip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  border-radius: 26px;
+  background: #cfe3fb;
+  text-align: left;
+}
+.fv-tip .melo {
+  flex: none;
+  overflow: visible;
+}
+.fv-tip p {
+  color: var(--ink);
+}
+.fv-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fv-cards button {
+  appearance: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 130px;
+  border: none;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  font: 600 18px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+}
+.fv-cards b {
+  font: 600 32px Fredoka, ui-rounded, system-ui, sans-serif;
+}
+.fv-cards button:active,
+.fv-options button:active {
+  transform: scale(0.98);
+}
+.fv-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.fv-dots i {
+  width: 44px;
+  height: 11px;
+  border-radius: 6px;
+  background: #cfd5e4;
+}
+.fv-dots .fv-dot-now {
+  background: #2f5fdc;
+}
+.fv-dots .fv-dot-done {
+  background: var(--accent-green);
+}
+.fv-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fv-rainbow {
+  flex: 1;
+  align-items: center;
+  align-self: center;
+}
+.fv-rainbow .rainbow-center-btn {
+  /* The rainbow is centered in the free space, not filling it. */
+  top: 50%;
+  margin-top: 26px;
+  color: #2f5fdc;
+}
+.fv-options {
+  display: flex;
+  gap: 12px;
+}
+.fv-options button {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: clamp(110px, 20vh, 170px);
+  border: none;
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  font: 600 clamp(21px, 6.4vw, 28px) Fredoka, ui-rounded, system-ui, sans-serif;
+  cursor: pointer;
+}
+.fv-options button:disabled {
+  opacity: 0.25;
+}
+.fv-prizes {
+  display: flex;
+  gap: 10px;
+}
+.fv-prizes button {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 112px;
+  padding: 6px;
+  border: 4px solid #fff;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 15px 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+}
+.fv-prizes button[aria-pressed='true'] {
+  border-color: #2f5fdc;
+}
+.fv-hello {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.fv-hello .melo {
+  flex: none;
+}
+.fv-gift {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 28px;
+  background: #2c5a98;
+  color: #fff;
+}
+.fv-gift p {
+  color: #fff;
+}
+.fv-present {
+  width: min(140px, 18vh);
+  height: auto;
+}
+.fv-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.fv-giftcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.fv .rainbow-band {
+  opacity: 1;
+}
+.fv-cards .pp-icon {
+  box-sizing: content-box;
+  padding: 13px;
+  border-radius: 50%;
+  background: #fff;
+}

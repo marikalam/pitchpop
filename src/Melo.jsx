@@ -74,7 +74,7 @@ function Ribbon({ id }) {
 }
 
 // Hats and glasses are drawn level, then tilted with the note head.
-function Hat({ id }) {
+export function Hat({ id }) {
   switch (id) {
     case 'party':
       return (

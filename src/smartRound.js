@@ -1,6 +1,6 @@
 import { loadRoundHistory } from './roundHistory.js';
 
-// Smart rounds: a Pitch Practice round still has 20 chords, but the colors
+// Smart rounds: a Pitch Practice round still has 20 chords (fewer in a new player's first rounds), but the colors
 // a player missed in their last few rounds come up more often, the color
 // they mix one up with is played right next to it, the first two chords
 // and the last are ones they know (to start and end on a win), and a
