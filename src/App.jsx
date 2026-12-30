@@ -125,7 +125,7 @@ const HOME_CARDS = [
   // Two tools that go together share a tile, with tabs inside to switch
   // (TOOL_GROUPS): it opens the one used last.
   { id: 'scales', icon: 'scales', title: 'Scales & Hanon', from: '#1a9aac', to: '#0b7283', group: 'technique' },
-  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c', group: 'reading' },
+  { id: 'noterush', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c', group: 'reading' },
   { id: 'theory', icon: 'book', title: 'Theory', from: '#e2507f', to: '#bb3461' },
 ];
 // Tools that share a home tile, and the tabs at the top of each.
@@ -135,12 +135,12 @@ const TOOL_GROUPS = {
     { id: 'hanon', label: 'Hanon' },
   ],
   reading: [
-    { id: 'notespeller', label: 'Notes' },
     { id: 'noterush', label: 'Note Rush' },
+    { id: 'notespeller', label: 'Notes' },
   ],
 };
 const GROUP_OF = Object.fromEntries(Object.entries(TOOL_GROUPS).flatMap(([g, tabs]) => tabs.map((t) => [t.id, g])));
-const GROUP_KEY = 'pitchpop-tool-tab-v1';
+const GROUP_KEY = 'pitchpop-tool-tab-v2';
 function lastInGroup(group) {
   try {
     const id = JSON.parse(localStorage.getItem(GROUP_KEY) || '{}')[group];
