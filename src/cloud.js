@@ -577,6 +577,11 @@ export async function loadMyPitchPopPlan() {
   }
 }
 
+// Settings > Play times: when this family's players played, in both apps.
+export function loadMyPlayTimes(days = 21) {
+  return ownerRpc('my_play_times', { days });
+}
+
 export async function ownerRpc(name, args) {
   try {
     const { data, error } = await supabase.rpc(name, args);
