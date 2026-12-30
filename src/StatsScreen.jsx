@@ -19,7 +19,6 @@ const ACTIVITY_NAMES = {
   "first:color": "First visit: color game",
   "first:piano": "First visit: piano",
   "first:account": "First visit: create account",
-  "first:not-now": "First visit: not now",
   tots: "Tiny Tots",
   "single-notes": "Single Notes",
   twins: "Twin practice",

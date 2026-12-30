@@ -4,7 +4,6 @@ import { later, newSound } from './soundBus.js';
 import { playCorrectChime, playWrongBuzz, noteLabel } from './piano.js';
 import { prewarmVoices, speakColorName } from './speech.js';
 import { statHomeTap, statRoundDone } from './stats.js';
-import { dayKey } from './streak.js';
 import { plansOn } from './plan.js';
 import { SoundNotice } from './SoundButton.jsx';
 import Icon from './Icon.jsx';
@@ -14,7 +13,8 @@ import Rainbow from './Rainbow.jsx';
 
 // A new family's first two minutes, before the account: Melo says hi, two
 // colors, three easy questions, a prize for Melo to wear, then the
-// grown-up is asked to make an account to keep it. Tomorrow a present with
+// grown-up makes the account that keeps it (nothing more without one,
+// except the piano's keys). Tomorrow a present with
 // the next color is waiting. Families who come for the piano get the piano
 // tools instead. What's happened is kept in firstVisit.js.
 const FIRST_COLORS = ['red', 'yellow'];
@@ -25,17 +25,6 @@ const PRIZES = [
   { id: 'crown', name: 'Crown', view: '24 24 56 50' },
 ];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-
-// A short round from the colors met: shuffled, never three in a row.
-function shortRound(names, total = 5) {
-  const out = [];
-  while (out.length < total) {
-    const n = out.length;
-    const ok = names.filter((c) => !(n >= 2 && out[n - 1] === c && out[n - 2] === c));
-    out.push(ok[Math.floor(Math.random() * ok.length)]);
-  }
-  return out;
-}
 
 function Present() {
   return (
@@ -78,18 +67,13 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
 
   function finished(right) {
     statRoundDone({ activity: 'first-visit', lang: 'en', correct: right, total: queue.length });
-    const met = [...new Set([...visit.colors, ...queue])];
-    const first = !visit.prize;
     newSound();
-    save({ colors: met, day: visit.day || dayKey(), step: first ? 'prize' : met.length > visit.colors.length ? 'save' : 'home' });
+    save({ colors: FIRST_COLORS, step: 'prize' });
   }
 
   if (pianoOpen) {
     return <Piano engine={engine} onClose={() => setPianoOpen(false)} />;
   }
-
-  const giftToday = !signedIn && visit.day && visit.day < dayKey() && !visit.colors.includes(GIFT_COLOR);
-  const giftLater = visit.day && !giftToday && !visit.colors.includes(GIFT_COLOR);
 
   return (
     <div className={`page fv-page${step === 'prize' ? ' fv-page-prize' : ''}`}>
@@ -131,20 +115,18 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
 
         {step === 'meet' && (
           <Meet
-            colors={(giftToday ? [GIFT_COLOR] : FIRST_COLORS).map(colorOf)}
+            colors={FIRST_COLORS.map(colorOf)}
             engine={engine}
-            onReady={() => play(giftToday ? [GIFT_COLOR, 'red', 'yellow', GIFT_COLOR] : ['red', 'yellow', 'red'])}
+            onReady={() => play(['red', 'yellow', 'red'])}
           />
         )}
 
         {step === 'play' && queue && (
           <Questions
-            key={queue.join()}
             queue={queue.map(colorOf)}
-            options={['red', 'yellow', GIFT_COLOR].filter((n) => queue.includes(n) || visit.colors.includes(n)).map(colorOf)}
+            options={FIRST_COLORS.map(colorOf)}
             rainbow={colors}
             engine={engine}
-            prize={!visit.prize}
             onDone={finished}
           />
         )}
@@ -168,8 +150,8 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
             <button className="fv-main" onClick={() => statHomeTap('first:account') || onAccount('sign-up')}>
               Create a free account
             </button>
-            <button className="fv-quiet" onClick={() => statHomeTap('first:not-now') || go('home')}>
-              Not now
+            <button className="fv-quiet" onClick={() => onAccount('sign-in')}>
+              I already have an account
             </button>
           </>
         )}
@@ -180,35 +162,16 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
               <Melo size={78} wear={wear} />
               <h1>You know {visit.colors.length} colors already!</h1>
             </div>
-            {(giftToday || giftLater) && (
-              <section className="fv-gift">
-                <Present />
-                <h2>{giftToday ? 'Your present is ready!' : `Tomorrow: meet ${cap(GIFT_COLOR)}`}</h2>
-                {giftToday ? (
-                  <button className="fv-main fv-main-light" onClick={() => go('meet')}>Open it</button>
-                ) : (
-                  <p>Come back and open it with Melo.</p>
-                )}
-              </section>
-            )}
-            {!giftToday && (
-              <section className="fv-more fv-bottom">
-                <h2>Want more today?</h2>
-                <button className="fv-main" onClick={() => (signedIn ? onGo('play') : play(shortRound(visit.colors)))}>
-                  Play a short round
-                </button>
-                {signedIn ? (
-                  <button className="fv-quiet" onClick={() => onGo('home')}>See everything in PitchPop</button>
-                ) : (
-                  <button className="fv-quiet" onClick={() => go('piano')}>Try the piano tools</button>
-                )}
-              </section>
-            )}
-            {!signedIn && (
-              <button className="fv-quiet" onClick={() => onAccount('sign-up')}>
-                Create a free account
-              </button>
-            )}
+            <section className="fv-gift">
+              <Present />
+              <h2>Tomorrow: meet {cap(GIFT_COLOR)}</h2>
+              <p>Come back and open it with Melo.</p>
+            </section>
+            <section className="fv-more fv-bottom">
+              <h2>Want more today?</h2>
+              <button className="fv-main" onClick={() => onGo('play')}>Play a short round</button>
+              <button className="fv-quiet" onClick={() => onGo('home')}>See everything in PitchPop</button>
+            </section>
           </>
         )}
 
@@ -231,7 +194,7 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
               <em>{plansOn() ? 'Family plan' : 'Free account'}</em>
             </button>
             <div className="fv-bottom fv-stack">
-              <button className="fv-main" onClick={() => go(visit.prize ? 'home' : 'meet')}>Try the color game</button>
+              <button className="fv-main" onClick={() => go('meet')}>Try the color game</button>
               <button className="fv-quiet" onClick={() => onAccount('sign-in')}>I already have an account</button>
             </div>
           </>
@@ -243,7 +206,6 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
 
 function Meet({ colors, engine, onReady }) {
   const [heard, setHeard] = useState([]);
-  const one = colors.length === 1;
   function hear(color) {
     newSound();
     engine.playChord(color.notes);
@@ -254,8 +216,8 @@ function Meet({ colors, engine, onReady }) {
   const ready = colors.every((c) => heard.includes(c.name));
   return (
     <>
-      <h1>{one ? `Meet ${cap(colors[0].name)}!` : 'Every chord has a color'}</h1>
-      <p>{one ? 'Tap to hear it.' : 'Tap each one to hear it.'}</p>
+      <h1>Every chord has a color</h1>
+      <p>Tap each one to hear it.</p>
       <div className="fv-cards">
         {colors.map((c) => (
           <button key={c.name} style={{ background: c.hex, color: c.text }} onClick={() => hear(c)} aria-label={`Hear ${c.name}`}>
@@ -267,7 +229,7 @@ function Meet({ colors, engine, onReady }) {
       </div>
       {/* The questions need both sounds: wait until each has been heard. */}
       <button className="fv-main" disabled={!ready} onClick={onReady}>
-        {ready ? 'I’m ready' : one ? 'Tap the color' : 'Tap both colors'}
+        {ready ? 'I’m ready' : 'Tap both colors'}
       </button>
     </>
   );
@@ -275,7 +237,7 @@ function Meet({ colors, engine, onReady }) {
 
 // Easy questions: a wrong tap fades that color and plays the chord again,
 // so every child gets there.
-function Questions({ queue, options, rainbow, engine, prize, onDone }) {
+function Questions({ queue, options, rainbow, engine, onDone }) {
   const [at, setAt] = useState(0);
   const [out, setOut] = useState([]);
   const [solved, setSolved] = useState(false);
@@ -326,7 +288,7 @@ function Questions({ queue, options, rainbow, engine, prize, onDone }) {
       </button>
       {solved ? (
         <button className="fv-main fv-bottom" onClick={next}>
-          {!last ? 'Next one' : prize ? 'Open your prize' : 'All done!'}
+          {last ? 'Open your prize' : 'Next one'}
         </button>
       ) : (
         <div className="fv-options fv-bottom">

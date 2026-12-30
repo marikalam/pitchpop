@@ -1851,7 +1851,7 @@ export default function App() {
       if (visit.colors.length) guests[0] = { ...guests[0], colors: visit.colors };
       visit.colors.forEach((name) => markColorMet(id, name));
       saveNewPlayer(id, {
-        day: visit.day || dayKey(),
+        day: dayKey(),
         ...(visit.colors.length && !visit.colors.includes(GIFT_COLOR) ? { gift: GIFT_COLOR } : {}),
       });
       if (visit.prize) giveGift(id, visit.prize);

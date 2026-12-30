@@ -2,7 +2,7 @@ import { dayKey } from './streak.js';
 
 // A new family's first visit (FirstVisit.jsx): what's happened so far on
 // this phone, before there's an account: the screen they're on, the colors
-// met, Melo's prize and the day of the first game. Once the account is
+// met and Melo's prize. Once the account is
 // made, the prize and colors go to its first player (App handleSignedIn)
 // and this is only marked done.
 const KEY = 'pitchpop-first-visit-v1';
@@ -26,7 +26,7 @@ function write(key, value) {
   }
 }
 
-export const loadFirstVisit = () => ({ step: 'choose', colors: [], prize: null, day: null, done: false, ...read(KEY) });
+export const loadFirstVisit = () => ({ step: 'choose', colors: [], prize: null, done: false, ...read(KEY) });
 export function saveFirstVisit(changes) {
   const next = { ...loadFirstVisit(), ...changes };
   write(KEY, next);

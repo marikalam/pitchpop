@@ -10541,10 +10541,6 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   color: #565d78;
   cursor: default;
 }
-.fv-main-light {
-  background: #fff;
-  color: #1f4684;
-}
 .fv-quiet {
   min-height: 46px;
   background: none;
