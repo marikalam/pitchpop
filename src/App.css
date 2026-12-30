@@ -10498,9 +10498,6 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-.fv .fv-left {
-  text-align: left;
-}
 .fv-center {
   display: flex;
   flex-direction: column;
@@ -10516,11 +10513,6 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 }
 .fv-bottom {
   margin-top: auto;
-}
-.fv-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 .fv-main,
 .fv-quiet {
@@ -10547,8 +10539,7 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   color: #4d5470;
   font: 600 16px 'IBM Plex Sans', sans-serif;
 }
-.fv-choice,
-.fv-tool {
+.fv-choice {
   appearance: none;
   display: flex;
   align-items: center;
@@ -10564,12 +10555,10 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   text-align: left;
   cursor: pointer;
 }
-.fv-choice > span:last-child,
-.fv-tool > span {
+.fv-choice > span:last-child {
   flex: 1;
 }
-.fv-choice b,
-.fv-tool b {
+.fv-choice b {
   display: block;
   margin-bottom: 2px;
   color: var(--ink);
@@ -10588,30 +10577,6 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 }
 .fv-choice-keys {
   color: #6539c9;
-}
-.fv-tool em {
-  flex: none;
-  padding: 5px 11px;
-  border-radius: 14px;
-  background: #e3ecfd;
-  color: #1f4684;
-  font: 600 13px 'IBM Plex Sans', sans-serif;
-}
-.fv-tip {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 20px;
-  border-radius: 26px;
-  background: #cfe3fb;
-  text-align: left;
-}
-.fv-tip .melo {
-  flex: none;
-  overflow: visible;
-}
-.fv-tip p {
-  color: var(--ink);
 }
 .fv-cards {
   flex: 1;

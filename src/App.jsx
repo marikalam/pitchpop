@@ -8,8 +8,8 @@ import { prewarmVoices, setSpeechLanguage, speakColorName, speakHello, speakResu
 import { setVoiceLang, voiceLang } from './voiceLang.js';
 import { isCurrent, later, newSound, setMuted } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
-import FirstVisit, { GIFT_COLOR, MeloGift } from './FirstVisit.jsx';
-import { FULL_ROUND, giftReady, isFirstVisit, loadFirstVisit, ROUND_LENGTHS, roundLength, saveFirstVisit, saveNewPlayer } from './firstVisit.js';
+import FirstVisit, { FIRST_COLORS, GIFT_COLOR, MeloGift } from './FirstVisit.jsx';
+import { FULL_ROUND, giftReady, loadFirstVisit, ROUND_LENGTHS, roundLength, saveFirstVisit, saveNewPlayer } from './firstVisit.js';
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
@@ -771,12 +771,8 @@ export default function App() {
     };
   }, [cloudUser?.id]);
   setStatsInMenu(statsViewer);
-  // A new family's first visit (FirstVisit.jsx), before there's an account:
-  // `accountForm` is the form it opened ('sign-up' or 'sign-in', and the
-  // tool to open after), `firstVisitDone` its last screen, once signed up.
-  const [firstVisit, setFirstVisit] = useState(isFirstVisit);
-  const [accountForm, setAccountForm] = useState(null);
-  const [firstVisitDone, setFirstVisitDone] = useState(false);
+  // A new family's first visit (FirstVisit.jsx), once they've made their account.
+  const [firstVisit, setFirstVisit] = useState(() => loadFirstVisit().on);
   // Melo's present put off with "Later", until PitchPop is next opened.
   const [giftLater, setGiftLater] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem(WELCOME_KEY) !== '1');
@@ -1852,6 +1848,7 @@ export default function App() {
       // Signing out ends any practice that's on (saved if long enough).
       stopPractice();
       setCloudConnected(false);
+      endFirstVisit();
       // The account's players leave this phone with it.
       try {
         localStorage.removeItem(PROFILES_KEY);
@@ -1868,28 +1865,17 @@ export default function App() {
     // account left on this phone.
     const guests = loadGuestProfiles().map((p) => ({ ...p, name: 'Player 1' }));
     const brandNew = !cloudProfiles.length;
-    // What they did on their first visit goes to the new account's player:
-    // the colors they met, Melo's prize, and a present for tomorrow.
-    // (Never to an account that already has players.)
-    const visit = brandNew && firstVisit ? loadFirstVisit() : null;
-    if (visit) {
-      const { id } = guests[0];
-      if (visit.colors.length) guests[0] = { ...guests[0], colors: visit.colors };
-      visit.colors.forEach((name) => markColorMet(id, name));
-      saveNewPlayer(id, {
-        day: dayKey(),
-        ...(visit.colors.length && !visit.colors.includes(GIFT_COLOR) ? { gift: GIFT_COLOR } : {}),
-      });
-      if (visit.prize) giveGift(id, visit.prize);
-    }
-    // This phone has a family now: signing out goes to the sign-in page.
-    saveFirstVisit({ done: true });
-    if (firstVisit) {
-      setFirstVisit(false);
-      // Melo has already said hello.
-      if (visit) dismissWelcome();
-      setFirstVisitDone(!!visit?.prize && !accountForm?.tool);
-    }
+    // Its player starts with two colors and Melo's first visit; the next
+    // color is in a present for tomorrow.
+    if (brandNew) {
+      guests[0] = { ...guests[0], colors: FIRST_COLORS };
+      FIRST_COLORS.forEach((name) => markColorMet(guests[0].id, name));
+      saveNewPlayer(guests[0].id, { day: dayKey(), gift: GIFT_COLOR });
+      // Melo says hello instead of the welcome card.
+      dismissWelcome();
+      saveFirstVisit({ on: true, step: 'choose' });
+      setFirstVisit(true);
+    } else endFirstVisit();
     const next = brandNew ? guests : cloudProfiles;
     showProfiles(next, 'account');
     setCloudConnected(true);
@@ -1908,18 +1894,12 @@ export default function App() {
     setRoundOutcomes({});
     setRoundMixups({});
     setView((v) => (v === 'account' ? 'home' : v.startsWith('play-') ? 'play-listen' : v));
-    // Signed up from the piano tools: on to the one they tapped.
-    if (visit && accountForm?.tool) setToolAfterSignUp(accountForm.tool);
-    setAccountForm(null);
   }
-  // Opened once the new account is on screen, so its plan is known.
-  const [toolAfterSignUp, setToolAfterSignUp] = useState(null);
-  useEffect(() => {
-    if (!toolAfterSignUp || !cloudUser) return;
-    setToolAfterSignUp(null);
-    openTool(toolAfterSignUp);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toolAfterSignUp, cloudUser]);
+
+  function endFirstVisit() {
+    saveFirstVisit({ on: false });
+    setFirstVisit(false);
+  }
 
   // Melo's present, opened: its color joins the player's, and is
   // introduced the usual way (NewColor.jsx).
@@ -1996,55 +1976,43 @@ export default function App() {
     );
   }
 
-  // PitchPop needs a family account: before anything else, sign up (or
-  // sign in) with email. (A password reset link goes to the account screen.)
-  // Someone new meets Melo and plays first (FirstVisit.jsx).
-  if (!cloudUser && !passwordRecovery && firstVisit && !accountForm) {
-    return <FirstVisit engine={engineRef.current} colors={COLORS} onAccount={(mode, tool = null) => setAccountForm({ mode, tool })} />;
-  }
-  if (cloudUser && firstVisitDone) {
+  // A brand-new family meets Melo first (FirstVisit.jsx).
+  if (cloudUser && !passwordRecovery && firstVisit && profileOwner === 'account') {
     return (
       <FirstVisit
-        signedIn
         engine={engineRef.current}
         colors={COLORS}
-        onGo={(to) => {
-          setFirstVisitDone(false);
+        wear={closetFor(profile).wear}
+        onPrize={(id) => giveGift(profile, id)}
+        onDone={(to) => {
+          endFirstVisit();
           if (to === 'play') startPlay();
+          if (to === 'practice') openTool('practice');
         }}
       />
     );
   }
 
+  // PitchPop needs a family account: before anything else, sign up (or
+  // sign in) with email. (A password reset link goes to the account screen.)
   if (!cloudUser && !passwordRecovery) {
     return (
       <div className="page">
         <div className="app signup-gate">
-          {accountForm && (
-            <button className="back-link" onClick={() => setAccountForm(null)}>
-              ← {t('Back')}
-            </button>
-          )}
           <div className="signup-gate-logo">
             <img className="opening-mark" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" />
             <span className="logo opening-word">
               <LogoWord />
             </span>
           </div>
-          <p className="signup-gate-sub">
-            {accountForm?.mode === 'sign-in'
-              ? 'Welcome back! Sign in to your family account.'
-              : accountForm
-                ? 'Make your free family account to keep everything you do.'
-                : 'Every chord has a color. Make your family account to start playing.'}
-          </p>
+          <p className="signup-gate-sub">Every chord has a color. Make your family account to start playing.</p>
           <AccountScreen
             user={null}
             playerCount={profiles.length}
             onSignedIn={handleSignedIn}
             onAccountDeleted={handleAccountDeleted}
             onOpenPlayers={openSettings}
-            startMode={accountForm?.mode || 'sign-up'}
+            startMode="sign-up"
           />
         </div>
       </div>

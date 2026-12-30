@@ -1,15 +1,10 @@
 import { dayKey } from './streak.js';
 
-// A new family's first visit (FirstVisit.jsx): what's happened so far on
-// this phone, before there's an account: the screen they're on, the colors
-// met and Melo's prize. Once the account is
-// made, the prize and colors go to its first player (App handleSignedIn)
-// and this is only marked done.
+// A new family's first visit (FirstVisit.jsx), right after they make their
+// account: whether it's on, on this phone, and the screen they're on, so
+// closing PitchPop part way comes back to it. What it gives the player
+// (colors, Melo's prize, tomorrow's present) is kept with the account.
 const KEY = 'pitchpop-first-visit-v1';
-// The same key as App's welcome card: set on every phone a family has used.
-const WELCOME_KEY = 'pitchpop-welcome-seen-v1';
-const PROFILES_KEY = 'pitchpop-profiles-v1';
-
 function read(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -26,23 +21,9 @@ function write(key, value) {
   }
 }
 
-export const loadFirstVisit = () => ({ step: 'choose', colors: [], prize: null, done: false, ...read(KEY) });
+export const loadFirstVisit = () => ({ on: false, step: 'choose', ...read(KEY) });
 export function saveFirstVisit(changes) {
-  const next = { ...loadFirstVisit(), ...changes };
-  write(KEY, next);
-  return next;
-}
-
-// Shown only on a phone no family has used: never signed in here, and not
-// opened from an email's link (a new password, say).
-export function isFirstVisit() {
-  try {
-    if (localStorage.getItem(WELCOME_KEY) === '1' || localStorage.getItem(PROFILES_KEY)) return false;
-  } catch {
-    return false;
-  }
-  if (/(access_token|error|type)=/.test(window.__pitchpopLaunchHash || '')) return false;
-  return !loadFirstVisit().done;
+  write(KEY, { ...loadFirstVisit(), ...changes });
 }
 
 // ---- A brand-new account's first player ----

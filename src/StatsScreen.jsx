@@ -18,7 +18,6 @@ const ACTIVITY_NAMES = {
   "first-visit": "First visit",
   "first:color": "First visit: color game",
   "first:piano": "First visit: piano",
-  "first:account": "First visit: create account",
   tots: "Tiny Tots",
   "single-notes": "Single Notes",
   twins: "Twin practice",

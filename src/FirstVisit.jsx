@@ -7,16 +7,13 @@ import { statHomeTap, statRoundDone } from './stats.js';
 import { SoundNotice } from './SoundButton.jsx';
 import Icon from './Icon.jsx';
 import Melo, { Hat } from './Melo.jsx';
-import Piano from './Piano.jsx';
 import Rainbow from './Rainbow.jsx';
 
-// A new family's first two minutes, before the account: Melo says hi, two
-// colors, three easy questions, a prize for Melo to wear, then the
-// grown-up makes the account that keeps it (nothing more without one,
-// except the piano's keys). Tomorrow a present with
-// the next color is waiting. Families who come for the piano get the piano
-// tools instead. What's happened is kept in firstVisit.js.
-const FIRST_COLORS = ['red', 'yellow'];
+// A new family's first two minutes, right after they make their account:
+// Melo says hi, two colors, three easy questions, a prize for Melo to
+// wear, and a present with the next color for tomorrow. Families who come
+// for the piano go straight to the practice timer.
+export const FIRST_COLORS = ['red', 'yellow'];
 export const GIFT_COLOR = 'blue';
 const PRIZES = [
   { id: 'wizard', name: 'Wizard hat', view: '14 0 76 76' },
@@ -36,42 +33,31 @@ function Present() {
   );
 }
 
-// `signedIn`: the account was just made; only the last screen is left.
-// onAccount('sign-up' | 'sign-in', tool): to the account form, and what to
-// open after. onGo('play' | 'home'): on to the app itself.
-export default function FirstVisit({ engine, colors, signedIn = false, onAccount, onGo }) {
-  const [visit, setVisit] = useState(loadFirstVisit);
+// onPrize(id): Melo's prize. onDone('home' | 'play' | 'practice'): on to
+// the app itself.
+export default function FirstVisit({ engine, colors, wear, onPrize, onDone }) {
+  const [step, setStep] = useState(() => loadFirstVisit().step);
   const [queue, setQueue] = useState(null);
-  const [pianoOpen, setPianoOpen] = useState(false);
-  const save = (changes) => setVisit(saveFirstVisit(changes));
-  const go = (step) => {
+  const [picked, setPicked] = useState(null); // the prize, worn at once
+  const go = (next) => {
     newSound();
-    save({ step });
+    setStep(next);
+    saveFirstVisit({ step: next });
   };
   const colorOf = (name) => colors.find((c) => c.name === name);
-  const step = signedIn ? 'home' : visit.step;
-  const wear = { hat: visit.prize };
-
   // Closed part way through the questions: hear the colors again first.
   useEffect(() => {
-    if (step === 'play' && !queue) save({ step: 'meet' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (step === 'play' && !queue) setStep('meet');
   }, [step, queue]);
 
   function play(names) {
-    newSound();
     setQueue(names);
-    save({ step: 'play' });
+    go('play');
   }
 
   function finished(right) {
     statRoundDone({ activity: 'first-visit', lang: 'en', correct: right, total: queue.length });
-    newSound();
-    save({ colors: FIRST_COLORS, step: 'prize' });
-  }
-
-  if (pianoOpen) {
-    return <Piano engine={engine} onClose={() => setPianoOpen(false)} />;
+    go('prize');
   }
 
   return (
@@ -100,14 +86,11 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
               className="fv-choice"
               onClick={() => {
                 statHomeTap('first:piano');
-                go('piano');
+                onDone('practice');
               }}
             >
               <span className="fv-choice-art fv-choice-keys"><Icon name="keys" size="52px" /></span>
-              <span><b>Practice piano</b>Piano, practice timer and scales.</span>
-            </button>
-            <button className="fv-quiet fv-bottom" onClick={() => onAccount('sign-in')}>
-              I already have an account
+              <span><b>Practice piano</b>Time your practice and earn stickers.</span>
             </button>
           </>
         )}
@@ -133,33 +116,18 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
         {step === 'prize' && (
           <Prize
             onPick={(id) => {
-              newSound();
-              save({ prize: id, step: 'save' });
+              onPrize(id);
+              setPicked(id);
+              go('home');
             }}
           />
-        )}
-
-        {step === 'save' && (
-          <>
-            <div className="fv-center fv-grow">
-              <Melo size={170} wear={wear} />
-              <h1>Grown-ups: keep Melo’s prize</h1>
-              <p>A free family account saves prizes and progress on all your phones and tablets.</p>
-            </div>
-            <button className="fv-main" onClick={() => statHomeTap('first:account') || onAccount('sign-up')}>
-              Create a free account
-            </button>
-            <button className="fv-quiet" onClick={() => onAccount('sign-in')}>
-              I already have an account
-            </button>
-          </>
         )}
 
         {step === 'home' && (
           <>
             <div className="fv-hello">
-              <Melo size={78} wear={wear} />
-              <h1>You know {visit.colors.length} colors already!</h1>
+              <Melo size={78} wear={picked ? { ...wear, hat: picked } : wear} />
+              <h1>You know {FIRST_COLORS.length} colors already!</h1>
             </div>
             <section className="fv-gift">
               <Present />
@@ -168,35 +136,12 @@ export default function FirstVisit({ engine, colors, signedIn = false, onAccount
             </section>
             <section className="fv-more fv-bottom">
               <h2>Want more today?</h2>
-              <button className="fv-main" onClick={() => onGo('play')}>Play a short round</button>
-              <button className="fv-quiet" onClick={() => onGo('home')}>See everything in PitchPop</button>
+              <button className="fv-main" onClick={() => onDone('play')}>Play a short round</button>
+              <button className="fv-quiet" onClick={() => onDone('home')}>See everything in PitchPop</button>
             </section>
           </>
         )}
 
-        {step === 'piano' && (
-          <>
-            <h1 className="fv-left">Ready to practice?</h1>
-            <section className="fv-tip">
-              <Melo size={72} mood="cheer" wear={wear} />
-              <p>Practice 5 minutes and Melo gives you a sticker.</p>
-            </section>
-            <button className="fv-tool" onClick={() => setPianoOpen(true)}>
-              <span><b>Piano</b>Play the keys and hear each note.</span>
-            </button>
-            <button className="fv-tool" onClick={() => onAccount('sign-up', 'practice')}>
-              <span><b>Practice timer</b>Counts your minutes at the piano.</span>
-              <em>Free account</em>
-            </button>
-            <button className="fv-tool" onClick={() => onAccount('sign-up', 'scales')}>
-              <span><b>Scales</b>Every key, with fingers shown.</span>
-            </button>
-            <div className="fv-bottom fv-stack">
-              <button className="fv-main" onClick={() => go('meet')}>Try the color game</button>
-              <button className="fv-quiet" onClick={() => onAccount('sign-in')}>I already have an account</button>
-            </div>
-          </>
-        )}
       </main>
     </div>
   );
