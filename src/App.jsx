@@ -161,24 +161,17 @@ function rememberInGroup(id) {
     /* ignore */
   }
 }
-// The tabs at the top of a grouped tool (Scales | Hanon, Notes | Note Rush).
-function ToolTabs({ view, onPick }) {
+// In a tool that shares a home tile, a small link by Back to the other one
+// ("Hanon ›" in Scales, "Notes ›" in Note Rush), instead of another row of
+// tabs over the tool's own buttons.
+function ToolSwitch({ view, onPick }) {
   const tabs = TOOL_GROUPS[GROUP_OF[view]];
-  if (!tabs) return null;
+  const other = tabs?.find((tab) => tab.id !== view);
+  if (!other) return null;
   return (
-    <div className="practice-tabs tool-group-tabs" role="tablist">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          role="tab"
-          aria-selected={view === tab.id}
-          className={`practice-tab${view === tab.id ? ' practice-tab-active' : ''}`}
-          onClick={() => view !== tab.id && onPick(tab.id)}
-        >
-          <span className="practice-tab-label">{t(tab.label)}</span>
-        </button>
-      ))}
-    </div>
+    <button type="button" className="tool-switch" onClick={() => onPick(other.id)}>
+      {t(other.label)} <span aria-hidden="true">›</span>
+    </button>
   );
 }
 const MELODY_SESSION_TAPS = 20;
@@ -369,6 +362,7 @@ function AppHeader({
   onBack,
   showBack,
   hideProfile = false,
+  switchFrom = null,
 }) {
   const rowRef = useRef(null);
   const compact = useCompactLogo(rowRef);
@@ -420,6 +414,7 @@ function AppHeader({
           </button>
           <div className="nav-row-right">
             <SoundNotice />
+            {switchFrom && <ToolSwitch view={switchFrom} onPick={onOpenTool} />}
             {onOpenPractice && <PracticeBadge onOpen={onOpenPractice} />}
           </div>
         </div>
@@ -2194,9 +2189,9 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={goHome}
           />
-          <ToolTabs view={view} onPick={openTool} />
           <NoteRush
             key={profile}
             engine={engineRef.current}
@@ -2227,9 +2222,9 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={goHome}
           />
-          <ToolTabs view={view} onPick={openTool} />
           <NoteSpeller
             key={profile}
             engine={engineRef.current}
@@ -2268,9 +2263,9 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={closeTool}
           />
-          <ToolTabs view={view} onPick={openTool} />
           {view === 'practice' ? (
             <PracticeMode
               engine={engineRef.current}
