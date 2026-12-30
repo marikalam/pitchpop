@@ -17,12 +17,12 @@ export const ICONS = {
     <g fill="#e9eefb"><circle cx="8" cy="36" r="5"/><circle cx="14" cy="38" r="4"/><circle cx="40" cy="36" r="5"/><circle cx="34" cy="38" r="4"/></g>`,
   notes: `<path d="M17 12l20-5v24" fill="none" stroke="${BL}" stroke-width="4" stroke-linejoin="round"/><path d="M17 12v22" stroke="${BL}" stroke-width="4"/>
     <ellipse cx="12.5" cy="35" rx="6.5" ry="5" fill="${BL}"/><ellipse cx="32.5" cy="31" rx="6.5" ry="5" fill="${P}"/>`,
-  staff: `<rect x="4" y="8" width="40" height="32" rx="8" fill="#eef1ff"/>${[15, 20, 25, 30, 35].map((y) => `<path d="M9 ${y}h30" stroke="#aab3d6" stroke-width="1.6"/>`).join('')}
-    <ellipse cx="27" cy="22.5" rx="6" ry="4.3" fill="${P}" transform="rotate(-20 27 22.5)"/><path d="M32.3 21V8" stroke="${P}" stroke-width="2.6" stroke-linecap="round"/>`,
-  scales: `<path d="M5 42h12v-9h12v-9h14v18z" fill="#d0ebff"/><path d="M5 42h12v-9h12v-9h14" fill="none" stroke="${B}" stroke-width="3" stroke-linejoin="round"/>
-    <ellipse cx="11" cy="35" rx="4.2" ry="3.2" fill="${R}"/><path d="M14.8 34.5V22" stroke="${R}" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="23" cy="26" rx="4.2" ry="3.2" fill="${Y}"/><path d="M26.8 25.5V13" stroke="#e8b400" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="36" cy="17" rx="4.2" ry="3.2" fill="${G}"/><path d="M39.8 16.5V4" stroke="${G}" stroke-width="2.4" stroke-linecap="round"/>`,
+  staff: `<rect x="4" y="8" width="40" height="32" rx="8" fill="#e3e8ff"/>${[15, 20, 25, 30, 35].map((y) => `<path d="M9 ${y}h30" stroke="#8a94c4" stroke-width="2"/>`).join('')}
+    <ellipse cx="27" cy="22.5" rx="6" ry="4.3" fill="#7048e8" transform="rotate(-20 27 22.5)"/><path d="M32.3 21V8" stroke="#7048e8" stroke-width="3" stroke-linecap="round"/>`,
+  scales: `<path d="M5 42h12v-9h12v-9h14v18z" fill="#d0ebff"/><path d="M5 42h12v-9h12v-9h14" fill="none" stroke="${B}" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="11" cy="35" rx="5" ry="3.8" fill="${R}"/><path d="M14.8 34.5V22" stroke="${R}" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="23" cy="26" rx="5" ry="3.8" fill="${Y}"/><path d="M26.8 25.5V13" stroke="#e8b400" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="36" cy="17" rx="5" ry="3.8" fill="${G}"/><path d="M39.8 16.5V4" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`,
   target: `<circle cx="24" cy="24" r="19" fill="${R}"/><circle cx="24" cy="24" r="13" fill="${W}"/><circle cx="24" cy="24" r="7.5" fill="${R}"/><circle cx="24" cy="24" r="2.6" fill="${W}"/>`,
   flame: `<path d="M24 4c3 7 13 12 13 24a13 13 0 0 1-26 0c0-6 3-9 6-12 0 4 2 6 4 6-1-7 1-13 3-18z" fill="${O}"/><path d="M24 22c2 4 7 6 7 12a7 7 0 0 1-14 0c0-4 3-6 4-8 1 2 2 3 3 3 0-2-1-4 0-7z" fill="${Y}"/>`,
   speaker: `<path d="M8 19h7l10-8v26l-10-8H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="${BL}"/><path d="M31 17a9 9 0 0 1 0 14M36 12a16 16 0 0 1 0 24" fill="none" stroke="${B}" stroke-width="3.6" stroke-linecap="round"/>`,
