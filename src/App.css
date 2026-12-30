@@ -10411,3 +10411,16 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .scales-dirs {
   margin: 4px 0 2px;
 }
+
+/* Home tiles: clearer pictures (bigger, in a slightly bigger white circle)
+   and white words that stand out on the colors. */
+.home-tiles:not(.home-more) .home-tile-icon .pp-icon {
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.home-tiles:not(.home-more) .home-tile-title {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.1px;
+}
