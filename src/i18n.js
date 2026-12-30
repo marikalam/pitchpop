@@ -97,6 +97,8 @@ const JA = {
   Piano: 'ピアノ',
   Scales: 'スケール',
   Hanon: 'ハノン',
+  'Note Rush': 'ノートラッシュ',
+  'Scales & Hanon': 'スケールとハノン',
   'Practice Mode': 'れんしゅうモード',
   Learn: 'まなぶ',
   NoteSpeller: 'おんぷよみ',
