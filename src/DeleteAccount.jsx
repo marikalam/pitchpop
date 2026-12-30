@@ -49,10 +49,10 @@ export default function DeleteAccount({ email, lost, busy, onDelete }) {
           This permanently deletes the account for <b>{email}</b>. {lost} This can’t be undone.
         </p>
         <ul className="del-list">
-          <li>Every player, their colors, progress, stickers and practice time</li>
+          <li>Every player and their progress, stickers and practice, in PitchPop and in MathPop (they share this account)</li>
           <li>On every phone and tablet signed in to this account</li>
           <li>
-            A PitchPop Family subscription is <b>not</b> cancelled by this. Cancel it first in the iPhone’s Settings › your name ›
+            A PitchPop Family or MathPop Plus subscription is <b>not</b> cancelled by this. Cancel it first in the iPhone’s Settings › your name ›
             Subscriptions.
           </li>
         </ul>
