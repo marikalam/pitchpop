@@ -313,9 +313,105 @@ function Place({ id, square = false }) {
 // fit it. DARK_PLACES need light text on top.
 export const DARK_PLACES = ['stage', 'space', 'concert', 'sea'];
 export function PlaceBackdrop({ id }) {
+  if (id === 'beach') return <BeachBackdrop />;
   return (
     <svg className="place-backdrop" viewBox="-18 -43 146 191" preserveAspectRatio="none" aria-hidden="true">
       <Place id={id} square />
+    </svg>
+  );
+}
+
+// The home card's Hawaii beach, drawn wide with light and shade for depth:
+// a glowing sun, sky fading toward the sea, far-off island mountains,
+// waves with foam, shaded sand and a palm with its shadow. It is cut to
+// the card (not stretched), so the sun stays round.
+function BeachBackdrop() {
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="bb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4FB0F2" />
+          <stop offset="0.65" stopColor="#9FD8FF" />
+          <stop offset="1" stopColor="#D9F1FF" />
+        </linearGradient>
+        <radialGradient id="bb-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF6C4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FFF6C4" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="bb-sun" cx="0.38" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#FFF7B8" />
+          <stop offset="1" stopColor="#FFC531" />
+        </radialGradient>
+        <linearGradient id="bb-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5CC0EC" />
+          <stop offset="1" stopColor="#1C6FB8" />
+        </linearGradient>
+        <linearGradient id="bb-sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FCEBC0" />
+          <stop offset="1" stopColor="#E9C27C" />
+        </linearGradient>
+        <linearGradient id="bb-trunk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#5E3A22" />
+          <stop offset="0.45" stopColor="#9A6A45" />
+          <stop offset="1" stopColor="#5E3A22" />
+        </linearGradient>
+        <linearGradient id="bb-leaf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5FB86E" />
+          <stop offset="1" stopColor="#2F7A45" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#bb-sky)" />
+      <circle cx="322" cy="62" r="78" fill="url(#bb-glow)" />
+      <circle cx="322" cy="62" r="34" fill="url(#bb-sun)" />
+      {/* Far clouds */}
+      <g fill="#fff" opacity="0.75">
+        <ellipse cx="70" cy="70" rx="34" ry="9" />
+        <ellipse cx="92" cy="63" rx="20" ry="9" />
+        <ellipse cx="250" cy="128" rx="28" ry="7" />
+      </g>
+      {/* Island mountains far away, hazy */}
+      <path d="M0 236 L40 214 L70 222 L118 196 L160 222 L190 226 V240 H0Z" fill="#7FB4D6" opacity="0.75" />
+      <path d="M250 238 L292 210 L322 220 L360 204 L400 222 V240 H250Z" fill="#8DBEDD" opacity="0.7" />
+      {/* Sea, darker toward the front, with light on the waves */}
+      <rect y="234" width="400" height="126" fill="url(#bb-sea)" />
+      <path d="M0 234H400" stroke="#E6F7FF" strokeWidth="2" opacity="0.8" />
+      <g stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.55">
+        <path d="M30 252q12-5 24 0" />
+        <path d="M140 258q14-5 28 0" />
+        <path d="M262 250q12-5 24 0" />
+        <path d="M330 266q14-5 28 0" />
+        <path d="M80 276q14-6 28 0" />
+        <path d="M210 280q16-6 32 0" />
+      </g>
+      {/* Sand, with foam where the waves reach it */}
+      <path d="M0 304 Q110 286 210 296 T400 292 V360 H0Z" fill="#F2F9FF" opacity="0.85" />
+      <path d="M0 310 Q110 292 210 302 T400 298 V360 H0Z" fill="url(#bb-sand)" />
+      <path d="M0 336 Q120 326 240 336 T400 334 V360 H0Z" fill="#E2B870" opacity="0.45" />
+      <g fill="#D9A95E" opacity="0.6">
+        <circle cx="150" cy="326" r="1.8" />
+        <circle cx="290" cy="320" r="1.6" />
+        <circle cx="350" cy="340" r="2" />
+        <circle cx="230" cy="346" r="1.6" />
+      </g>
+      {/* Palm: its shadow on the sand, a rounded trunk, two-tone leaves */}
+      <ellipse cx="74" cy="330" rx="46" ry="7" fill="#9C7442" opacity="0.35" />
+      <path d="M36 330 C40 280 52 230 82 176 L94 182 C66 232 54 282 52 330Z" fill="url(#bb-trunk)" />
+      <g stroke="#4A2C18" strokeWidth="1.6" opacity="0.45">
+        <path d="M38 310h14M41 290h14M45 270h14M50 250h14M57 230h14M65 211h13M74 193h12" />
+      </g>
+      <g fill="url(#bb-leaf)">
+        <path d="M88 178 C60 160 30 164 8 186 C34 176 62 176 88 182Z" />
+        <path d="M88 178 C70 150 44 138 18 142 C44 152 66 164 86 184Z" />
+        <path d="M88 178 C96 146 120 130 150 132 C126 142 104 160 92 184Z" />
+        <path d="M88 178 C116 166 148 172 168 196 C142 184 116 182 90 184Z" />
+        <path d="M88 178 C84 150 92 126 110 110 C100 132 96 156 92 182Z" />
+      </g>
+      <g fill="none" stroke="#24603A" strokeWidth="1.4" opacity="0.6">
+        <path d="M86 181 C62 172 36 174 14 184" />
+        <path d="M90 181 C114 172 140 176 162 192" />
+      </g>
+      <circle cx="84" cy="184" r="5.5" fill="#6B4226" />
+      <circle cx="93" cy="186" r="5" fill="#7D5030" />
     </svg>
   );
 }
