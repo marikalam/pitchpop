@@ -1789,6 +1789,7 @@ export default function App() {
   const NEXT_LABELS = {
     'color-test': 'Pitch Practice',
     tots: 'Tiny Tots',
+    noterush: 'Note Rush',
     notespeller: 'NoteSpeller',
     'single-notes': 'Single Notes',
     'note-twins': 'Note twins',

@@ -3,6 +3,7 @@ import { noteText, t } from './i18n.js';
 import { keyText } from './noteNames.js';
 import { playWrongBuzz } from './piano.js';
 import { newSound } from './soundBus.js';
+import { recordNoteRound } from './todayPlan.js';
 import { buildNoteQueue, lettersFor, readingClef, readingLetters, readingLevel } from './noteReading.js';
 import Staff from './Staff.jsx';
 import Melo from './Melo.jsx';
@@ -137,6 +138,8 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       saveSpeed(playerId, next);
     }
     setLevelChange(next - speedLevel);
+    // Every song played counts for today's list, with the notes missed.
+    recordNoteRound(playerId, g.misses || {});
     if (!didFail) onComplete?.(g.hits, TOTAL);
   }
 
@@ -162,7 +165,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       const late = g.notes.filter((n) => time - n.born >= n.fall);
       if (late.length) {
         g.notes = g.notes.filter((n) => time - n.born < n.fall);
-        late.forEach(() => missed());
+        late.forEach((n) => missed(n.note.letter));
       }
       setNotes(g.notes);
       if (g.over) return;
@@ -206,8 +209,13 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     if (g.power === 0) finish(true);
   }
 
-  function missed() {
+  function miss(g, letter) {
+    g.misses = { ...g.misses, [letter]: (g.misses?.[letter] || 0) + 1 };
+  }
+
+  function missed(letter) {
     const g = game.current;
+    miss(g, letter);
     g.resolved += 1;
     g.combo = 0;
     setCombo(0);
@@ -245,6 +253,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       engine.playPitch(target.note.letter, target.note.octave);
     } else {
       playWrongBuzz();
+      miss(g, target.note.letter);
       g.combo = 0;
       setCombo(0);
       showFlash(t('It was {letter}', { letter: noteText(target.note.letter) }), 'miss');

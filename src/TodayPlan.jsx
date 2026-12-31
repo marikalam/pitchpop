@@ -6,10 +6,11 @@ import Icon from './Icon.jsx';
 import { t } from './i18n.js';
 
 // Short names for the chips, and for the big Next button.
-const SHORT = { 'color-test': 'Pitch', tots: 'Tiny Tots', notespeller: 'Notes', theory: 'Theory', practice: 'Piano' };
+const SHORT = { 'color-test': 'Pitch', tots: 'Tiny Tots', noterush: 'Note Rush', notespeller: 'Notes', theory: 'Theory', practice: 'Piano' };
 const NEXT = {
   'color-test': 'Pitch Practice',
   tots: 'Tiny Tots',
+  noterush: 'Note Rush',
   notespeller: 'NoteSpeller',
   theory: 'Theory quiz',
   practice: 'Piano practice',
