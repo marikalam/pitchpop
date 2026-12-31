@@ -19,6 +19,7 @@ const STORES = [
   { key: 'pitchpop-note-stats-v1' },
   { key: 'pitchpop-noterush-best-v1' },
   { key: 'pitchpop-noterush-speed-v1' },
+  { key: 'pitchpop-noterush-path-v1' },
   { key: 'pitchpop-notespeller-best-v1' },
   { key: 'pitchpop-notespeller-level-v1' },
   { key: 'pitchpop-notespeller-log-v1' },
