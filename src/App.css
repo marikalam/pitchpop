@@ -10981,3 +10981,17 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .home-fit .home-tiles:not(.home-more) {
   grid-template-rows: repeat(2, minmax(118px, auto));
 }
+
+/* On a place (the beach...), the rainbow is part of the sky, not stuck on
+   top: see-through, soft-edged, fading out toward its feet, no clouds. */
+.home-hero-place .home-hero-rainbow .rainbow {
+  filter: blur(0.6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.15) 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.15) 92%, transparent 100%);
+}
+.home-hero-place .home-hero-rainbow .rainbow-band {
+  opacity: 0.72;
+}
+.home-hero-place .home-hero-rainbow .rainbow-cloud {
+  display: none;
+}
