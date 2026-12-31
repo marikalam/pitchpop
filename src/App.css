@@ -10928,3 +10928,56 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
   font-size: 14px;
   color: var(--ink-dim);
 }
+
+/* Home tool tiles, clearer: white cards with a soft colored badge for the
+   icon, a dark name and a short line saying what's inside. */
+.home-fit .home-tiles:not(.home-more) .home-tile,
+.home-tiles:not(.home-more) .home-tile {
+  background: #fff;
+  border: 1.5px solid #e6e8f2;
+  border-bottom: 4px solid var(--card-from);
+  box-shadow: 0 2px 8px rgba(40, 50, 110, 0.07);
+  color: #1c2540;
+  text-shadow: none;
+  min-height: 118px;
+  gap: 4px;
+  padding: 12px 4px 10px;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-icon,
+.home-tiles:not(.home-more) .home-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card-from) 16%, #fff);
+  font-size: 34px;
+}
+.home-tiles:not(.home-more) .home-tile-icon .pp-icon {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.home-fit .home-tiles:not(.home-more) .home-tile-title,
+.home-tiles:not(.home-more) .home-tile-title {
+  color: #1c2540;
+  text-shadow: none;
+  font-size: 16px;
+}
+.home-tiles:not(.home-more) .home-tile-title-long {
+  font-size: 13.5px;
+}
+.home-tile-sub {
+  color: #6b7390;
+  font: 600 12px 'IBM Plex Sans', system-ui, sans-serif;
+  line-height: 1.15;
+  text-align: center;
+}
+.home-more .home-tile-sub {
+  display: none;
+}
+.home-fit .home-tiles:not(.home-more) {
+  grid-template-rows: repeat(2, minmax(118px, auto));
+}
