@@ -119,14 +119,14 @@ const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'noterush', 's
 notePhone();
 
 const HOME_CARDS = [
-  { id: 'explore', icon: 'notes', title: 'Explore', from: '#ec8a1c', to: '#c9610c' },
-  { id: 'piano', icon: 'keys', title: 'Piano', from: '#8758ea', to: '#6539c9' },
-  { id: 'practice', icon: 'timer', title: 'Practice', from: '#ec6a2c', to: '#c84a12' },
+  { id: 'explore', icon: 'notes', title: 'Explore', sub: 'Hear each color',  from: '#ec8a1c', to: '#c9610c' },
+  { id: 'piano', icon: 'keys', title: 'Piano', sub: 'Play the keys',  from: '#8758ea', to: '#6539c9' },
+  { id: 'practice', icon: 'timer', title: 'Practice', sub: 'Timer & log',  from: '#ec6a2c', to: '#c84a12' },
   // Two tools that go together share a tile, with tabs inside to switch
   // (TOOL_GROUPS): it opens the one used last.
-  { id: 'scales', icon: 'scales', title: 'Scales & Hanon', from: '#1a9aac', to: '#0b7283', group: 'technique' },
-  { id: 'noterush', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c', group: 'reading' },
-  { id: 'theory', icon: 'book', title: 'Theory', from: '#e2507f', to: '#bb3461' },
+  { id: 'scales', icon: 'scales', title: 'Scales & Hanon', sub: 'Fingering',  from: '#1a9aac', to: '#0b7283', group: 'technique' },
+  { id: 'noterush', icon: 'staff', title: 'Notes', sub: 'Note Rush',  from: '#2aa268', to: '#18804c', group: 'reading' },
+  { id: 'theory', icon: 'book', title: 'Theory', sub: 'Music signs',  from: '#e2507f', to: '#bb3461' },
 ];
 // Tools that share a home tile, and the tabs at the top of each.
 const TOOL_GROUPS = {
@@ -2740,6 +2740,7 @@ export default function App() {
                     <Icon name={card.icon} />
                   </span>
                   <span className={`home-tile-title${t(card.title).length > 10 ? ' home-tile-title-long' : ''}`}>{t(card.title)}</span>
+                  <span className="home-tile-sub">{t(card.sub)}</span>
                 </button>
               ))}
             </div>
