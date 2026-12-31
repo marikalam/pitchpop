@@ -15,13 +15,12 @@ const R = '#ff6b6b',
 export const ICONS = {
   rainbow: `${[R, Y, B].map((c, i) => `<path d="M${6 + i * 6} 34a${18 - i * 6} ${18 - i * 6} 0 0 1 ${36 - i * 12} 0" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`).join('')}
     <g fill="#e9eefb"><circle cx="8" cy="36" r="5"/><circle cx="14" cy="38" r="4"/><circle cx="40" cy="36" r="5"/><circle cx="34" cy="38" r="4"/></g>`,
-  notes: `<g fill="#e8740c"><ellipse cx="14" cy="36" rx="6.5" ry="4.8" transform="rotate(-20 14 36)"/><ellipse cx="34" cy="32" rx="6.5" ry="4.8" transform="rotate(-20 34 32)"/>
-    <path d="M17.8 10.2L41.8 5.4v6L17.8 16.2z"/></g><path d="M19.6 34.4V12M39.6 30.4V8" stroke="#e8740c" stroke-width="3.6"/>`,
+  notes: `<g fill="#e8740c"><ellipse cx="13" cy="37" rx="6.5" ry="4.8" transform="rotate(-20 13 37)"/><ellipse cx="33" cy="33" rx="6.5" ry="4.8" transform="rotate(-20 33 33)"/>
+    <path d="M15.7 9.6L39.3 4.8v5.6L15.7 15.2z"/></g><path d="M17.5 36.2V12M37.5 32.2V8" stroke="#e8740c" stroke-width="3.6"/>`,
   staff: `<g stroke="#9fd8bb" stroke-width="2.2" stroke-linecap="round">${[12, 19, 26, 33, 40].map((y) => `<path d="M5 ${y}h38"/>`).join('')}</g>
-    <ellipse cx="22" cy="26" rx="6.2" ry="4.6" fill="#1d9a5e" transform="rotate(-20 22 26)"/><path d="M27.6 24.2V5" stroke="#1d9a5e" stroke-width="3.4" stroke-linecap="round"/>`,
-  scales: `<path d="M4 44V36h13v-9h13v-9h14v26z" fill="#9bd9e3"/>
-    <g fill="#0f8fa3"><ellipse cx="10.5" cy="31" rx="5" ry="3.7" transform="rotate(-20 10.5 31)"/><ellipse cx="23.5" cy="22" rx="5" ry="3.7" transform="rotate(-20 23.5 22)"/><ellipse cx="37" cy="13" rx="5" ry="3.7" transform="rotate(-20 37 13)"/></g>
-    <path d="M14.8 29.8V17M27.8 20.8V8M41.3 11.8V2" stroke="#0f8fa3" stroke-width="3" stroke-linecap="round"/>`,
+    <ellipse cx="21" cy="26" rx="6.2" ry="4.6" fill="#1d9a5e" transform="rotate(-20 21 26)"/><path d="M25.3 25.2V5" stroke="#1d9a5e" stroke-width="3.4"/>`,
+  scales: `<path d="M3 45V41h13V31h13V21h16v24z" fill="#9bd9e3"/>
+    <g fill="#0f8fa3">${[[10, 37.5], [23, 27.5], [36, 17.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.7" transform="rotate(-20 ${x} ${y})"/><rect x="${x + 1.9}" y="${y - 13}" width="3" height="12.4"/>`).join('')}</g>`,
   target: `<circle cx="24" cy="24" r="19" fill="${R}"/><circle cx="24" cy="24" r="13" fill="${W}"/><circle cx="24" cy="24" r="7.5" fill="${R}"/><circle cx="24" cy="24" r="2.6" fill="${W}"/>`,
   flame: `<path d="M24 4c3 7 13 12 13 24a13 13 0 0 1-26 0c0-6 3-9 6-12 0 4 2 6 4 6-1-7 1-13 3-18z" fill="${O}"/><path d="M24 22c2 4 7 6 7 12a7 7 0 0 1-14 0c0-4 3-6 4-8 1 2 2 3 3 3 0-2-1-4 0-7z" fill="${Y}"/>`,
   speaker: `<path d="M8 19h7l10-8v26l-10-8H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="${BL}"/><path d="M31 17a9 9 0 0 1 0 14M36 12a16 16 0 0 1 0 24" fill="none" stroke="${B}" stroke-width="3.6" stroke-linecap="round"/>`,
@@ -31,7 +30,7 @@ export const ICONS = {
     <g fill="#2a1f5c">${[14.1, 20.7, 33.9].map((x) => `<rect x="${x - 2.5}" y="12.5" width="5" height="13.5" rx="1.2"/>`).join('')}</g>`,
   book: `<path d="M24 13c-5-3.6-12-4-19-2.4v27.6c7-1.6 14-1.2 19 2.4 5-3.6 12-4 19-2.4V10.6C36 9 29 9.4 24 13z" fill="#d23f72"/>
     <path d="M8.5 13.6c5.2-.8 10.6 0 13.5 2.2v20.5c-3-1.9-8.3-2.7-13.5-2z" fill="#fff"/><path d="M39.5 13.6c-5.2-.8-10.6 0-13.5 2.2v20.5c3-1.9 8.3-2.7 13.5-2z" fill="#fff"/>
-    <ellipse cx="31.6" cy="29" rx="3.4" ry="2.6" fill="#d23f72" transform="rotate(-20 31.6 29)"/><path d="M34.6 28.2V18.5" stroke="#d23f72" stroke-width="2" stroke-linecap="round"/>`,
+    <ellipse cx="31.6" cy="29" rx="3.4" ry="2.6" fill="#d23f72" transform="rotate(-20 31.6 29)"/><path d="M33.8 28.4V18.5" stroke="#d23f72" stroke-width="2"/>`,
   party: `<path d="M8 42l8-24 14 14z" fill="${O}"/><path d="M11.5 31.5l5 5M13.5 25.5l9 9" stroke="${Y}" stroke-width="2.6"/>
     <circle cx="30" cy="10" r="2.6" fill="${R}"/><circle cx="39" cy="19" r="2.6" fill="${B}"/><rect x="34" y="6" width="4" height="4" rx="1" fill="${G}" transform="rotate(20 36 8)"/><rect x="38" y="28" width="4" height="4" rx="1" fill="${P}" transform="rotate(-20 40 30)"/>
     <path d="M23 15c1-4 4-6 7-5M31 23c3-1 6 0 7 3" fill="none" stroke="${PK}" stroke-width="2.4" stroke-linecap="round"/>`,
