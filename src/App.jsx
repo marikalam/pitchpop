@@ -2684,17 +2684,6 @@ export default function App() {
                     openPracticeFromBadge();
                   }}
                 />
-                {/* Melo's Closet and the Sticker book behind one button, so
-                    the home page stays simple (MeloWorld.jsx). */}
-                <button className="home-practice home-stickers" onClick={() => openTool('world')}>
-                  <span className="home-practice-icon" aria-hidden="true">
-                    <Icon name="gift" />
-                  </span>
-                  <span className="home-stickers-word">{t("Melo's World")}</span>
-                  {((cloudUser && pendingStickers(profile) > 0) || newClosetItems(profile).length > 0) && (
-                    <span className="home-stickers-badge">{t('NEW')}</span>
-                  )}
-                </button>
               </div>
             </section>
 
