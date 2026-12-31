@@ -184,11 +184,11 @@ export function todayPlan({
         : t('Note Rush'),
       sub: tricky.length
         ? screenLanguage() === 'ja'
-          ? t('Missed {n} times last time · 1 song', { n: missed })
-          : `Missed ${missed} ${missed === 1 ? 'time' : 'times'} last time · 1 song`
+          ? t('Missed {n} times last time · 30 notes', { n: missed })
+          : `Missed ${missed} ${missed === 1 ? 'time' : 'times'} last time · 30 notes`
         : last
-          ? t('All right last time! · 1 song')
-          : t('Play one song of falling notes'),
+          ? t('All right last time! · 30 notes')
+          : t('Read 30 falling notes'),
       done: noteRounds.some((r) => r.day === today),
     });
   }

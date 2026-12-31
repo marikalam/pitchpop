@@ -103,7 +103,7 @@ function UnlockCard({ note, count }) {
       <p className="rush-unlock-name">
         {noteText(note.letter)} · {clefName(note)}
       </p>
-      <p className="rush-unlock-sub">{t('Level {n} · it comes up a lot in the next song', { n: count - 2 })}</p>
+      <p className="rush-unlock-sub">{t('Level {n} · it comes up a lot next round', { n: count - 2 })}</p>
     </div>
   );
 }
@@ -332,7 +332,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     const stars = failed ? 0 : pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 50 ? 1 : 0;
     return (
       <div className="rush rush-done">
-        <h2 className="rush-title">{failed ? t('Out of power!') : t('Song complete!')}</h2>
+        <h2 className="rush-title">{failed ? t('Out of power!') : t('Round complete!')}</h2>
         <div className="rush-stars" aria-label={`${stars} of 3 stars`}>
           {[0, 1, 2].map((i) => (
             <svg key={i} viewBox="0 0 24 24" className={i < stars ? 'rush-star-on' : ''} aria-hidden="true">
@@ -343,7 +343,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
         <div className="rush-score-big">{score}</div>
         <p className="rush-best">{newBest ? t('New best!') : t('Best: {best}', { best })}</p>
         {unlocked && <UnlockCard note={unlocked} count={count} />}
-        {levelChange > 0 && <p className="rush-level-up">{t('Next song goes a little faster!')}</p>}
+        {levelChange > 0 && <p className="rush-level-up">{t('Next round goes a little faster!')}</p>}
         {!unlocked && !failed && count < PATH.length && hits / TOTAL < 0.85 && (
           <p className="rush-next-note">{t('Get 26 of 30 right to unlock a new note')}</p>
         )}
