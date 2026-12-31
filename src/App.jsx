@@ -69,6 +69,7 @@ import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/ma
 import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
 import Melo, { DARK_PLACES, PlaceBackdrop } from './Melo.jsx';
+import MeloIsland, { HomeIsland } from './MeloIsland.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor, giveGift, newItems as newClosetItems, stickersToSpend } from './meloCloset.js';
 import MeloWorld from './MeloWorld.jsx';
@@ -730,6 +731,8 @@ export default function App() {
   const [opening, setOpening] = useState(() => !!rememberedAccount());
   // Closet or Sticker book opened from Melo's World (closeTool goes back there).
   const [fromWorld, setFromWorld] = useState(false);
+  // Melo's Island opened by tapping Melo: the closet opens first.
+  const [islandDress, setIslandDress] = useState(false);
   useEffect(() => {
     if (!opening) return undefined;
     const started = performance.now();
@@ -1591,7 +1594,7 @@ export default function App() {
   // Piano, Practice Mode and Music Theory are side trips like Explore:
   // closing one goes back to wherever the player was (a quiz in progress
   // included) instead of restarting the color game.
-  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet', 'world'];
+  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet', 'world', 'island'];
 
   // The header's practice pill, on every screen: back to the timer (in
   // Practice Mode itself, to its Timer tab).
@@ -2246,6 +2249,24 @@ export default function App() {
     return <Piano engine={engineRef.current} onClose={closeTool} />;
   }
 
+  // Melo's Island: the whole screen is the island (tap Melo to dress them).
+  if (view === 'island') {
+    return (
+      <MeloIsland
+        key={profile}
+        playerId={profile}
+        playerColors={currentProfile.colors}
+        colors={COLORS}
+        engine={engineRef.current}
+        dressFirst={islandDress}
+        onBack={() => {
+          setIslandDress(false);
+          goHome();
+        }}
+      />
+    );
+  }
+
   if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'notetwins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet' || view === 'world') {
     // Practice Mode fits on one screen (its tools are tabs); the Music
     // Theory glossary and the method explanation are reading pages and
@@ -2602,11 +2623,25 @@ export default function App() {
               <div className="home-hero-rainbow">
                 <Rainbow colors={COLORS} activeName={null} visible pretty />
               </div>
-              {/* Melo, dressed from the closet: tap to open Melo's World. */}
-              <button className="home-melo" onClick={() => openTool('world')} aria-label={t("Melo's World")}>
-                <Melo size={64} wear={closetFor(profile).wear} />
+              {/* Melo on Melo's Island: tap the island to build on it (the
+                  whole screen), tap Melo to change Melo's clothes there. */}
+              <div className="home-melo home-melo-island">
+                <HomeIsland
+                  playerId={profile}
+                  wear={closetFor(profile).wear}
+                  onOpen={() => {
+                    statHomeTap('island');
+                    setIslandDress(false);
+                    openTool('island');
+                  }}
+                  onMelo={() => {
+                    statHomeTap('island-melo');
+                    setIslandDress(true);
+                    openTool('island');
+                  }}
+                />
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
-              </button>
+              </div>
               <h2 className="home-hello">
                 {cloudUser ? t('Hi, {name}!', { name: currentProfile.name }) : t('Every chord has a color')}
               </h2>
