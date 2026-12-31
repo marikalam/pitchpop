@@ -1,5 +1,5 @@
 // Note Rush levels: each player's notes grow one at a time. They start
-// with a few notes around middle C on the treble staff; every strong song
+// with a few notes around middle C on the treble staff; every strong round
 // unlocks the next note on the path below, which brings in the bass clef
 // around middle C, then works outward on both staffs, one line or space
 // at a time, up to two ledger lines. The level (how many notes are
@@ -58,7 +58,7 @@ export function saveUnlocked(playerId, count) {
   }
 }
 
-// The notes a song uses: the unlocked part of the path, only the letters a
+// The notes a round uses: the unlocked part of the path, only the letters a
 // parent picked for the player (all by default). A pick that leaves fewer
 // than two notes is ignored.
 export function poolFor(playerId, count) {
@@ -79,23 +79,23 @@ function shuffle(list) {
   return copy;
 }
 
-// A song's notes: shuffled passes through the pool, with the newest note
+// A round's notes: shuffled passes through the pool, with the newest note
 // coming up more (about one in four) so it gets learned; never the same
 // note twice in a row.
 export function buildSong(pool, total, newest) {
   const rest = newest ? pool.filter((n) => !same(n, newest)) : pool;
-  const song = [];
+  const round = [];
   let pass = [];
-  while (song.length < total) {
-    const prev = song[song.length - 1];
-    if (newest && rest.length && song.length % 4 === 1 && !same(prev, newest)) {
-      song.push(newest);
+  while (round.length < total) {
+    const prev = round[round.length - 1];
+    if (newest && rest.length && round.length % 4 === 1 && !same(prev, newest)) {
+      round.push(newest);
       continue;
     }
     if (!pass.length) pass = shuffle(rest.length ? rest : pool);
     let i = pass.findIndex((n) => !same(n, prev));
     if (i < 0) i = 0;
-    song.push(pass.splice(i, 1)[0]);
+    round.push(pass.splice(i, 1)[0]);
   }
-  return song;
+  return round;
 }
