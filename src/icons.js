@@ -15,28 +15,30 @@ const R = '#ff6b6b',
 export const ICONS = {
   rainbow: `${[R, Y, B].map((c, i) => `<path d="M${6 + i * 6} 34a${18 - i * 6} ${18 - i * 6} 0 0 1 ${36 - i * 12} 0" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`).join('')}
     <g fill="#e9eefb"><circle cx="8" cy="36" r="5"/><circle cx="14" cy="38" r="4"/><circle cx="40" cy="36" r="5"/><circle cx="34" cy="38" r="4"/></g>`,
-  notes: `<path d="M17 12l20-5v24" fill="none" stroke="${BL}" stroke-width="4" stroke-linejoin="round"/><path d="M17 12v22" stroke="${BL}" stroke-width="4"/>
-    <ellipse cx="12.5" cy="35" rx="6.5" ry="5" fill="${BL}"/><ellipse cx="32.5" cy="31" rx="6.5" ry="5" fill="${P}"/>`,
-  staff: `<rect x="4" y="8" width="40" height="32" rx="8" fill="#e3e8ff"/>${[15, 20, 25, 30, 35].map((y) => `<path d="M9 ${y}h30" stroke="#8a94c4" stroke-width="2"/>`).join('')}
-    <ellipse cx="27" cy="22.5" rx="6" ry="4.3" fill="#7048e8" transform="rotate(-20 27 22.5)"/><path d="M32.3 21V8" stroke="#7048e8" stroke-width="3" stroke-linecap="round"/>`,
-  scales: `<path d="M5 42h12v-9h12v-9h14v18z" fill="#d0ebff"/><path d="M5 42h12v-9h12v-9h14" fill="none" stroke="${B}" stroke-width="3.5" stroke-linejoin="round"/>
-    <ellipse cx="11" cy="35" rx="5" ry="3.8" fill="${R}"/><path d="M14.8 34.5V22" stroke="${R}" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="23" cy="26" rx="5" ry="3.8" fill="${Y}"/><path d="M26.8 25.5V13" stroke="#e8b400" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="36" cy="17" rx="5" ry="3.8" fill="${G}"/><path d="M39.8 16.5V4" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`,
+  notes: `<g fill="#e8740c"><ellipse cx="14" cy="36" rx="6.5" ry="4.8" transform="rotate(-20 14 36)"/><ellipse cx="34" cy="32" rx="6.5" ry="4.8" transform="rotate(-20 34 32)"/>
+    <path d="M17.8 10.2L41.8 5.4v6L17.8 16.2z"/></g><path d="M19.6 34.4V12M39.6 30.4V8" stroke="#e8740c" stroke-width="3.6"/>`,
+  staff: `<g stroke="#9fd8bb" stroke-width="2.2" stroke-linecap="round">${[12, 19, 26, 33, 40].map((y) => `<path d="M5 ${y}h38"/>`).join('')}</g>
+    <ellipse cx="22" cy="26" rx="6.2" ry="4.6" fill="#1d9a5e" transform="rotate(-20 22 26)"/><path d="M27.6 24.2V5" stroke="#1d9a5e" stroke-width="3.4" stroke-linecap="round"/>`,
+  scales: `<path d="M4 44V36h13v-9h13v-9h14v26z" fill="#9bd9e3"/>
+    <g fill="#0f8fa3"><ellipse cx="10.5" cy="31" rx="5" ry="3.7" transform="rotate(-20 10.5 31)"/><ellipse cx="23.5" cy="22" rx="5" ry="3.7" transform="rotate(-20 23.5 22)"/><ellipse cx="37" cy="13" rx="5" ry="3.7" transform="rotate(-20 37 13)"/></g>
+    <path d="M14.8 29.8V17M27.8 20.8V8M41.3 11.8V2" stroke="#0f8fa3" stroke-width="3" stroke-linecap="round"/>`,
   target: `<circle cx="24" cy="24" r="19" fill="${R}"/><circle cx="24" cy="24" r="13" fill="${W}"/><circle cx="24" cy="24" r="7.5" fill="${R}"/><circle cx="24" cy="24" r="2.6" fill="${W}"/>`,
   flame: `<path d="M24 4c3 7 13 12 13 24a13 13 0 0 1-26 0c0-6 3-9 6-12 0 4 2 6 4 6-1-7 1-13 3-18z" fill="${O}"/><path d="M24 22c2 4 7 6 7 12a7 7 0 0 1-14 0c0-4 3-6 4-8 1 2 2 3 3 3 0-2-1-4 0-7z" fill="${Y}"/>`,
   speaker: `<path d="M8 19h7l10-8v26l-10-8H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="${BL}"/><path d="M31 17a9 9 0 0 1 0 14M36 12a16 16 0 0 1 0 24" fill="none" stroke="${B}" stroke-width="3.6" stroke-linecap="round"/>`,
   mute: `<path d="M8 19h7l10-8v26l-10-8H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="#9aa1bd"/><path d="M32 18l12 12M44 18L32 30" stroke="${R}" stroke-width="3.6" stroke-linecap="round"/>`,
-  keys: `<rect x="4" y="10" width="40" height="28" rx="6" fill="${K}"/><g fill="${W}">${[0, 1, 2, 3, 4].map((i) => `<rect x="${7.5 + i * 6.8}" y="14" width="5.8" height="21" rx="1.6"/>`).join('')}</g>
-    <g fill="${K}">${[0, 1, 3].map((i) => `<rect x="${11.8 + i * 6.8}" y="14" width="3.4" height="12" rx="1"/>`).join('')}</g>`,
-  book: `<path d="M24 12c-5-4-13-4-19-2v28c6-2 14-2 19 2 5-4 13-4 19-2V10c-6-2-14-2-19 2z" fill="${P}"/><path d="M24 12v28" stroke="#7a5be0" stroke-width="2"/>
-    <path d="M8 13c5-1 10 0 13 2v20c-3-2-8-3-13-2z" fill="${W}"/><path d="M40 13c-5-1-10 0-13 2v20c3-2 8-3 13-2z" fill="${W}"/>
-    <ellipse cx="32" cy="29" rx="3.2" ry="2.4" fill="${P}"/><path d="M35 28.5V19" stroke="${P}" stroke-width="1.8"/>`,
+  keys: `<rect x="4" y="9" width="40" height="30" rx="6" fill="#6b44d6"/><rect x="7.5" y="12.5" width="33" height="23" rx="2.5" fill="#fff"/>
+    <path d="M14.1 13v22M20.7 13v22M27.3 13v22M33.9 13v22" stroke="#6b44d6" stroke-width="1.6"/>
+    <g fill="#2a1f5c">${[14.1, 20.7, 33.9].map((x) => `<rect x="${x - 2.5}" y="12.5" width="5" height="13.5" rx="1.2"/>`).join('')}</g>`,
+  book: `<path d="M24 13c-5-3.6-12-4-19-2.4v27.6c7-1.6 14-1.2 19 2.4 5-3.6 12-4 19-2.4V10.6C36 9 29 9.4 24 13z" fill="#d23f72"/>
+    <path d="M8.5 13.6c5.2-.8 10.6 0 13.5 2.2v20.5c-3-1.9-8.3-2.7-13.5-2z" fill="#fff"/><path d="M39.5 13.6c-5.2-.8-10.6 0-13.5 2.2v20.5c3-1.9 8.3-2.7 13.5-2z" fill="#fff"/>
+    <ellipse cx="31.6" cy="29" rx="3.4" ry="2.6" fill="#d23f72" transform="rotate(-20 31.6 29)"/><path d="M34.6 28.2V18.5" stroke="#d23f72" stroke-width="2" stroke-linecap="round"/>`,
   party: `<path d="M8 42l8-24 14 14z" fill="${O}"/><path d="M11.5 31.5l5 5M13.5 25.5l9 9" stroke="${Y}" stroke-width="2.6"/>
     <circle cx="30" cy="10" r="2.6" fill="${R}"/><circle cx="39" cy="19" r="2.6" fill="${B}"/><rect x="34" y="6" width="4" height="4" rx="1" fill="${G}" transform="rotate(20 36 8)"/><rect x="38" y="28" width="4" height="4" rx="1" fill="${P}" transform="rotate(-20 40 30)"/>
     <path d="M23 15c1-4 4-6 7-5M31 23c3-1 6 0 7 3" fill="none" stroke="${PK}" stroke-width="2.4" stroke-linecap="round"/>`,
   star: `<path d="M24 5l5.6 11.6 12.6 1.7-9.2 8.8 2.3 12.6L24 33.6l-11.3 6.1L15 27.1l-9.2-8.8 12.6-1.7z" fill="${Y}" stroke="${Y}" stroke-width="3" stroke-linejoin="round"/><circle cx="19.5" cy="23" r="1.8" fill="${K}"/><circle cx="28.5" cy="23" r="1.8" fill="${K}"/><path d="M21 28c2 2 4 2 6 0" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`,
-  timer: `<rect x="20" y="3" width="8" height="5" rx="2" fill="${BL}"/><circle cx="24" cy="27" r="17" fill="${B}"/><circle cx="24" cy="27" r="13" fill="${W}"/><path d="M24 27V18" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="27" r="2.5" fill="${R}"/>`,
+  timer: `<rect x="19.5" y="3" width="9" height="5" rx="2" fill="#d4521a"/><path d="M36 12l3-3" stroke="#d4521a" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="24" cy="27" r="17" fill="#d4521a"/><circle cx="24" cy="27" r="13" fill="#fff"/>
+    <path d="M24 27l6-6" stroke="#d4521a" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="27" r="2.6" fill="#d4521a"/>`,
   repeat: `<path d="M10 22a12 12 0 0 1 21-8l3-3v10H24l3.5-3.5A7 7 0 0 0 15 22z" fill="${G}"/><path d="M38 26a12 12 0 0 1-21 8l-3 3V27h10l-3.5 3.5A7 7 0 0 0 33 26z" fill="${G}"/>`,
   notebook: `<rect x="9" y="5" width="30" height="38" rx="5" fill="${O}"/><rect x="15" y="9" width="21" height="30" rx="3" fill="${W}"/><path d="M19 16h13M19 22h13M19 28h9" stroke="#f0c9a0" stroke-width="2.4" stroke-linecap="round"/>
     <g fill="${K}"><circle cx="12" cy="13" r="1.8"/><circle cx="12" cy="24" r="1.8"/><circle cx="12" cy="35" r="1.8"/></g>`,
