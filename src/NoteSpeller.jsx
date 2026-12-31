@@ -444,7 +444,7 @@ export default function NoteSpeller({ engine, playerId, onComplete, stickerSlot 
           })}
           {KEYS.map((letter, k) =>
             BLACK_AFTER.includes(letter) && k < KEYS.length - 1 ? (
-              <span key={`${letter}#`} className="tn-black ns-black" style={{ '--k': k + 1 }} aria-hidden="true" />
+              <span key={`${letter}#${k}`} className="tn-black ns-black" style={{ '--k': k + 1 }} aria-hidden="true" />
             ) : null,
           )}
         </div>
