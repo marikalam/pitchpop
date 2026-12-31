@@ -11315,3 +11315,8 @@ button.isl-tile:active { background: rgba(255, 255, 255, 0.35); }
 .isl-dress-btn .melo {
   margin-top: -4px;
 }
+/* A long finished-round screen (new note + stickers) is taller than the
+   phone: start it at the top instead of centring it up under the header. */
+.rush-done { justify-content: flex-start; }
+.rush-done > :first-child { margin-top: auto; }
+.rush-done > :last-child { margin-bottom: auto; }
