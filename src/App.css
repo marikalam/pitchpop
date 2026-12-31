@@ -11320,3 +11320,64 @@ button.isl-tile:active { background: rgba(255, 255, 255, 0.35); }
 .rush-done { justify-content: flex-start; }
 .rush-done > :first-child { margin-top: auto; }
 .rush-done > :last-child { margin-bottom: auto; }
+/* Island time (islandTime.js) */
+.isl-full .isl-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  margin-left: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #16224a;
+  font: 700 15px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.92);
+}
+.isl-full .isl-time-low {
+  color: #c2410c;
+}
+.isl-timeup .isl-sheet {
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.isl-timeup-melo {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+.isl-timeup-title {
+  font: 700 22px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: #16224a;
+}
+.isl-timeup-text {
+  max-width: 290px;
+  margin: 0 auto 6px;
+  color: #5b6483;
+  font: 500 15px/1.4 'IBM Plex Sans', sans-serif;
+}
+.isl-timeup .isl-sheet-done {
+  align-self: stretch;
+}
+.home-island {
+  position: relative;
+}
+.home-island-time {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #16224a;
+  font: 700 13px 'Fredoka', ui-rounded, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px -6px rgba(22, 34, 74, 0.4);
+  pointer-events: none;
+}
+.home-island-rest {
+  color: #6b4bd6;
+}

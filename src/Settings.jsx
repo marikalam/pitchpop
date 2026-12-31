@@ -31,6 +31,7 @@ import {
   setReadingLevel,
 } from './noteReading.js';
 import Icon from './Icon.jsx';
+import { GIVEN, MOST, islandLimited, setIslandLimited } from './islandTime.js';
 import { THEORY_LEVELS } from './theoryGlossary.js';
 import { setTheoryLevel, theoryLevel } from './theoryLevel.js';
 
@@ -231,6 +232,8 @@ export function PlayerSettingsCard({
   const [readLetters, setReadLetters] = useState(() => readingLetters(profile.id));
   const [readClef, setReadClef] = useState(() => readingClef(profile.id));
   const [readLevel, setReadLevel] = useState(() => readingLevel(profile.id));
+  // Melo's Island: open any time, or 5 minutes after each finished activity.
+  const [islandLimit, setIslandLimit] = useState(() => islandLimited(profile.id));
   // Which section is open: one at a time, Pitch Practice to start.
   const [open, setOpen] = useState('pitch');
   const section = (id, icon, title, summary, body) => (
@@ -505,6 +508,35 @@ export function PlayerSettingsCard({
             </div>
           </div>
           <p className="ps-hint ps-hint-indent">{THEORY_LEVELS.find((l) => l.id === theory).hint}</p>
+        </>,
+      )}
+      {/* Melo's Island: a limit for players who'd build all day. */}
+      {section(
+        'island',
+        'timer',
+        "Melo's Island",
+        islandLimit ? `${GIVEN / 60} minutes after each activity` : 'Open any time',
+        <>
+          <label className="ps-switch-row">
+            <span className="ps-switch-text">
+              <b>
+                <Icon name="timer" /> Limit island time
+              </b>
+              <span>
+                Each finished round or practice gives {GIVEN / 60} minutes on Melo's Island (up to {MOST / 60} saved).
+                The minutes count down only while the island is open.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              className="ps-switch"
+              checked={islandLimit}
+              onChange={(e) => {
+                setIslandLimit(e.target.checked);
+                setIslandLimited(profile.id, e.target.checked);
+              }}
+            />
+          </label>
         </>,
       )}
       {canRemove && (

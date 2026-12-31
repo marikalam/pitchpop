@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { clock, GIVEN, islandLimited, islandSecondsLeft, setIslandSecondsLeft } from './islandTime.js';
 import Melo from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor } from './meloCloset.js';
@@ -624,6 +625,15 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
 // tap the island to build.
 export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   const me = readAll()[playerId] || {};
+  // With island time on, a small clock shows the minutes saved up.
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const again = () => redraw((n) => n + 1);
+    window.addEventListener('pitchpop-island-time', again);
+    return () => window.removeEventListener('pitchpop-island-time', again);
+  }, []);
+  const limited = islandLimited(playerId);
+  const left = limited ? islandSecondsLeft(playerId) : 0;
   return (
     <div
       className="home-island"
@@ -638,6 +648,11 @@ export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen?.()}
     >
       <IslandMap tiles={me.tiles || {}} wear={wear} pipAt={me.pipAt ?? MELO_AT} bare pipSize={92} />
+      {limited && (
+        <span className={`home-island-time${left > 0 ? '' : ' home-island-rest'}`}>
+          {left > 0 ? t('{time} island time', { time: clock(left) }) : t('Finish a round for island time')}
+        </span>
+      )}
     </div>
   );
 }
@@ -650,6 +665,28 @@ export default function MeloIsland({ playerId, playerColors, colors, engine, dre
   const [note, setNote] = useState(null); // a short message over the island
   const [dressing, setDressing] = useState(dressFirst);
   const [more, setMore] = useState(false);
+  // Island time (islandTime.js): with a limit on, the minutes count down
+  // while the island is open and on screen; at 0 the island rests until
+  // the next finished activity.
+  const limited = islandLimited(playerId);
+  const [left, setLeft] = useState(() => islandSecondsLeft(playerId));
+  const leftRef = useRef(left);
+  useEffect(() => {
+    if (!limited) return undefined;
+    let ticks = 0;
+    const id = setInterval(() => {
+      if (document.hidden || leftRef.current <= 0) return;
+      leftRef.current -= 1;
+      setLeft(leftRef.current);
+      ticks += 1;
+      if (ticks % 10 === 0 || leftRef.current === 0) setIslandSecondsLeft(playerId, leftRef.current);
+    }, 1000);
+    return () => {
+      clearInterval(id);
+      setIslandSecondsLeft(playerId, leftRef.current);
+    };
+  }, [limited, playerId]);
+  const timeUp = limited && left <= 0;
   const b = islandBlocks(playerId);
   const tiles = b.me.tiles;
   const wear = closetFor(playerId).wear;
@@ -715,6 +752,15 @@ export default function MeloIsland({ playerId, playerColors, colors, engine, dre
           <i className="isl-block isl-wood" aria-hidden="true" /> {Math.max(0, b.left)}
           <span className="isl-count-word">{t(b.left === 1 ? 'block' : 'blocks')}</span>
         </button>
+        {limited && (
+          <span className={`isl-glass isl-time${left <= 60 ? ' isl-time-low' : ''}`} role="timer" aria-label={t('Island time left')}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2.4" />
+              <path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+            {clock(Math.max(0, left))}
+          </span>
+        )}
         <span className="isl-top-gap" />
         <button type="button" className="isl-glass isl-dress-btn" onClick={() => { playStickerPick(); setDressing(true); }}>
           <Melo size={22} wear={wear} />
@@ -771,6 +817,24 @@ export default function MeloIsland({ playerId, playerColors, colors, engine, dre
             <button type="button" className="isl-sheet-done isl-dress-done" onClick={() => { playStickerPick(); setDressing(false); redraw((n) => n + 1); }}>
               {t('Done')}
             </button>
+          </div>
+        </div>
+      )}
+      {timeUp && (
+        <div className="isl-sheet-back isl-timeup">
+          <div className="isl-sheet" role="dialog" aria-live="polite">
+            <div className="isl-timeup-melo">
+              <Melo size={84} wear={wear} />
+            </div>
+            <b className="isl-timeup-title">{t('Melo is resting now')}</b>
+            <small className="isl-timeup-text">
+              {t('Finish a round of any game to get {min} more minutes on the island.', { min: GIVEN / 60 })}
+            </small>
+            {onBack && (
+              <button type="button" className="isl-sheet-done" onClick={onBack}>
+                {t('Go play')}
+              </button>
+            )}
           </div>
         </div>
       )}
