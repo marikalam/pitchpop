@@ -10995,3 +10995,61 @@ html:lang(ja) :is(.pad-notes, .option-notes, .answer-notes, .method-chip-notes) 
 .home-hero-place .home-hero-rainbow .rainbow-cloud {
   display: none;
 }
+
+/* Piano sparkles (Piano.jsx): a burst in the note's color at each press. */
+.spk-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+.spk-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.spk-glow,
+.spk-ring {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+.spk-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, #fff) 0%, transparent 65%);
+  animation: spk-glow 0.6s ease-out forwards;
+}
+.spk-ring {
+  border: 3px solid var(--c);
+  box-shadow: 0 0 12px var(--c);
+  animation: spk-ring 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.spk-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+  opacity: 0;
+  animation: spk-fly 0.95s cubic-bezier(0.15, 0.8, 0.35, 1) forwards;
+}
+@keyframes spk-glow {
+  from { opacity: 0.95; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes spk-ring {
+  from { opacity: 1; transform: scale(0.2); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+@keyframes spk-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotate(0deg); }
+  15% { opacity: 1; }
+  55% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) - 22px)) scale(0.6) rotate(calc(var(--rot) * 1.6)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spk-part { display: none; }
+}
