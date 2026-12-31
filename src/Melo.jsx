@@ -367,7 +367,7 @@ function BeachBackdrop() {
       <g fill="#fff" opacity="0.75">
         <ellipse cx="70" cy="70" rx="34" ry="9" />
         <ellipse cx="92" cy="63" rx="20" ry="9" />
-        <ellipse cx="250" cy="128" rx="28" ry="7" />
+        <ellipse cx="356" cy="150" rx="26" ry="6" />
       </g>
       {/* Island mountains far away, hazy */}
       <path d="M0 236 L40 214 L70 222 L118 196 L160 222 L190 226 V240 H0Z" fill="#7FB4D6" opacity="0.75" />
