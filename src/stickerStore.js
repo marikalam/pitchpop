@@ -1,5 +1,6 @@
 import { BOOK_SIZE, STICKERS } from './stickers.js';
 import { keepsRecords } from './records.js';
+import { giveIslandTime } from './islandTime.js';
 import { loadStreakDays } from './streak.js';
 
 // Each player's sticker book: a sticker for every finished Pitch Practice
@@ -67,6 +68,7 @@ export function pendingStickers(playerId) {
 
 // A finished activity: one more sticker waiting to be picked.
 export function earnSticker(playerId) {
+  giveIslandTime(playerId);
   if (!keepsRecords()) return;
   const pending = read(PENDING_KEY);
   write(PENDING_KEY, { ...pending, [playerId]: (pending[playerId] || 0) + 1 });
