@@ -68,6 +68,7 @@ export const ITEMS = [
   { id: 'roof', name: 'Roof', cost: 1 },
   { id: 'door', name: 'Door', cost: 1 },
   { id: 'window', name: 'Window', cost: 1 },
+  { id: 'fence', name: 'Fence', cost: 1 },
   { id: 'path', name: 'Path', cost: 1 },
   { id: 'flowers', name: 'Flowers', cost: 1 },
   { id: 'tree', name: 'Tree', cost: 2 },
@@ -92,7 +93,7 @@ function ItemArt({ id }) {
 // ponds and paths lie on the ground. A square's stack is saved as
 // "wood,wood,roof" (one item, as before, still works).
 export const MAX_UP = 6;
-const GROUND_ONLY = new Set(['tree', 'flowers', 'pond', 'path']);
+const GROUND_ONLY = new Set(['tree', 'flowers', 'pond', 'path', 'fence']);
 export const stackOf = (v) => (typeof v === 'string' && v ? v.split(',').filter((x) => COST[x]) : []);
 const VW = 430;
 const CX = VW / 2;
@@ -210,7 +211,30 @@ function Puff({ x, y, k, j }) {
 }
 // A soft shadow on the ground, cast to the right (the sun is up on the left).
 const Shade = ({ x, y, w = 14 }) => <ellipse cx={x + 4} cy={y + 2.5} rx={w} ry={w * 0.42} fill="#1d5a2a" opacity=".22" />;
-function Thing({ x, y, it, j }) {
+// A white picket fence. Fences side by side join up: `links` lists the
+// neighbouring spots (as [row step, column step]) that have a fence too.
+function Picket({ x, y, links }) {
+  const ends = (links && links.length ? links : [[0, -1], [0, 1]]).map(([dr, dc]) => [x + ((dc - dr) * DX) / 2, y + ((dc + dr) * DY) / 2]);
+  const post = (px, py, k) => <path key={k} d={`M${px - 1.6} ${py}V${py - 9}l1.6 -2.2l1.6 2.2V${py}Z`} fill="#fffdf7" stroke="#b9ab8f" strokeWidth=".6" strokeLinejoin="round" />;
+  return (
+    <g>
+      {ends.map(([ex, ey], k) => (
+        <g key={k} strokeLinecap="round">
+          {[-3.2, -7].map((dy) => (
+            <g key={dy}>
+              <line x1={x} y1={y + dy} x2={ex} y2={ey + dy} stroke="#b9ab8f" strokeWidth="2.4" />
+              <line x1={x} y1={y + dy} x2={ex} y2={ey + dy} stroke="#fffdf7" strokeWidth="1.4" />
+            </g>
+          ))}
+        </g>
+      ))}
+      {ends.map(([ex, ey], k) => post((x + ex) / 2, (y + ey) / 2 + 0.5, `m${k}`))}
+      {post(x, y + 0.5, 'c')}
+    </g>
+  );
+}
+function Thing({ x, y, it, j, links }) {
+  if (it === 'fence') return <Picket x={x} y={y} links={links} />;
   if (it === 'tree')
     return (
       <g>
@@ -598,7 +622,8 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
           const stack = stackOf(tiles[i]);
           const land = landOf(r, c) === 'g' ? 'Grass' : 'Sand';
           const name = stack.length ? stack.map((it) => ITEMS.find((t) => t.id === it)?.name).join(', ') : land;
-          const things = stack.map((it, j) => <Thing key={j} x={x} y={y} it={it} j={j} />);
+          const links = stack[0] === 'fence' ? [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dr, dc]) => stackOf(tiles[spotKey(r + dr, c + dc)])[0] === 'fence') : null;
+          const things = stack.map((it, j) => <Thing key={j} x={x} y={y} it={it} j={j} links={links} />);
           if (i === pipKey && !drag)
             return (
           <g key={i} className="isl-col isl-pip3" onClick={pipClick} onPointerDown={pipDown} role={onPip ? 'button' : undefined} aria-label="Melo">
@@ -703,7 +728,7 @@ export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   );
 }
 
-const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', door: 'Door', window: 'Window', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
+const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', door: 'Door', window: 'Window', fence: 'Fence', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
 
 export default function MeloIsland({ playerId, playerColors, colors, engine, dressFirst = false, onBack }) {
   const [, redraw] = useState(0);
