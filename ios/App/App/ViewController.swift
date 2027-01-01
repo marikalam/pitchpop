@@ -2,6 +2,7 @@ import UIKit
 import WebKit
 import AVFoundation
 import Capacitor
+import StoreKit
 
 // Capacitor's bridge script (native-bridge.js) asks the native side whether
 // its optional CapacitorCookies and CapacitorHttp plugins are enabled by
@@ -20,6 +21,7 @@ import Capacitor
 // Lock Screen Live Activity, PracticeActivityPlugin.swift).
 class ViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(RateAppPlugin())
         bridge?.registerPluginInstance(PracticeActivityPlugin())
         bridge?.registerPluginInstance(DeviceVolumePlugin())
         // PitchPop is laid out to fit the screen like a native app: the
@@ -65,5 +67,32 @@ class ViewController: CAPBridgeViewController {
         )
         configuration.userContentController.addUserScript(audioScript)
         return super.webView(with: frame, configuration: configuration)
+    }
+}
+
+// Apple's own "Enjoying PitchPop?" star rating box (src/rateApp.js). Apple
+// decides whether it really shows: at most three times a year per person,
+// and never in TestFlight builds.
+@objc(RateAppPlugin)
+public class RateAppPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "RateAppPlugin"
+    public let jsName = "RateApp"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "ask", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func ask(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene else {
+                call.resolve(["asked": false])
+                return
+            }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["asked": true])
+        }
     }
 }

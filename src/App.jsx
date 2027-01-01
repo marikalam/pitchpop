@@ -10,6 +10,7 @@ import { isCurrent, later, newSound, setMuted } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
 import FirstVisit, { FIRST_COLORS, GIFT_COLOR, MeloGift } from './FirstVisit.jsx';
 import { FULL_ROUND, giftReady, loadFirstVisit, ROUND_LENGTHS, roundLength, saveFirstVisit, saveNewPlayer } from './firstVisit.js';
+import { noteDayUsed, rateNow, rateSoon } from './rateApp.js';
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
@@ -956,6 +957,13 @@ export default function App() {
 
   const [justPlayed, setJustPlayed] = useState(null);
   const [celebrate, setCelebrate] = useState(null);
+  // Asking for an App Store rating (src/rateApp.js): the days PitchPop is
+  // used on this phone, and Apple's star box when a grown-up looks at
+  // Progress.
+  useEffect(noteDayUsed, []);
+  useEffect(() => {
+    if (view === 'progress') rateSoon(4000);
+  }, [view]);
 
   useEffect(() => {
     engineRef.current.prewarm(COLORS.map((c) => c.notes));
@@ -2509,6 +2517,12 @@ export default function App() {
           <LearningGuide />
           <SoundTest />
           <VoiceTry />
+          <button type="button" className="rate-row" onClick={() => rateNow((url) => window.open(url, '_blank'))}>
+            <span className="rate-row-stars" aria-hidden="true">★</span>
+            <span>
+              <strong>Enjoying PitchPop?</strong>A rating on the App Store helps other families find it.
+            </span>
+          </button>
             </>
           )}
           {activeSettingsTab === 'owner' && statsViewer && (
