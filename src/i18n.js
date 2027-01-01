@@ -361,6 +361,11 @@ const JA = {
   'from middle C': 'まんなかの ドから',
   lower: 'ひくい',
   higher: 'たかい',
+  '{n} minutes together. You sound great!': 'いっしょに {n}ぷん！ すてきな おと！',
+  'I love playing with you, {name}!': '{name}と ひくの だいすき！',
+  "Let's play together, {name}!": '{name}、いっしょに ひこう！',
+  "Break time! I'll wait for you.": 'きゅうけい！ まってるね。',
+  'Ready to practice with me, {name}?': '{name}、いっしょに れんしゅうする？',
 };
 
 // The text in the screens' language, with {name}-style blanks filled in.
