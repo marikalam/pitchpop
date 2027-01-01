@@ -23,6 +23,8 @@ const STORES = [
   { key: 'pitchpop-melo-island-v1' },
   { key: 'pitchpop-island-limit-v1' },
   { key: 'pitchpop-island-time-v1' },
+  { key: 'pitchpop-practice-first-v1' },
+  { key: 'pitchpop-practice-first-done-v1' },
   { key: 'pitchpop-notespeller-best-v1' },
   { key: 'pitchpop-notespeller-level-v1' },
   { key: 'pitchpop-notespeller-log-v1' },

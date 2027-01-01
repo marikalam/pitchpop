@@ -32,6 +32,7 @@ import {
 } from './noteReading.js';
 import Icon from './Icon.jsx';
 import { GIVEN, MOST, islandLimited, setIslandLimited } from './islandTime.js';
+import { practiceFirstOn, setPracticeFirst } from './practiceGate.js';
 import { THEORY_LEVELS } from './theoryGlossary.js';
 import { setTheoryLevel, theoryLevel } from './theoryLevel.js';
 
@@ -234,6 +235,7 @@ export function PlayerSettingsCard({
   const [readLevel, setReadLevel] = useState(() => readingLevel(profile.id));
   // Melo's Island: open any time, or 5 minutes after each finished activity.
   const [islandLimit, setIslandLimit] = useState(() => islandLimited(profile.id));
+  const [practiceFirst, setPracticeFirstOn] = useState(() => practiceFirstOn(profile.id));
   // Which section is open: one at a time, Pitch Practice to start.
   const [open, setOpen] = useState('pitch');
   const section = (id, icon, title, summary, body) => (
@@ -515,7 +517,7 @@ export function PlayerSettingsCard({
         'island',
         'timer',
         "Melo's Island",
-        islandLimit ? `${GIVEN / 60} minutes after each activity` : 'Open any time',
+        [practiceFirst && 'After practice', islandLimit && `${GIVEN / 60} minutes after each activity`].filter(Boolean).join(' · ') || 'Open any time',
         <>
           <label className="ps-switch-row">
             <span className="ps-switch-text">
@@ -534,6 +536,26 @@ export function PlayerSettingsCard({
               onChange={(e) => {
                 setIslandLimit(e.target.checked);
                 setIslandLimited(profile.id, e.target.checked);
+              }}
+            />
+          </label>
+          <label className="ps-switch-row">
+            <span className="ps-switch-text">
+              <b>
+                <Icon name="keys" /> Practice first
+              </b>
+              <span>
+                Melo's Island and Melo's Closet open each day only after piano practice (Practice Mode), a round of
+                flags (Pitch Practice) and a round of Note Speller.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              className="ps-switch"
+              checked={practiceFirst}
+              onChange={(e) => {
+                setPracticeFirstOn(e.target.checked);
+                setPracticeFirst(profile.id, e.target.checked);
               }}
             />
           </label>
