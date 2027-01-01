@@ -1,4 +1,5 @@
 import { keepsRecords } from './records.js';
+import { gateDone } from './practiceGate.js';
 import { dayKey, streakFor } from './streak.js';
 
 // Saved practices, per player, on this device: [{ day, minutes, endedAt }].
@@ -19,6 +20,7 @@ export function loadPracticeLog() {
 
 // Returns the updated log.
 export function recordPractice(log, profileId, minutes, ended = new Date()) {
+  gateDone(profileId, 'practice');
   if (!keepsRecords()) return log;
   const entry = { day: dayKey(ended), minutes, endedAt: ended.toISOString() };
   const next = { ...log, [profileId]: [...(log[profileId] || []), entry] };

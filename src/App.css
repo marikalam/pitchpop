@@ -11486,3 +11486,21 @@ button.isl-tile:active { background: rgba(255, 255, 255, 0.35); }
 :root[data-sky="dawn"] .pbuddy { background: linear-gradient(#7b83d6 0%, #ffc2a3 40%, #a9d6ee 42%, #3f8fcb 100%); }
 :root[data-sky="dusk"] .pbuddy { background: linear-gradient(#4f4fa8 0%, #ff9a78 32%, #ffcc88 40%, #e8a98c 42%, #2f5a9c 100%); }
 :root[data-sky="night"] .pbuddy { background: linear-gradient(#0c1238 0%, #34448a 40%, #23427c 42%, #0f244c 100%); }
+
+/* "Practice first": the island and closet wait for today's practice. */
+.pfirst { align-items: center; text-align: center; gap: 10px; padding-top: 8px; }
+.pfirst-back { align-self: flex-start; border: none; background: none; color: var(--ink-dim); font: 600 15px 'IBM Plex Sans', sans-serif; padding: 6px 2px; cursor: pointer; }
+.pfirst-melo { margin-top: 8px; }
+.pfirst-title { margin: 0; font: 700 26px 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--ink); }
+.pfirst-sub { margin: 0 0 6px; max-width: 320px; color: var(--ink-dim); font: 500 15px/1.4 'IBM Plex Sans', sans-serif; }
+.pfirst-list { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+.pfirst-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: none; border-radius: 20px; background: var(--card-bg); box-shadow: var(--shadow); text-align: left; cursor: pointer; font: inherit; color: var(--ink); }
+.pfirst-icon { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #fff3e6; }
+.pfirst-icon .pp-icon { width: 28px; height: 28px; }
+.pfirst-text { flex: 1; display: flex; flex-direction: column; }
+.pfirst-text b { font: 700 17px 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.pfirst-text span { color: var(--ink-dim); font: 500 13px 'IBM Plex Sans', sans-serif; }
+.pfirst-check { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #eef1ff; color: #4a5bff; font: 700 20px 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.pfirst-done { opacity: 0.75; cursor: default; }
+.pfirst-done .pfirst-check { background: #34c759; color: #fff; font-size: 17px; }
+.pfirst-done .pfirst-text b { text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.25); }
