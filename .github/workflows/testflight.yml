@@ -100,9 +100,7 @@ jobs:
       # Archives without signing, then signs while uploading (Xcode's cloud
       # signing through the API key). That way no throwaway development
       # certificate is made on each build's Mac, so none has to be revoked
-      # (each revoke sent Apple's "certificate revoked" email). If that
-      # doesn't work, it falls back to the old way: revoke the leftover
-      # development certificates, archive signed, and upload.
+      # (each revoke sent Apple's "certificate revoked" email).
       - name: Archive and upload to TestFlight
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -151,14 +149,11 @@ jobs:
               -exportPath "$RUNNER_TEMP/export" \
               "${KEY[@]}"
           }
-          if archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO && upload; then
-            echo "::notice::Uploaded without a development certificate"
-            exit 0
-          fi
-          echo "::warning::Upload without a development certificate didn't work; using the old way"
-          python3 .github/scripts/revoke_ci_dev_certs.py "$RUNNER_TEMP/keys/AuthKey.p8" || true
-          archive "${KEY[@]}"
+          # No fallback to the old way (it revoked a certificate, and Apple
+          # emailed about each one): a failed build just fails.
+          archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
           upload
+          echo "::notice::Uploaded without a development certificate"
 
       - name: Remove the API key
         if: always()
