@@ -1,3 +1,4 @@
+import { freeWeekEnds, remindBeforeTrialEnds, weekdayName } from './trialReminder.js';
 import { useState } from "react";
 import {
   PRIVACY_URL,
@@ -112,7 +113,12 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
 
   const buy = (option) =>
     run(async () => {
-      if (await buyPlan(option, user)) onDone?.();
+      if (await buyPlan(option, user)) {
+        // Started Apple's free week: a reminder two days before it ends.
+        const ends = freeWeekEnds(savedPlan());
+        if (ends) await remindBeforeTrialEnds(ends, true);
+        onDone?.();
+      }
     });
 
   const restore = () =>
@@ -176,6 +182,8 @@ export default function Paywall({ user, reason, onSignIn, onDone }) {
           ) : owned ? (
             plan.lifetime ? (
               "Lifetime: yours for good."
+            ) : freeWeekEnds(plan) ? (
+              `Your free week ends ${weekdayName(plan.expires)}, ${new Date(plan.expires).toLocaleDateString()}. Then your plan starts; to stop it, cancel before then.`
             ) : plan.expires ? (
               `${plan.willRenew ? "Renews" : "Ends"} ${new Date(plan.expires).toLocaleDateString()}.`
             ) : (

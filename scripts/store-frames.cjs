@@ -7,12 +7,13 @@ const [caps, out, w, h, ipad] = process.argv.slice(2);
 const W = +w;
 const H = +h;
 const SLIDES = {
-  '1-home': ['Every chord has a color', 'A short practice plan, every day', '#4f7df0', '#6c4fd6'],
-  '2-question': ['Hear a chord, pick its color', 'Tap the rainbow, then choose', '#3fbf7f', '#1f8fa0'],
-  '3-correct': ['Hear the real notes', 'After every answer, right or wrong', '#7c4fd6', '#d94f7e'],
-  '4-stickers': ['Earn a sticker every time', 'Fill the sticker book, one by one', '#f06f9a', '#b45bd6'],
-  '5-practice': ['See every day of practice', 'Practice timer, metronome and history', '#f7a24f', '#e8590c'],
-  '6-notes': ['Learn to read notes', 'Treble and bass, 20 notes a round', '#2fb37a', '#1f8f8f'],
+  '1-island': ['Build Melo’s Island as you learn', 'Every finished activity earns blocks to build with', '#0ea5e9', '#2563eb'],
+  '2-home': ['Every chord has a color', 'A short practice plan, every day', '#4f7df0', '#6c4fd6'],
+  '3-question': ['Hear a chord, pick its color', 'Tap the rainbow, then choose', '#3fbf7f', '#1f8fa0'],
+  '4-closet': ['Earn stickers, dress up Melo', 'Hats, glasses and more to unlock', '#ec4899', '#8b5cf6'],
+  '5-correct': ['Hear the real notes', 'After every answer, right or wrong', '#7c4fd6', '#d94f7e'],
+  '6-notes': ['Learn to read notes', 'Treble and bass, with Note Rush', '#2fb37a', '#1f8f8f'],
+  '7-practice': ['See every day of practice', 'Practice timer, metronome and history', '#f7a24f', '#e8590c'],
 };
 (async () => {
   const br = await chromium.launch();

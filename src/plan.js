@@ -289,7 +289,7 @@ async function checkPlan(user) {
     lifetime,
     expires: lifetime ? null : family?.active ? family.expires : mine?.expirationDate || null,
     willRenew: mine ? mine.willCancel !== true : !!family?.active,
-    trial: !!family?.trial,
+    trial: !!family?.trial || !!mine?.isTrialPeriod,
     original,
   });
 }

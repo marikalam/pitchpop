@@ -14,6 +14,7 @@ import { noteDayUsed, rateNow, rateSoon } from './rateApp.js';
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
+import { cancelTrialReminder, freeWeekDaysLeft, freeWeekEnds, remindBeforeTrialEnds, weekdayName } from './trialReminder.js';
 import TrialOffer, { markTrialOfferSeen, trialOfferSeenToday } from './TrialOffer.jsx';
 import MainMenu, { setPlanInMenu, setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
@@ -56,7 +57,7 @@ import { setKeepRecords } from './records.js';
 import { startHistorySync } from './historySync.js';
 import { startFamilySync } from './familySync.js';
 import { practiceElsewhere, startLivePractice } from './livePractice.js';
-import { canOfferTrial, FREE_COLORS, hasPlan, hidePlans, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
+import { canOfferTrial, FREE_COLORS, hasPlan, hidePlans, notePhone, plansOn, previewFree, savedPlan, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
@@ -1743,9 +1744,33 @@ export default function App() {
       live = false;
     };
   }, [trialDue, cloudUser]);
+  const [islandOffer, setIslandOffer] = useState(false);
+  // Apple's free week: a reminder two days before it ends (kept up to
+  // date here), and a note for grown-ups on the home page in its last two
+  // days.
+  const trialEnds = freeWeekEnds(savedPlan());
+  useEffect(() => {
+    if (trialEnds) remindBeforeTrialEnds(trialEnds);
+    else cancelTrialReminder();
+  }, [trialEnds]);
+  const TRIAL_NOTE_KEY = 'pitchpop-trial-note-v1';
+  const [trialNoteHidden, setTrialNoteHidden] = useState(() => {
+    try {
+      return localStorage.getItem(TRIAL_NOTE_KEY) === dayKey();
+    } catch {
+      return false;
+    }
+  });
+  const trialDays = freeWeekDaysLeft(savedPlan());
+  const showTrialNote = trialDays > 0 && trialDays <= 2 && !trialNoteHidden;
+  const daysPlayed = (id) => {
+    const since = dayKey(new Date(Date.now() - 6 * 86400000));
+    return (loadStreakDays()[id] || []).filter((d) => d >= since).length;
+  };
   function closeTrialOffer() {
     markTrialOfferSeen();
     setTrialOffer(false);
+    setIslandOffer(false);
   }
 
   // The PitchPop Family page, with what led there (a locked feature).
@@ -2275,6 +2300,12 @@ export default function App() {
         onBack={() => {
           setIslandDress(false);
           goHome();
+          // Without PitchPop Family: leaving the island, the free week with
+          // a picture of the island (at most once a day, with the other
+          // free-week card).
+          if (cloudUser && !planOK && !trialOfferSeenToday()) {
+            canOfferTrial(cloudUser).then((yes) => yes && setIslandOffer(true));
+          }
         }}
         onGo={(task) => {
           setIslandDress(false);
@@ -2299,6 +2330,12 @@ export default function App() {
         onBack={() => {
           setIslandDress(false);
           goHome();
+          // Without PitchPop Family: leaving the island, the free week with
+          // a picture of the island (at most once a day, with the other
+          // free-week card).
+          if (cloudUser && !planOK && !trialOfferSeenToday()) {
+            canOfferTrial(cloudUser).then((yes) => yes && setIslandOffer(true));
+          }
         }}
       />
     );
@@ -2762,8 +2799,42 @@ export default function App() {
               />
             )}
 
-            {trialOffer && trialDue && !newColorName && !showWelcome && (giftLater || !giftReady(profile, currentProfile.colors)) && (
+            {showTrialNote && (
+              <div className="trial-note" role="note">
+                <button
+                  type="button"
+                  className="trial-note-x"
+                  aria-label="Hide"
+                  onClick={() => {
+                    try {
+                      localStorage.setItem(TRIAL_NOTE_KEY, dayKey());
+                    } catch {
+                      /* ignore */
+                    }
+                    setTrialNoteHidden(true);
+                  }}
+                >
+                  ×
+                </button>
+                <span className="trial-note-tag">For grown-ups</span>
+                <strong>Your free week of PitchPop Family ends {trialDays === 1 ? 'today' : weekdayName(trialEnds)}</strong>
+                <small>
+                  {(() => {
+                    const played = profiles.map((p) => [p.name, daysPlayed(p.id)]).filter(([, d]) => d > 0);
+                    return played.length
+                      ? `${played.map(([n, d]) => `${n} practiced ${d} ${d === 1 ? 'day' : 'days'}`).join(' · ')} this week. Then your plan starts.`
+                      : 'Then your plan starts.';
+                  })()}
+                </small>
+                <button type="button" className="trial-note-go" onClick={() => openPlan()}>
+                  See details or cancel
+                </button>
+              </div>
+            )}
+
+            {(islandOffer || (trialOffer && trialDue)) && !newColorName && !showWelcome && (islandOffer || giftLater || !giftReady(profile, currentProfile.colors)) && (
               <TrialOffer
+                island={islandOffer}
                 name={currentProfile.name}
                 wear={closetFor(profile).wear}
                 onTrial={() => {
