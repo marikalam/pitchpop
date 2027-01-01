@@ -66,6 +66,7 @@ export const ITEMS = [
   { id: 'stone', name: 'Stone', cost: 1 },
   { id: 'glass', name: 'Glass', cost: 1 },
   { id: 'roof', name: 'Roof', cost: 1 },
+  { id: 'door', name: 'Door', cost: 1 },
   { id: 'path', name: 'Path', cost: 1 },
   { id: 'flowers', name: 'Flowers', cost: 1 },
   { id: 'tree', name: 'Tree', cost: 2 },
@@ -109,6 +110,7 @@ const PUFF = {
   stone: ['#e1e6ee', '#b9c2cf', '#8b95a6', '#6f7a8c'],
   glass: ['#e9fcff', '#b7ecf5', '#7fcfe0', '#ffffff'],
   roof: ['#ff8a7a', '#ef5b4c', '#b8392d', '#8f2a21'],
+  door: ['#fff4dc', '#f6dfb2', '#dcb982', '#b48a4f'], // a cream wall with a door in it
 };
 // One layer of a building: a soft-cornered block that looks like what it
 // is (wood planks, stone bricks, a glass window), and a pointed red roof.
@@ -157,6 +159,23 @@ function Puff({ x, y, k, j }) {
           <path d={`M${x} ${T + H}V${yy + H}`} strokeWidth=".8" opacity=".9" />
         </g>
       )}
+      {k === 'door' &&
+        (() => {
+          // An arched red door with a gold knob, on the front-left side.
+          const at = (f, up = 0) => [x - W + f * W, yy + f * H - up];
+          const hd = LAYER * 0.88;
+          const [ax, ay] = at(0.24);
+          const [bx, by] = at(0.76);
+          const [tx, ty] = at(0.51, hd + 2.6);
+          const [kx, ky] = at(0.66, hd * 0.42);
+          return (
+            <g>
+              <path d={`M${ax} ${ay}L${ax} ${ay - hd}Q${tx} ${ty} ${bx} ${by - hd}L${bx} ${by}Z`} fill="#c2452d" stroke="#8a2a18" strokeWidth=".8" />
+              <path d={`M${(ax + bx) / 2} ${(ay + by) / 2}V${(ay + by) / 2 - hd - 1}`} stroke="#8a2a18" strokeWidth=".5" opacity=".6" />
+              <circle cx={kx} cy={ky} r="1" fill="#ffd43b" />
+            </g>
+          );
+        })()}
       {/* A soft light edge where the top meets the front. */}
       <path d={`M${x - W} ${T}L${x} ${T + H}L${x + W} ${T}`} fill="none" stroke="#fff" strokeWidth=".9" opacity=".5" />
     </g>
@@ -657,7 +676,7 @@ export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   );
 }
 
-const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
+const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', door: 'Door', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
 
 export default function MeloIsland({ playerId, playerColors, colors, engine, dressFirst = false, onBack }) {
   const [, redraw] = useState(0);
@@ -710,6 +729,11 @@ export default function MeloIsland({ playerId, playerColors, colors, engine, dre
       if (top && GROUND_ONLY.has(top)) {
         playWrongBuzz();
         say(t('Take it off first to build there.'));
+        return;
+      }
+      if (pick === 'door' && stack.length) {
+        playWrongBuzz();
+        say(t('A door goes at the bottom, on the ground. Then build on top of it!'));
         return;
       }
       if (GROUND_ONLY.has(pick) && stack.length) {
