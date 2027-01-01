@@ -371,14 +371,21 @@ function BeachBackdrop() {
       <g fill="#fff" opacity="0.75">
         <ellipse cx="70" cy="70" rx="34" ry="9" />
         <ellipse cx="92" cy="63" rx="20" ry="9" />
-        <ellipse cx="356" cy="150" rx="26" ry="6" />
+        <ellipse cx="356" cy="108" rx="26" ry="6" />
       </g>
       {/* Island mountains far away, hazy */}
-      <path d="M0 236 L40 214 L70 222 L118 196 L160 222 L190 226 V240 H0Z" fill="#7FB4D6" opacity="0.75" />
-      <path d="M250 238 L292 210 L322 220 L360 204 L400 222 V240 H250Z" fill="#8DBEDD" opacity="0.7" />
-      {/* Sea, darker toward the front, with light on the waves */}
-      <rect y="234" width="400" height="126" fill="url(#bb-sea)" />
-      <path d="M0 234H400" stroke="#E6F7FF" strokeWidth="2" opacity="0.8" />
+      <path d="M0 152 L40 136 L70 142 L118 122 L160 142 L190 146 V154 H0Z" fill="#7FB4D6" opacity="0.75" />
+      <path d="M250 152 L292 130 L322 138 L360 126 L400 140 V154 H250Z" fill="#8DBEDD" opacity="0.7" />
+      {/* Sea, darker toward the front, with light on the waves. The
+          horizon is high, so Melo's island on the home card sits in it. */}
+      <rect y="150" width="400" height="210" fill="url(#bb-sea)" />
+      <path d="M0 150H400" stroke="#E6F7FF" strokeWidth="2" opacity="0.8" />
+      <g stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.4">
+        <path d="M24 164q8-3 16 0" />
+        <path d="M120 170q10-3 20 0" />
+        <path d="M268 162q8-3 16 0" />
+        <path d="M352 174q10-3 20 0" />
+      </g>
       <g stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.55">
         <path d="M30 252q12-5 24 0" />
         <path d="M140 258q14-5 28 0" />
