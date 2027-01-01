@@ -11418,29 +11418,31 @@ button.isl-tile:active { background: rgba(255, 255, 255, 0.35); }
   .isl-pip-bob, .isl-pip-shadow, .isl-palm-top, .isl-boat { animation: none; }
 }
 
-/* Practice Mode's friend: Melo on Melo's island, in Melo's place, playing
-   a little piano along with the player. */
-.pbuddy { position: relative; align-self: stretch; height: clamp(210px, 34vh, 320px); margin: -4px -4px 4px; border-radius: 22px; overflow: hidden; background: linear-gradient(#bfe6ff 0%, #e3f5ff 44%, #7fd0f2 46%, #4fb3e6 100%); }
+/* Practice Mode (timer tab): Melo's island fills the top of the screen,
+   edge to edge; under it only the minutes and two buttons. The title is
+   left out and the tools (Timer, Metronome, History) sit in a small bar
+   at the bottom, so nothing crowds the island. */
+.practice-screen .practice-head { display: none; }
+.practice-screen .practice-tabs { order: 10; margin-top: auto; background: none; padding: 2px 0 0; border-top: 1px solid rgba(23, 26, 43, 0.08); border-radius: 0; }
+.practice-screen .practice-tab-active { background: none; box-shadow: none; transform: none; }
+.practice-screen .practice-card-timer { background: var(--card-bg); padding: 0 18px 20px; justify-content: flex-start; gap: 14px; overflow: hidden; }
+.practice-card-timer .practice-actions { margin-top: auto; }
+.practice-card-timer .practice-go.pill-btn-full { margin-top: auto; }
+.pbuddy { position: relative; flex: 1 1 auto; min-height: 200px; max-height: 52vh; margin: 0 -18px; overflow: hidden; background: linear-gradient(#bfe6ff 0%, #e3f5ff 40%, #7fd0f2 42%, #4fb3e6 100%); }
 .pbuddy > .place-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pbuddy-island { position: absolute; left: 50%; bottom: 2%; width: min(125%, 480px); transform: translateX(-50%); }
+.pbuddy-island { position: absolute; left: 50%; top: 52%; width: min(128%, 560px); transform: translate(-50%, -50%); }
 .pbuddy-island .isl-map.isl-bare { padding: 0; background: none; box-shadow: none; clip-path: none; overflow: visible; }
 .pbuddy-island .isl-map > svg { filter: drop-shadow(0 10px 10px rgba(0, 50, 100, 0.25)); }
-.pbuddy-piano { position: absolute; left: 6%; bottom: 14%; width: 22%; max-width: 96px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25)); }
-.pbuddy-running .pbuddy-key { animation: pbuddy-key 1.6s ease-in-out infinite; }
-.pbuddy-key-1 { animation-delay: -0.4s !important; } .pbuddy-key-3 { animation-delay: -0.9s !important; } .pbuddy-key-5 { animation-delay: -1.3s !important; }
-.pbuddy-key-0, .pbuddy-key-2, .pbuddy-key-4, .pbuddy-key-6 { animation: none !important; }
-@keyframes pbuddy-key { 0%, 70%, 100% { fill: #fff; } 80% { fill: #ffd93a; } }
 .pbuddy-notes { position: absolute; inset: 0; pointer-events: none; }
-.pbuddy-note { position: absolute; bottom: 45%; font: 700 24px 'Fredoka', ui-rounded, system-ui, sans-serif; color: #9b6bff; opacity: 0; animation: pbuddy-note 3.2s ease-out infinite; text-shadow: 0 1px 0 #fff; }
-.pbuddy-note-0 { left: 20%; } .pbuddy-note-1 { left: 44%; animation-delay: -0.8s; color: #ff6b9a; }
-.pbuddy-note-2 { left: 58%; animation-delay: -1.6s; color: #3aa0ff; } .pbuddy-note-3 { left: 30%; animation-delay: -2.4s; color: #ffa53a; }
-@keyframes pbuddy-note { 0% { opacity: 0; transform: translateY(0) rotate(-8deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90px) rotate(10deg); } }
-.pbuddy-zz { position: absolute; left: 56%; top: 18%; font: 700 26px 'Fredoka', ui-rounded, system-ui, sans-serif; letter-spacing: 4px; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); animation: pbuddy-zz 2.4s ease-in-out infinite; }
+.pbuddy-note { position: absolute; top: 30%; font: 700 26px 'Fredoka', ui-rounded, system-ui, sans-serif; color: #9b6bff; opacity: 0; animation: pbuddy-note 3.2s ease-out infinite; text-shadow: 0 1px 0 #fff; }
+.pbuddy-note-0 { left: 38%; } .pbuddy-note-1 { left: 56%; animation-delay: -0.8s; color: #ff6b9a; }
+.pbuddy-note-2 { left: 64%; animation-delay: -1.6s; color: #3aa0ff; } .pbuddy-note-3 { left: 46%; animation-delay: -2.4s; color: #ffa53a; }
+@keyframes pbuddy-note { 0% { opacity: 0; transform: translateY(0) rotate(-8deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80px) rotate(10deg); } }
+.pbuddy-zz { position: absolute; left: 56%; top: 16%; font: 700 26px 'Fredoka', ui-rounded, system-ui, sans-serif; letter-spacing: 4px; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); animation: pbuddy-zz 2.4s ease-in-out infinite; }
 @keyframes pbuddy-zz { 50% { transform: translateY(-6px); opacity: 0.6; } }
-.pbuddy-paused .pbuddy-island, .pbuddy-paused .pbuddy-piano { filter: saturate(0.7) brightness(0.92); }
+.pbuddy-paused .pbuddy-island { filter: saturate(0.7) brightness(0.92); }
 .pbuddy-paused .isl-pip-bob, .pbuddy-paused .isl-pip-shadow { animation: none; }
-.pbuddy-say { position: absolute; left: 10px; top: 10px; max-width: 62%; padding: 8px 12px; border-radius: 16px; background: #fff; color: #16224a; font: 700 15px/1.25 'Fredoka', ui-rounded, system-ui, sans-serif; text-align: left; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.45); }
-.pbuddy-say::after { content: ''; position: absolute; right: 24px; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
-.pmins { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.pmins .pring-time { font-size: clamp(44px, 12vw, 56px); }
-@media (prefers-reduced-motion: reduce) { .pbuddy-key, .pbuddy-note, .pbuddy-zz { animation: none !important; } .pbuddy-note { opacity: 1; } }
+.pmins { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
+.pmins .pring-time { font-size: clamp(52px, 15vw, 72px); }
+.pmins .pring-label { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .pbuddy-note, .pbuddy-zz { animation: none !important; } .pbuddy-note { opacity: 1; } }

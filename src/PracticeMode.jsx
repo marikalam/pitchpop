@@ -236,7 +236,7 @@ function PracticeMinutes({ ms, status }) {
       <span className="pring-label">
         {status === 'running' ? (
           <>
-            <span className="practice-live-dot" aria-hidden="true" /> Practicing with Melo
+            <span className="practice-live-dot" aria-hidden="true" /> Playing with Melo
           </>
         ) : status === 'paused' ? (
           'On a break'
@@ -501,7 +501,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
             {/* Every practice starts from 0. */}
             {/* Melo practices along on Melo's island; the minutes so far
                 under it, with no goal or countdown. */}
-            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status={practice.status} minutes={on ? wholeMinutes(elapsedMs(practice, now)) : 0} name={profileName} />
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status={practice.status} />
             <PracticeMinutes ms={on ? elapsedMs(practice, now) : 0} status={practice.status} />
             {!on && stats.todayMinutes > 0 && (
               <p className="practice-today-note">{formatMinutes(stats.todayMinutes)} practiced earlier today</p>
@@ -517,7 +517,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
                       : null)}
               {practice.status === 'running' && minutes >= MIN_PRACTICE_MINUTES && <><Icon name="star" /> A sticker is waiting when you end</>}
               {practice.status === 'paused' &&
-                (practice.autoStopped ? <><Icon name="pause" /> Stopped by itself after 2 hours with no taps</> : 'The timer is stopped')}
+                (practice.autoStopped ? <><Icon name="pause" /> Stopped by itself after 2 hours with no taps</> : null)}
             </p>
             {practice.status === 'idle' ? (
               <button className="pill-btn-primary pill-btn-full practice-go" onClick={start}>
@@ -527,7 +527,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
               <div className="practice-actions">
                 {practice.status === 'running' ? (
                   <button className="pill-btn-secondary" onClick={pause}>
-                    <Icon name="cup" /> Take a break
+                    <Icon name="cup" /> Break
                   </button>
                 ) : (
                   <button className="pill-btn-secondary" onClick={resume}>
@@ -535,7 +535,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
                   </button>
                 )}
                 <button className="pill-btn-primary practice-go" onClick={end}>
-                  End practice
+                  Done
                 </button>
               </div>
             )}
