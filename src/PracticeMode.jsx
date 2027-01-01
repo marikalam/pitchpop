@@ -446,6 +446,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
 
         {practice.status === 'saved' && (
           <>
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status="saved" />
             <div className="practice-time practice-time-done">{formatMinutes(minutes)}</div>
             <p className="practice-summary">
               Saved! {stats.todayMinutes > minutes ? `${formatMinutes(stats.todayMinutes)} today in all. ` : ''}Great practice,{' '}
@@ -465,9 +466,10 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
 
         {practice.status === 'tooShort' && (
           <>
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status="paused" />
             <div className="practice-time practice-time-paused">{formatMinutes(minutes)}</div>
             <p className="practice-summary">
-              A practice needs at least {MIN_PRACTICE_MINUTES} minutes to be saved.
+              Just a little more! A practice is saved from {MIN_PRACTICE_MINUTES} minutes.
             </p>
             <div className="practice-actions">
               <button className="pill-btn-secondary" onClick={newPractice}>

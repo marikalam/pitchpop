@@ -61,6 +61,7 @@ import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
 import { gateDone, islandClosed } from './practiceGate.js';
+import { hello } from './skyTime.js';
 import PracticeFirst from './PracticeFirst.jsx';
 import { statAppOpened, statHomeTap, statRoundDone } from './stats.js';
 import { screenStart } from './screenTime.js';
@@ -2685,7 +2686,7 @@ export default function App() {
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
               </div>
               <h2 className="home-hello">
-                {cloudUser ? t('Hi, {name}!', { name: currentProfile.name }) : t('Every chord has a color')}
+                {cloudUser ? hello(currentProfile.name, screenLanguage()) : t('Every chord has a color')}
               </h2>
               <p className="home-tagline">
                 {cloudUser

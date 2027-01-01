@@ -21,3 +21,20 @@ export function startSky() {
   setInterval(set, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', () => !document.hidden && set());
 }
+
+// A hello for the time of day: 'morning' (5 to noon), 'afternoon' (noon
+// to 5), 'evening' (5 to 10 at night), or 'hi' late at night.
+export function partOfDay(d = new Date()) {
+  const h = d.getHours();
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 17) return 'afternoon';
+  if (h >= 17 && h < 22) return 'evening';
+  return 'hi';
+}
+const HELLO = {
+  en: { morning: 'Good morning, {name}!', afternoon: 'Good afternoon, {name}!', evening: 'Good evening, {name}!', hi: 'Hi, {name}!' },
+  ja: { morning: 'おはよう、{name}！', afternoon: 'こんにちは、{name}！', evening: 'こんばんは、{name}！', hi: 'こんばんは、{name}！' },
+};
+export function hello(name, lang = 'en') {
+  return (HELLO[lang] || HELLO.en)[partOfDay()].replace('{name}', name);
+}
