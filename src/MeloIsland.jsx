@@ -806,7 +806,7 @@ export function PracticeBuddy({ playerId, wear, status }) {
       <div className="pbuddy-island">
         <IslandMap tiles={me.tiles || {}} wear={wear} pipAt={me.pipAt ?? MELO_AT} bare pipSize={92} place={place} />
       </div>
-      {status === 'running' && (
+      {(status === 'running' || status === 'saved') && (
         <span className="pbuddy-notes">
           {['♪', '♫', '♪', '♬'].map((n, i) => <span key={i} className={`pbuddy-note pbuddy-note-${i}`}>{n}</span>)}
         </span>

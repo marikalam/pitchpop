@@ -11504,3 +11504,11 @@ button.isl-tile:active { background: rgba(255, 255, 255, 0.35); }
 .pfirst-done { opacity: 0.75; cursor: default; }
 .pfirst-done .pfirst-check { background: #34c759; color: #fff; font-size: 17px; }
 .pfirst-done .pfirst-text b { text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.25); }
+/* Practice Mode's timer: no white card; the island runs the full width of
+   the screen, the minutes and buttons sit on the page under it. */
+.practice-screen .practice-card-timer { background: none; box-shadow: none; border-radius: 0; padding: 0 0 6px; overflow: visible; }
+.practice-card-timer .pbuddy { flex: 1 1 auto; width: 100vw; align-self: center; margin: 0; border-radius: 0; max-height: 50vh; }
+.practice-card-timer .practice-actions, .practice-card-timer > .pill-btn-full { margin-top: auto; }
+.practice-card-timer .practice-summary { padding: 0 12px; }
+.practice-card-timer .practice-time { font-size: clamp(44px, 13vw, 60px); }
+.practice-card-timer .pbuddy-island { width: min(108%, 520px); }
