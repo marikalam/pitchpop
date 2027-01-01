@@ -461,10 +461,12 @@ function Palm({ x, y, flip }) {
       <ellipse cx={x + 6} cy={y + 2} rx="12" ry="4" fill="#9c7a3c" opacity=".3" />
       <path d={`M${x} ${y}q${3 * f} -16 ${-4 * f} -32`} stroke="#9a6b3c" strokeWidth="4.5" strokeLinecap="round" fill="none" />
       <path d={`M${x} ${y}q${3 * f} -16 ${-4 * f} -32`} stroke="#c08a52" strokeWidth="1.6" strokeDasharray="2 3" fill="none" />
-      {[-60, -20, 25, 65, 160].map((a) => (
-        <path key={a} d={`M${x - 4 * f} ${y - 32}q${Math.cos((a * Math.PI) / 180) * 10} ${-8 + Math.sin((a * Math.PI) / 180) * 6} ${Math.cos((a * Math.PI) / 180) * 18} ${Math.sin((a * Math.PI) / 180) * 9 + 4}`} stroke={a > 90 ? '#2f8f48' : '#3fae5c'} strokeWidth="4" strokeLinecap="round" fill="none" />
-      ))}
-      <circle cx={x - 4 * f} cy={y - 30} r="2.4" fill="#7a4f25" />
+      <g className="isl-palm-top" style={{ transformOrigin: `${x - 4 * f}px ${y - 32}px`, animationDelay: `${(x % 5) * -0.7}s` }}>
+        {[-60, -20, 25, 65, 160].map((a) => (
+          <path key={a} d={`M${x - 4 * f} ${y - 32}q${Math.cos((a * Math.PI) / 180) * 10} ${-8 + Math.sin((a * Math.PI) / 180) * 6} ${Math.cos((a * Math.PI) / 180) * 18} ${Math.sin((a * Math.PI) / 180) * 9 + 4}`} stroke={a > 90 ? '#2f8f48' : '#3fae5c'} strokeWidth="4" strokeLinecap="round" fill="none" />
+        ))}
+        <circle cx={x - 4 * f} cy={y - 30} r="2.4" fill="#7a4f25" />
+      </g>
     </g>
   );
 }
@@ -602,11 +604,13 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
           if (i === pipKey && !drag)
             return (
           <g key={i} className="isl-col isl-pip3" onClick={pipClick} onPointerDown={pipDown} role={onPip ? 'button' : undefined} aria-label="Melo">
-            <ellipse cx={at.x} cy={at.y + 2} rx={pipSize * 0.3} ry={pipSize * 0.07} fill="rgba(0,0,0,0.16)" />
+            <ellipse className="isl-pip-shadow" style={{ transformOrigin: `${at.x}px ${at.y + 2}px` }} cx={at.x} cy={at.y + 2} rx={pipSize * 0.3} ry={pipSize * 0.07} fill="rgba(0,0,0,0.16)" />
             {/* Melo's own drawing, placed straight in the picture (iPhones
                 draw a foreignObject too big and in the wrong place). */}
-            <g transform={`translate(${at.x - pipSize / 2} ${at.y - pipTall})`}>
-              <Melo size={pipSize} mood="wave" wear={{ ...(wear || {}), place: undefined }} />
+            <g className="isl-pip-bob" style={{ transformOrigin: `${at.x}px ${at.y}px` }}>
+              <g transform={`translate(${at.x - pipSize / 2} ${at.y - pipTall})`}>
+                <Melo size={pipSize} mood="wave" wear={{ ...(wear || {}), place: undefined }} />
+              </g>
             </g>
           </g>
             );
