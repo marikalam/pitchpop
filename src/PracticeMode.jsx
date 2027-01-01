@@ -7,10 +7,11 @@ import {
   recordPractice,
 } from './practiceLog.js';
 import Metronome from './Metronome.jsx';
-import CoffeeBreak from './CoffeeBreak.jsx';
 import { showPracticeOnLockScreen } from './liveActivity.js';
 import { newPracticeId, practiceElsewhere, takePracticeHere } from './livePractice.js';
 import Icon from './Icon.jsx';
+import { PracticeBuddy } from './MeloIsland.jsx';
+import { closetFor } from './meloCloset.js';
 
 // A practice companion: a timer for the whole session, a metronome, and
 // each player's practice history. The timer is saved as it changes, and
@@ -221,74 +222,28 @@ function formatDay(key) {
 }
 
 
-// The timer as a ring that fills up over the first MIN_PRACTICE_MINUTES
-// (when the practice is long enough to be saved, with a sticker), then
-// turns gold. The minutes so far in the middle.
-function PracticeRing({ ms, status }) {
-  const goal = MIN_PRACTICE_MINUTES * 60000;
-  const done = ms >= goal;
-  const fraction = done ? 1 : ms / goal;
-  const r = 96;
-  const c = 2 * Math.PI * r;
-  // Whole minutes only: seconds ticking by are too distracting.
+// The minutes so far, under Melo (whole minutes: seconds ticking by are
+// too distracting).
+function PracticeMinutes({ ms, status }) {
   const minutes = Math.floor(ms / 60000);
   const time = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60}` : String(minutes);
   return (
-    <div className={`pring pring-${status}${done ? ' pring-done' : ''}`} role="timer" aria-label={`${minutes} minutes practiced`}>
-      <svg viewBox="0 0 220 220" aria-hidden="true">
-        <defs>
-          <linearGradient id="pring-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffb347" />
-            <stop offset="1" stopColor="#ff6b9a" />
-          </linearGradient>
-          <linearGradient id="pring-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffe066" />
-            <stop offset="1" stopColor="#fab005" />
-          </linearGradient>
-        </defs>
-        <circle cx="110" cy="110" r={r} className="pring-track" />
-        <circle
-          cx="110"
-          cy="110"
-          r={r}
-          className="pring-fill"
-          stroke={done ? 'url(#pring-gold)' : 'url(#pring-grad)'}
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - fraction)}
-          transform="rotate(-90 110 110)"
-        />
-      </svg>
-      {status === 'running' && (
-        // Light movement while practicing: a few music notes drift up
-        // around the ring (App.css).
-        <span className="pring-notes" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <svg key={i} className={`pring-note pring-note-${i}`} viewBox="0 0 24 24">
-              <path d="M9 17.5V5l11-2.5v12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
-              <ellipse cx="6" cy="17.5" rx="3.6" ry="2.8" fill="currentColor" />
-              <ellipse cx="17" cy="14.5" rx="3.6" ry="2.8" fill="currentColor" />
-            </svg>
-          ))}
-        </span>
-      )}
-      <div className="pring-middle">
-        {status === 'paused' ? <CoffeeBreak /> : <span className="pring-top"><Icon name={done ? 'star' : 'keys'} /></span>}
-        <span className="pring-time">
-          {time}
-          <span className="pring-unit">min</span>
-        </span>
-        <span className="pring-label">
-          {status === 'running' ? (
-            <>
-              <span className="practice-live-dot" aria-hidden="true" /> Practicing
-            </>
-          ) : status === 'paused' ? (
-            'On a break'
-          ) : (
-            'Ready?'
-          )}
-        </span>
-      </div>
+    <div className={`pmins pmins-${status}`} role="timer" aria-label={`${minutes} minutes practiced`}>
+      <span className="pring-time">
+        {time}
+        <span className="pring-unit">min</span>
+      </span>
+      <span className="pring-label">
+        {status === 'running' ? (
+          <>
+            <span className="practice-live-dot" aria-hidden="true" /> Playing with Melo
+          </>
+        ) : status === 'paused' ? (
+          'On a break'
+        ) : (
+          'Ready?'
+        )}
+      </span>
     </div>
   );
 }
@@ -491,6 +446,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
 
         {practice.status === 'saved' && (
           <>
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status="saved" />
             <div className="practice-time practice-time-done">{formatMinutes(minutes)}</div>
             <p className="practice-summary">
               Saved! {stats.todayMinutes > minutes ? `${formatMinutes(stats.todayMinutes)} today in all. ` : ''}Great practice,{' '}
@@ -510,9 +466,10 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
 
         {practice.status === 'tooShort' && (
           <>
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status="paused" />
             <div className="practice-time practice-time-paused">{formatMinutes(minutes)}</div>
             <p className="practice-summary">
-              A practice needs at least {MIN_PRACTICE_MINUTES} minutes to be saved.
+              Just a little more! A practice is saved from {MIN_PRACTICE_MINUTES} minutes.
             </p>
             <div className="practice-actions">
               <button className="pill-btn-secondary" onClick={newPractice}>
@@ -544,7 +501,10 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
           <>
             {/* Today's total: what's saved today, plus this practice. */}
             {/* Every practice starts from 0. */}
-            <PracticeRing ms={on ? elapsedMs(practice, now) : 0} status={practice.status} />
+            {/* Melo practices along on Melo's island; the minutes so far
+                under it, with no goal or countdown. */}
+            <PracticeBuddy playerId={profileId} wear={closetFor(profileId).wear} status={practice.status} />
+            <PracticeMinutes ms={on ? elapsedMs(practice, now) : 0} status={practice.status} />
             {!on && stats.todayMinutes > 0 && (
               <p className="practice-today-note">{formatMinutes(stats.todayMinutes)} practiced earlier today</p>
             )}
@@ -559,7 +519,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
                       : null)}
               {practice.status === 'running' && minutes >= MIN_PRACTICE_MINUTES && <><Icon name="star" /> A sticker is waiting when you end</>}
               {practice.status === 'paused' &&
-                (practice.autoStopped ? <><Icon name="pause" /> Stopped by itself after 2 hours with no taps</> : 'The timer is stopped')}
+                (practice.autoStopped ? <><Icon name="pause" /> Stopped by itself after 2 hours with no taps</> : null)}
             </p>
             {practice.status === 'idle' ? (
               <button className="pill-btn-primary pill-btn-full practice-go" onClick={start}>
@@ -569,7 +529,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
               <div className="practice-actions">
                 {practice.status === 'running' ? (
                   <button className="pill-btn-secondary" onClick={pause}>
-                    <Icon name="cup" /> Take a break
+                    <Icon name="cup" /> Break
                   </button>
                 ) : (
                   <button className="pill-btn-secondary" onClick={resume}>
@@ -577,7 +537,7 @@ export default function PracticeMode({ engine, profileId, profileName, ready = t
                   </button>
                 )}
                 <button className="pill-btn-primary practice-go" onClick={end}>
-                  End practice
+                  Done
                 </button>
               </div>
             )}

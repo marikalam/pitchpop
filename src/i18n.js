@@ -361,6 +361,16 @@ const JA = {
   'from middle C': 'まんなかの ドから',
   lower: 'ひくい',
   higher: 'たかい',
+  'Practice first, then the island!': 'れんしゅうしてから しまへ！',
+  'One more thing today, {name}, and Melo\u2019s Island and Closet open.': '{name}、あと ひとつで メロの しまと クローゼットが ひらくよ。',
+  'Finish these today, {name}, and Melo\u2019s Island and Closet open.': '{name}、きょう これを おわらせたら メロの しまと クローゼットが ひらくよ。',
+  'Piano practice': 'ピアノの れんしゅう',
+  'Practice Mode, 5 minutes or more': 'れんしゅうモードで 5ふん いじょう',
+  'A round of flags': 'はたあげ 1かい',
+  'Pitch Practice': 'おんかんれんしゅう',
+  'A round of Note Speller': 'おんぷよみ 1かい',
+  'Name the notes': 'おんぷの なまえを こたえよう',
+  'To do': 'これから',
 };
 
 // The text in the screens' language, with {name}-style blanks filled in.

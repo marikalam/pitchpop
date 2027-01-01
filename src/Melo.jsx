@@ -334,9 +334,9 @@ function BeachBackdrop() {
     <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="bb-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4FB0F2" />
-          <stop offset="0.65" stopColor="#9FD8FF" />
-          <stop offset="1" stopColor="#D9F1FF" />
+          <stop className="bb-sky0" offset="0" stopColor="#4FB0F2" />
+          <stop className="bb-sky1" offset="0.65" stopColor="#9FD8FF" />
+          <stop className="bb-sky2" offset="1" stopColor="#D9F1FF" />
         </linearGradient>
         <radialGradient id="bb-glow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#FFF6C4" stopOpacity="0.9" />
@@ -347,8 +347,8 @@ function BeachBackdrop() {
           <stop offset="1" stopColor="#FFC531" />
         </radialGradient>
         <linearGradient id="bb-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5CC0EC" />
-          <stop offset="1" stopColor="#1C6FB8" />
+          <stop className="bb-sea0" offset="0" stopColor="#5CC0EC" />
+          <stop className="bb-sea1" offset="1" stopColor="#1C6FB8" />
         </linearGradient>
         <linearGradient id="bb-sand" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FCEBC0" />
@@ -365,8 +365,23 @@ function BeachBackdrop() {
         </linearGradient>
       </defs>
       <rect width="400" height="360" fill="url(#bb-sky)" />
-      <circle cx="322" cy="62" r="78" fill="url(#bb-glow)" />
-      <circle cx="322" cy="62" r="34" fill="url(#bb-sun)" />
+      {/* The sun (or at night the moon and stars) follows the phone's
+          clock: see skyTime.js and App.css. */}
+      <g className="bb-stars" fill="#fff">
+        {[[30, 30, 1.6], [90, 18, 1.2], [150, 44, 1.5], [210, 14, 1.2], [260, 52, 1.4], [372, 24, 1.6], [120, 90, 1.1], [300, 100, 1.2], [20, 110, 1.3]].map(([x, y, r]) => (
+          <circle key={`${x}${y}`} cx={x} cy={y} r={r} />
+        ))}
+      </g>
+      <g className="bb-sun">
+        <circle cx="322" cy="62" r="78" fill="url(#bb-glow)" />
+        <circle cx="322" cy="62" r="34" fill="url(#bb-sun)" />
+      </g>
+      <g className="bb-moon">
+        <circle cx="322" cy="62" r="60" fill="#EEF2FF" opacity="0.18" />
+        <circle cx="322" cy="62" r="24" fill="#FDFBEA" />
+        <circle cx="314" cy="56" r="5" fill="#E8E2C4" />
+        <circle cx="330" cy="70" r="3.5" fill="#E8E2C4" />
+      </g>
       {/* Far clouds */}
       <g fill="#fff" opacity="0.75">
         <ellipse cx="70" cy="70" rx="34" ry="9" />
@@ -423,6 +438,8 @@ function BeachBackdrop() {
       </g>
       <circle cx="84" cy="184" r="5.5" fill="#6B4226" />
       <circle cx="93" cy="186" r="5" fill="#7D5030" />
+      {/* Evening and night light over the land and sea. */}
+      <rect className="bb-veil" y="146" width="400" height="214" />
     </svg>
   );
 }

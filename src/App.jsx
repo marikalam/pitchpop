@@ -60,6 +60,9 @@ import { canOfferTrial, FREE_COLORS, hasPlan, hidePlans, notePhone, plansOn, pre
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
+import { gateDone, islandClosed } from './practiceGate.js';
+import { hello } from './skyTime.js';
+import PracticeFirst from './PracticeFirst.jsx';
 import { statAppOpened, statHomeTap, statRoundDone } from './stats.js';
 import { screenStart } from './screenTime.js';
 import StatsScreen from './StatsScreen.jsx';
@@ -1524,6 +1527,7 @@ export default function App() {
       setStreakDays(recordStreakDay(streakDays, profile));
       earnSticker(profile);
       recordRound(profile, summarizeRound(sessionQueue, roundOutcomes, roundMixups, roundFocus));
+      gateDone(profile, 'flags');
       statRoundDone({
         activity: inTinyTots(profile) ? 'tots' : 'color-test',
         lang: speechLanguage(),
@@ -2244,6 +2248,7 @@ export default function App() {
             onComplete={(correct, total) => {
               setStreakDays(recordStreakDay(streakDays, profile));
               earnSticker(profile);
+              gateDone(profile, 'speller');
               statRoundDone({ activity: 'notespeller', lang: speechLanguage(), correct, total });
             }}
             stickerSlot={stickerPicker('notes')}
@@ -2255,6 +2260,30 @@ export default function App() {
 
   if (view === 'piano') {
     return <Piano engine={engineRef.current} onClose={closeTool} />;
+  }
+
+  // "Practice first" (Settings): the island and the closet wait until
+  // today's piano practice, a round of flags and a round of Note Speller
+  // are done.
+  if ((view === 'island' || view === 'closet') && islandClosed(profile, hasPlan(cloudUser))) {
+    return (
+      <PracticeFirst
+        playerId={profile}
+        name={currentProfile.name}
+        wear={closetFor(profile).wear}
+        withSpeller={hasPlan(cloudUser)}
+        onBack={() => {
+          setIslandDress(false);
+          goHome();
+        }}
+        onGo={(task) => {
+          setIslandDress(false);
+          if (task === 'practice') openTool('practice');
+          else if (task === 'speller') openTool('notespeller');
+          else openTool('color-test');
+        }}
+      />
+    );
   }
 
   // Melo's Island: the whole screen is the island (tap Melo to dress them).
@@ -2657,7 +2686,7 @@ export default function App() {
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
               </div>
               <h2 className="home-hello">
-                {cloudUser ? t('Hi, {name}!', { name: currentProfile.name }) : t('Every chord has a color')}
+                {cloudUser ? hello(currentProfile.name, screenLanguage()) : t('Every chord has a color')}
               </h2>
               <p className="home-tagline">
                 {cloudUser

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock, GIVEN, islandLimited, islandSecondsLeft, setIslandSecondsLeft } from './islandTime.js';
-import Melo from './Melo.jsx';
+import Melo, { PlaceBackdrop } from './Melo.jsx';
 import MeloCloset from './MeloCloset.jsx';
 import { closetFor } from './meloCloset.js';
 import { playerStickers } from './stickerStore.js';
@@ -610,7 +610,7 @@ const spotUnder = (x, y) => {
   return [Math.round((b - a) / 2 + 4), Math.round((a + b) / 2 + 4)];
 };
 
-export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = MELO_AT, bare = false, pipSize = 54 }) {
+export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = MELO_AT, bare = false, pipSize = 54, place }) {
   const zoom = useZoom(Boolean(onTile) && !bare);
   const order = [];
   for (let sum = LO * 2; sum <= HI * 2; sum++)
@@ -710,7 +710,7 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
       )}
       <div className="isl-pan" ref={zoom.pan}>
       <svg ref={zoom.svg} style={onTile && !bare ? { transformOrigin: '0 0' } : undefined} viewBox={`0 ${top} ${VW} ${bottom - top}`} role="group" aria-label="Melo's island">
-        <IslandGround build={Boolean(onTile) && !bare} order={order} place={bare ? wear?.place : undefined} />
+        <IslandGround build={Boolean(onTile) && !bare} order={order} place={place ?? (bare ? wear?.place : undefined)} />
         {order.map(([r, c]) => {
           const i = spotKey(r, c);
           const { x, y } = spotAt(r, c);
@@ -719,19 +719,9 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
           const name = stack.length ? stack.map((it) => ITEMS.find((t) => t.id === it)?.name).join(', ') : land;
           const links = stack[0] === 'fence' ? [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dr, dc]) => stackOf(tiles[spotKey(r + dr, c + dc)])[0] === 'fence') : null;
           const things = stack.map((it, j) => <Thing key={j} x={x} y={y} it={it} j={j} links={links} />);
-          if (i === pipKey && !drag)
-            return (
-          <g key={i} className="isl-col isl-pip3" onClick={pipClick} onPointerDown={pipDown} role={onPip ? 'button' : undefined} aria-label="Melo">
-            <ellipse className="isl-pip-shadow" style={{ transformOrigin: `${at.x}px ${at.y + 2}px` }} cx={at.x} cy={at.y + 2} rx={pipSize * 0.3} ry={pipSize * 0.07} fill="rgba(0,0,0,0.16)" />
-            {/* Melo's own drawing, placed straight in the picture (iPhones
-                draw a foreignObject too big and in the wrong place). */}
-            <g className="isl-pip-bob" style={{ transformOrigin: `${at.x}px ${at.y}px` }}>
-              <g transform={`translate(${at.x - pipSize / 2} ${at.y - pipTall})`}>
-                <Melo size={pipSize} mood="wave" wear={{ ...(wear || {}), place: undefined }} />
-              </g>
-            </g>
-          </g>
-            );
+          // Melo is drawn after everything else (below), so tall
+          // buildings in front never hide Melo.
+          if (i === pipKey && !drag) return null;
           if (!onTile)
             return (
               <g key={i} aria-label={name}>
@@ -756,6 +746,18 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
             </g>
           );
         })}
+        {!drag && (
+          <g className="isl-col isl-pip3" onClick={pipClick} onPointerDown={pipDown} role={onPip ? 'button' : undefined} aria-label="Melo">
+            <ellipse className="isl-pip-shadow" style={{ transformOrigin: `${at.x}px ${at.y + 2}px` }} cx={at.x} cy={at.y + 2} rx={pipSize * 0.3} ry={pipSize * 0.07} fill="rgba(0,0,0,0.16)" />
+            {/* Melo's own drawing, placed straight in the picture (iPhones
+                draw a foreignObject too big and in the wrong place). */}
+            <g className="isl-pip-bob" style={{ transformOrigin: `${at.x}px ${at.y}px` }}>
+              <g transform={`translate(${at.x - pipSize / 2} ${at.y - pipTall})`}>
+                <Melo size={pipSize} mood="wave" wear={{ ...(wear || {}), place: undefined }} />
+              </g>
+            </g>
+          </g>
+        )}
         {/* Melo's body is low in their drawing, so the spots in front of
             Melo would catch a tap on Melo: an invisible target on top. */}
         {!drag && (onPip || onPipMove) && (
@@ -791,6 +793,28 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
 
 // The island on the home card, where Melo lives: tap Melo to dress them,
 // tap the island to build.
+
+// Practice Mode's friend: Melo on Melo's own island (in Melo's place),
+// practicing along with the player. No goal and no countdown: Melo just
+// keeps going for as long as the practice does.
+export function PracticeBuddy({ playerId, wear, status }) {
+  const me = readAll()[playerId] || {};
+  const place = wear?.place;
+  return (
+    <div className={`pbuddy pbuddy-${status}${place ? ` pbuddy-place pbuddy-${place}` : ''}`} aria-hidden="true">
+      {place && <PlaceBackdrop id={place} />}
+      <div className="pbuddy-island">
+        <IslandMap tiles={me.tiles || {}} wear={wear} pipAt={me.pipAt ?? MELO_AT} bare pipSize={92} place={place} />
+      </div>
+      {(status === 'running' || status === 'saved') && (
+        <span className="pbuddy-notes">
+          {['♪', '♫', '♪', '♬'].map((n, i) => <span key={i} className={`pbuddy-note pbuddy-note-${i}`}>{n}</span>)}
+        </span>
+      )}
+      {status === 'paused' && <span className="pbuddy-zz">z z</span>}
+    </div>
+  );
+}
 
 export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   const me = readAll()[playerId] || {};

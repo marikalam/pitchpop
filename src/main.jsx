@@ -5,6 +5,7 @@ import './muteGuard.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import { startSky } from './skyTime.js';
 import ViewAsBanner from './ViewAsBanner.jsx';
 import EmailHandoff from './EmailHandoff.jsx';
 import SoundNotices from './SoundNotices.jsx';
@@ -49,6 +50,7 @@ class StartSafely extends React.Component {
 }
 
 window.__pitchpopStep = 'drawing the first screen';
+startSky();
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StartSafely>
