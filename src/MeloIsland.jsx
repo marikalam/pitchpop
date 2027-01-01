@@ -67,6 +67,7 @@ export const ITEMS = [
   { id: 'glass', name: 'Glass', cost: 1 },
   { id: 'roof', name: 'Roof', cost: 1 },
   { id: 'door', name: 'Door', cost: 1 },
+  { id: 'window', name: 'Window', cost: 1 },
   { id: 'path', name: 'Path', cost: 1 },
   { id: 'flowers', name: 'Flowers', cost: 1 },
   { id: 'tree', name: 'Tree', cost: 2 },
@@ -111,6 +112,7 @@ const PUFF = {
   glass: ['#e9fcff', '#b7ecf5', '#7fcfe0', '#ffffff'],
   roof: ['#ff8a7a', '#ef5b4c', '#b8392d', '#8f2a21'],
   door: ['#fff4dc', '#f6dfb2', '#dcb982', '#b48a4f'], // a cream wall with a door in it
+  window: ['#fff4dc', '#f6dfb2', '#dcb982', '#b48a4f'], // the same wall, with windows
 };
 // One layer of a building: a soft-cornered block that looks like what it
 // is (wood planks, stone bricks, a glass window), and a pointed red roof.
@@ -173,6 +175,31 @@ function Puff({ x, y, k, j }) {
               <path d={`M${ax} ${ay}L${ax} ${ay - hd}Q${tx} ${ty} ${bx} ${by - hd}L${bx} ${by}Z`} fill="#c2452d" stroke="#8a2a18" strokeWidth=".8" />
               <path d={`M${(ax + bx) / 2} ${(ay + by) / 2}V${(ay + by) / 2 - hd - 1}`} stroke="#8a2a18" strokeWidth=".5" opacity=".6" />
               <circle cx={kx} cy={ky} r="1" fill="#ffd43b" />
+            </g>
+          );
+        })()}
+      {k === 'window' &&
+        (() => {
+          // A blue window with white panes on each side of the block.
+          const pane = (sx, sy) => {
+            // sx: -1 front-left side, 1 front-right side
+            const at = (f, up) => (sx < 0 ? [x - W + f * W, yy + f * H - up] : [x + f * W, yy + H - f * H - up]);
+            const lo = LAYER * 0.22;
+            const hi = LAYER * 0.78;
+            const q = [at(0.28, lo), at(0.72, lo), at(0.72, hi), at(0.28, hi)];
+            const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+            const [m1, m2, m3, m4] = [mid(q[0], q[1]), mid(q[1], q[2]), mid(q[2], q[3]), mid(q[3], q[0])];
+            return (
+              <g key={sx}>
+                <path d={`M${q.map((pt) => pt.join(' ')).join('L')}Z`} fill={sy} stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" />
+                <path d={`M${m1[0]} ${m1[1]}L${m3[0]} ${m3[1]}M${m2[0]} ${m2[1]}L${m4[0]} ${m4[1]}`} stroke="#fff" strokeWidth=".8" />
+              </g>
+            );
+          };
+          return (
+            <g>
+              {pane(-1, '#7fd3f0')}
+              {pane(1, '#58b6db')}
             </g>
           );
         })()}
@@ -676,7 +703,7 @@ export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   );
 }
 
-const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', door: 'Door', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
+const NAMES = { wood: 'Wood', stone: 'Stone', glass: 'Glass', roof: 'Roof', door: 'Door', window: 'Window', path: 'Path', flowers: 'Flowers', tree: 'Tree', pond: 'Pond' };
 
 export default function MeloIsland({ playerId, playerColors, colors, engine, dressFirst = false, onBack }) {
   const [, redraw] = useState(0);
