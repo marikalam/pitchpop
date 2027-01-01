@@ -19,6 +19,10 @@ const STORES = [
   { key: 'pitchpop-note-stats-v1' },
   { key: 'pitchpop-noterush-best-v1' },
   { key: 'pitchpop-noterush-speed-v1' },
+  { key: 'pitchpop-noterush-path-v1' },
+  { key: 'pitchpop-melo-island-v1' },
+  { key: 'pitchpop-island-limit-v1' },
+  { key: 'pitchpop-island-time-v1' },
   { key: 'pitchpop-notespeller-best-v1' },
   { key: 'pitchpop-notespeller-level-v1' },
   { key: 'pitchpop-notespeller-log-v1' },
@@ -26,6 +30,7 @@ const STORES = [
   { key: 'pitchpop-colors-met-v1' },
   { key: 'pitchpop-today-done-v1' },
   { key: 'pitchpop-today-bonus-v1' },
+  { key: 'pitchpop-new-player-v1' },
 ];
 const META_KEY = 'pitchpop-family-sync-v1';
 

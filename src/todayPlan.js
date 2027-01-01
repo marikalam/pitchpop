@@ -172,21 +172,23 @@ export function todayPlan({
           .slice(0, 2)
       : [];
     const missed = tricky.reduce((n, [, count]) => n + count, 0);
+    // Note reading on today's list is Note Rush (NoteSpeller rounds still
+    // count, and their missed notes too).
     items.push({
-      id: 'notespeller',
+      id: 'noterush',
       icon: 'staff',
       title: tricky.length
         ? screenLanguage() === 'ja'
-          ? t('NoteSpeller: {notes}', { notes: list(tricky.map(([l]) => noteText(l))) })
-          : `NoteSpeller: ${tricky.map(([l]) => l).join(' and ')}`
-        : t('NoteSpeller'),
+          ? t('Note Rush: {notes}', { notes: list(tricky.map(([l]) => noteText(l))) })
+          : `Note Rush: watch for ${tricky.map(([l]) => l).join(' and ')}`
+        : t('Note Rush'),
       sub: tricky.length
         ? screenLanguage() === 'ja'
-          ? t('Missed {n} times last time · 20 notes', { n: missed })
-          : `Missed ${missed} ${missed === 1 ? 'time' : 'times'} last time · 20 notes`
+          ? t('Missed {n} times last time · 30 notes', { n: missed })
+          : `Missed ${missed} ${missed === 1 ? 'time' : 'times'} last time · 30 notes`
         : last
-          ? t('All right last time! · 20 notes')
-          : t('Read 20 notes on the staff'),
+          ? t('All right last time! · 30 notes')
+          : t('Read 30 falling notes'),
       done: noteRounds.some((r) => r.day === today),
     });
   }

@@ -161,6 +161,15 @@ export function closetFor(playerId) {
   return readAll()[playerId] || { seen: STICKER_ITEMS.filter((i) => i.need === 0).map((i) => i.id), wear: {} };
 }
 
+// A prize given, not bought (a new family's first visit): the player's for
+// good, and Melo puts it on.
+export function giveGift(playerId, id) {
+  const c = closetFor(playerId);
+  const item = itemById(id);
+  if (!item) return;
+  save(playerId, { ...c, seen: [...new Set([...c.seen, id])], wear: { ...c.wear, [item.kind]: id } });
+}
+
 // Puts an unlocked item on (or takes it off if it's on). The first time,
 // it's new: returns { closet, isNew }.
 export function tryOn(playerId, id) {

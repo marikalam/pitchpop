@@ -3,7 +3,9 @@ import { noteText, t } from './i18n.js';
 import { keyText } from './noteNames.js';
 import { playWrongBuzz } from './piano.js';
 import { newSound } from './soundBus.js';
-import { buildNoteQueue, lettersFor, readingClef, readingLetters, readingLevel } from './noteReading.js';
+import { recordNoteRound } from './todayPlan.js';
+import { readingLevel } from './noteReading.js';
+import { PATH, buildSong, poolFor, saveUnlocked, unlockedCount } from './noteRushPath.js';
 import Staff from './Staff.jsx';
 import Melo from './Melo.jsx';
 
@@ -14,7 +16,8 @@ import Melo from './Melo.jsx';
 // A wrong letter, or a note that slips past the line, drains the power
 // bar; empty, the song is over. Each right note plays its own pitch, so
 // it still links the written note to its sound. The same notes as the
-// player's NoteSpeller settings (clef, part of the staff, letters).
+// Which notes: the player's Note Rush level (noteRushPath.js), one new
+// note unlocked after each strong song, treble and bass clef.
 const TOTAL = 30;
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // Each letter's color: PitchPop's soft rainbow.
@@ -69,18 +72,57 @@ function saveBest(playerId, score) {
   }
 }
 
+const clefName = (note) => (note.clef === 'treble' ? t('treble clef') : t('bass clef'));
+
+// The start screen's level: how many notes, and the newest one.
+function LevelCard({ count, newest }) {
+  return (
+    <div className="rush-levelcard">
+      <div className="rush-levelcard-staff">
+        <Staff note={newest} />
+      </div>
+      <div>
+        <b>{t('Level {n}', { n: count - 2 })}</b>
+        <span>{t('{n} notes', { n: count })}</span>
+        <span>
+          {t('Newest')}: {noteText(newest.letter)} · {clefName(newest)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// After a strong song: the note just unlocked.
+function UnlockCard({ note, count }) {
+  return (
+    <div className="rush-unlock">
+      <p className="rush-unlock-title">{t('You unlocked a new note!')}</p>
+      <div className="rush-unlock-staff">
+        <Staff note={note} />
+      </div>
+      <p className="rush-unlock-name">
+        {noteText(note.letter)} · {clefName(note)}
+      </p>
+      <p className="rush-unlock-sub">{t('Level {n} · it comes up a lot next round', { n: count - 2 })}</p>
+    </div>
+  );
+}
+
 const multiplierFor = (combo) => Math.min(4, 1 + Math.floor(combo / 8));
 
 export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) {
-  const [settings] = useState(() => ({
-    clef: readingClef(playerId),
-    level: readingLevel(playerId),
-    letters: readingLetters(playerId),
-  }));
-  const offered = lettersFor(settings.clef, settings.level, settings.letters);
+  const [settings] = useState(() => ({ level: readingLevel(playerId) }));
   const [stage, setStage] = useState('start'); // start | play | done
   const [best, setBest] = useState(() => loadBest(playerId));
   const [speedLevel, setSpeedLevel] = useState(() => loadSpeed(playerId, settings.level, loadBest(playerId)));
+  // How many notes of the path are unlocked, and the one just unlocked.
+  const [count, setCount] = useState(() =>
+    unlockedCount(playerId, { readingLevel: settings.level, speed: speedLevel, played: loadBest(playerId) > 0 }),
+  );
+  const [unlocked, setUnlocked] = useState(null);
+  const pool = poolFor(playerId, count);
+  const newest = PATH[count - 1];
+  const offered = LETTERS.filter((l) => pool.some((n) => n.letter === l));
   const [levelChange, setLevelChange] = useState(0); // +1 / -1 after a song
   const [now, setNow] = useState(0);
   const [notes, setNotes] = useState([]); // { id, note, born }
@@ -98,7 +140,8 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
 
   // Notes' pitches ready ahead of time.
   function start() {
-    const queue = buildNoteQueue(settings.clef, TOTAL, settings.level, settings.letters);
+    const queue = buildSong(pool, TOTAL, pool.includes(newest) ? newest : null);
+    setUnlocked(null);
     queue.forEach((n) => engine.getPitchBuffer?.(n.letter, n.octave));
     const t0 = performance.now();
     game.current = { speed: speedFor(speedLevel), queue, spawned: 0, nextAt: t0 + 600, resolved: 0, id: 0, paused: null, notes: [], score: 0, combo: 0, hits: 0, power: 70 };
@@ -128,15 +171,24 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       setBest(g.score);
       saveBest(playerId, g.score);
     }
-    // Next time's speed: up after a strong song, down after a hard one.
+    // After a strong song: a new note (or, with every note unlocked, a
+    // little faster). After a hard one: a little slower.
     const pct = g.hits / TOTAL;
-    const change = !didFail && pct >= 0.85 ? 1 : didFail || pct < 0.6 ? -1 : 0;
+    const strong = !didFail && pct >= 0.85;
+    if (strong && count < PATH.length) {
+      setCount(count + 1);
+      saveUnlocked(playerId, count + 1);
+      setUnlocked(PATH[count]);
+    } else saveUnlocked(playerId, count);
+    const change = strong && count >= PATH.length ? 1 : didFail || pct < 0.6 ? -1 : 0;
     const next = Math.max(0, Math.min(MAX_SPEED, speedLevel + change));
     if (next !== speedLevel) {
       setSpeedLevel(next);
       saveSpeed(playerId, next);
     }
     setLevelChange(next - speedLevel);
+    // Every song played counts for today's list, with the notes missed.
+    recordNoteRound(playerId, g.misses || {});
     if (!didFail) onComplete?.(g.hits, TOTAL);
   }
 
@@ -162,7 +214,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       const late = g.notes.filter((n) => time - n.born >= n.fall);
       if (late.length) {
         g.notes = g.notes.filter((n) => time - n.born < n.fall);
-        late.forEach(() => missed());
+        late.forEach((n) => missed(n.note.letter));
       }
       setNotes(g.notes);
       if (g.over) return;
@@ -206,8 +258,13 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     if (g.power === 0) finish(true);
   }
 
-  function missed() {
+  function miss(g, letter) {
+    g.misses = { ...g.misses, [letter]: (g.misses?.[letter] || 0) + 1 };
+  }
+
+  function missed(letter) {
     const g = game.current;
+    miss(g, letter);
     g.resolved += 1;
     g.combo = 0;
     setCombo(0);
@@ -245,6 +302,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
       engine.playPitch(target.note.letter, target.note.octave);
     } else {
       playWrongBuzz();
+      miss(g, target.note.letter);
       g.combo = 0;
       setCombo(0);
       showFlash(t('It was {letter}', { letter: noteText(target.note.letter) }), 'miss');
@@ -260,6 +318,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
           <Melo size={110} mood="cheer" wear={{ hat: 'headphones', glasses: 'sun' }} />
         </div>
         <p className="rush-how">{t('Notes slide down the rainbow road. Tap their letter before they reach the line!')}</p>
+        <LevelCard count={count} newest={newest} />
         <button type="button" className="rush-go" onClick={() => start()}>
           {t('Start')}
         </button>
@@ -273,7 +332,7 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
     const stars = failed ? 0 : pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 50 ? 1 : 0;
     return (
       <div className="rush rush-done">
-        <h2 className="rush-title">{failed ? t('Out of power!') : t('Song complete!')}</h2>
+        <h2 className="rush-title">{failed ? t('Out of power!') : t('Round complete!')}</h2>
         <div className="rush-stars" aria-label={`${stars} of 3 stars`}>
           {[0, 1, 2].map((i) => (
             <svg key={i} viewBox="0 0 24 24" className={i < stars ? 'rush-star-on' : ''} aria-hidden="true">
@@ -283,7 +342,11 @@ export default function NoteRush({ engine, playerId, onComplete, stickerSlot }) 
         </div>
         <div className="rush-score-big">{score}</div>
         <p className="rush-best">{newBest ? t('New best!') : t('Best: {best}', { best })}</p>
-        {levelChange > 0 && <p className="rush-level-up">{t('Next song goes a little faster!')}</p>}
+        {unlocked && <UnlockCard note={unlocked} count={count} />}
+        {levelChange > 0 && <p className="rush-level-up">{t('Next round goes a little faster!')}</p>}
+        {!unlocked && !failed && count < PATH.length && hits / TOTAL < 0.85 && (
+          <p className="rush-next-note">{t('Get 26 of 30 right to unlock a new note')}</p>
+        )}
         <div className="rush-stats">
           <span>
             <b>{hits}</b>/{TOTAL} {t('notes')}

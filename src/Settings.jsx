@@ -1,3 +1,4 @@
+import { TEACHER_HEARD } from './plan.js';
 import { useEffect, useState } from 'react';
 import { usesBlackKeys } from './blackKeys.js';
 import DeleteAccount from './DeleteAccount.jsx';
@@ -30,6 +31,7 @@ import {
   setReadingLevel,
 } from './noteReading.js';
 import Icon from './Icon.jsx';
+import { GIVEN, MOST, islandLimited, setIslandLimited } from './islandTime.js';
 import { THEORY_LEVELS } from './theoryGlossary.js';
 import { setTheoryLevel, theoryLevel } from './theoryLevel.js';
 
@@ -230,6 +232,8 @@ export function PlayerSettingsCard({
   const [readLetters, setReadLetters] = useState(() => readingLetters(profile.id));
   const [readClef, setReadClef] = useState(() => readingClef(profile.id));
   const [readLevel, setReadLevel] = useState(() => readingLevel(profile.id));
+  // Melo's Island: open any time, or 5 minutes after each finished activity.
+  const [islandLimit, setIslandLimit] = useState(() => islandLimited(profile.id));
   // Which section is open: one at a time, Pitch Practice to start.
   const [open, setOpen] = useState('pitch');
   const section = (id, icon, title, summary, body) => (
@@ -506,6 +510,35 @@ export function PlayerSettingsCard({
           <p className="ps-hint ps-hint-indent">{THEORY_LEVELS.find((l) => l.id === theory).hint}</p>
         </>,
       )}
+      {/* Melo's Island: a limit for players who'd build all day. */}
+      {section(
+        'island',
+        'timer',
+        "Melo's Island",
+        islandLimit ? `${GIVEN / 60} minutes after each activity` : 'Open any time',
+        <>
+          <label className="ps-switch-row">
+            <span className="ps-switch-text">
+              <b>
+                <Icon name="timer" /> Limit island time
+              </b>
+              <span>
+                Each finished round or practice gives {GIVEN / 60} minutes on Melo's Island (up to {MOST / 60} saved).
+                The minutes count down only while the island is open.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              className="ps-switch"
+              checked={islandLimit}
+              onChange={(e) => {
+                setIslandLimit(e.target.checked);
+                setIslandLimited(profile.id, e.target.checked);
+              }}
+            />
+          </label>
+        </>,
+      )}
       {canRemove && (
         <button className="remove-player-link" type="button" onClick={onRemove}>
           Remove player
@@ -617,7 +650,27 @@ export function SyncStatus({ user, onOpenAccount }) {
 }
 
 // Choices for "How did you hear about us?" on sign-up.
-const HEARD = ['Friend or family', 'Teacher or school', 'App Store search', 'Instagram', 'Google search', 'Other'];
+const HEARD = ['Friend or family', TEACHER_HEARD, 'App Store search', 'Instagram', 'Google search', 'Other'];
+
+// While signing in (checking the password, then getting the family's
+// players), a card over the page with a spinner, so it's clear PitchPop is
+// working; after a few seconds it says it can take a moment.
+function SigningIn({ signUp }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="signing-in" role="status" aria-live="polite">
+      <div className="signing-in-card">
+        <span className="spinner spinner-big" aria-hidden="true" />
+        <p className="signing-in-title">{signUp ? 'Making your account…' : 'Signing in…'}</p>
+        <p className="signing-in-sub">{slow ? 'Still working. This can take a few seconds on a slow connection.' : 'Getting your family’s players'}</p>
+      </div>
+    </div>
+  );
+}
 
 export function AccountScreen({
   user,
@@ -816,7 +869,7 @@ export function AccountScreen({
           Sign out
         </button>
         {error && <div className="auth-error">{error}</div>}
-        <DeleteAccount email={user.email} lost="All its players and their progress will be deleted." busy={busy} onDelete={handleDeleteAccount} />
+        <DeleteAccount email={user.email} lost="All its players and their progress in PitchPop and MathPop will be deleted." busy={busy} onDelete={handleDeleteAccount} />
       </div>
     );
   }
@@ -978,9 +1031,19 @@ export function AccountScreen({
           {error && <div className="auth-error">{error}</div>}
           {notice && <div className="auth-notice">{notice}</div>}
           <button className="pill-btn-primary pill-btn-full" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
+            {busy ? (
+              <span className="auth-busy">
+                <span className="spinner" aria-hidden="true" />
+                {mode === 'sign-in' ? 'Signing in…' : mode === 'sign-up' ? 'Making your account…' : 'Please wait…'}
+              </span>
+            ) : mode === 'sign-in' ? (
+              'Sign in'
+            ) : (
+              'Create account'
+            )}
           </button>
         </form>
+        {busy && (mode === 'sign-in' || mode === 'sign-up') && <SigningIn signUp={mode === 'sign-up'} />}
       </div>
     </div>
   );

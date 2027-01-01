@@ -8,10 +8,13 @@ import { prewarmVoices, setSpeechLanguage, speakColorName, speakHello, speakResu
 import { setVoiceLang, voiceLang } from './voiceLang.js';
 import { isCurrent, later, newSound, setMuted } from './soundBus.js';
 import Rainbow from './Rainbow.jsx';
+import FirstVisit, { FIRST_COLORS, GIFT_COLOR, MeloGift } from './FirstVisit.jsx';
+import { FULL_ROUND, giftReady, loadFirstVisit, ROUND_LENGTHS, roundLength, saveFirstVisit, saveNewPlayer } from './firstVisit.js';
 import NewColor, { markColorMet, newColorFor, putOffNewColor } from './NewColor.jsx';
 import LogoMark from './LogoMark.jsx';
 import ProfileSwitcher from './ProfileSwitcher.jsx';
-import MainMenu, { setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
+import TrialOffer, { markTrialOfferSeen, trialOfferSeenToday } from './TrialOffer.jsx';
+import MainMenu, { setPlanInMenu, setSingleNotesInMenu, setStatsInMenu } from './MainMenu.jsx';
 import { PlayerSettingsCard, AddPlayerForm, AccountButton, AccountScreen, SyncStatus, LearningGuide } from './Settings.jsx';
 import NoteSpeller from './NoteSpeller.jsx';
 import NoteRush from './NoteRush.jsx';
@@ -52,7 +55,7 @@ import { setKeepRecords } from './records.js';
 import { startHistorySync } from './historySync.js';
 import { startFamilySync } from './familySync.js';
 import { practiceElsewhere, startLivePractice } from './livePractice.js';
-import { FREE_COLORS, hasPlan, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
+import { canOfferTrial, FREE_COLORS, hasPlan, hidePlans, notePhone, plansOn, previewFree, setPreviewFree, setTryingPayments, startPlans, tryingPayments } from './plan.js';
 import Paywall from './Paywall.jsx';
 import TodayPlan from './TodayPlan.jsx';
 import { countToday, markDoneToday, todayPlan } from './todayPlan.js';
@@ -66,8 +69,9 @@ import { gradeName as mathpopGrade, topicName as mathpopTopic } from './other/ma
 import TwinPractice from './TwinPractice.jsx';
 import SheetMusic from './SheetMusic.jsx';
 import Melo, { DARK_PLACES, PlaceBackdrop } from './Melo.jsx';
+import MeloIsland, { HomeIsland } from './MeloIsland.jsx';
 import MeloCloset from './MeloCloset.jsx';
-import { closetFor, newItems as newClosetItems, stickersToSpend } from './meloCloset.js';
+import { closetFor, giveGift, newItems as newClosetItems, stickersToSpend } from './meloCloset.js';
 import MeloWorld from './MeloWorld.jsx';
 import { usesBlackKeys } from './blackKeys.js';
 import { noteNames, setNoteNames, setNoteNamesNow } from './noteNames.js';
@@ -106,8 +110,6 @@ const SHORT_WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 const DEFAULT_PROFILES = [{ id: 'player-1', name: 'Guest Player', colors: ['red', 'yellow', 'blue'] }];
 const GUEST_NAME = 'Guest Player';
 
-// Chords in a round of Pitch Practice (about one Eguchi session).
-const SESSION_ROUNDS = 20;
 // The home page's tiles under Today's practice.
 // What PitchPop Family adds (plan.js); everything else is free.
 // Part of PitchPop Family (when payments are on): these, every color after
@@ -118,17 +120,61 @@ const PAID_VIEWS = ['scales', 'hanon', 'progress', 'notespeller', 'noterush', 's
 notePhone();
 
 const HOME_CARDS = [
-  { id: 'explore', icon: 'notes', title: 'Explore', from: '#ec8a1c', to: '#c9610c' },
-  { id: 'piano', icon: 'keys', title: 'Piano', from: '#8758ea', to: '#6539c9' },
-  { id: 'practice', icon: 'timer', title: 'Practice', from: '#ec6a2c', to: '#c84a12' },
-  { id: 'scales', icon: 'scales', title: 'Scales', from: '#1a9aac', to: '#0b7283' },
-  { id: 'hanon', icon: 'dumbbell', title: 'Hanon', from: '#4f62e0', to: '#3442b8' },
-  { id: 'notespeller', icon: 'staff', title: 'Notes', from: '#2aa268', to: '#18804c' },
-  // Note Rush, the neon note-reading game, beside Notes. (How it works
-  // is in the menu, as The Eguchi method.)
-  { id: 'noterush', icon: 'flame', title: 'Note Rush', from: '#4a5a8c', to: '#2f3b66' },
-  { id: 'theory', icon: 'book', title: 'Theory', from: '#e2507f', to: '#bb3461' },
+  { id: 'explore', icon: 'notes', title: 'Explore', sub: 'Hear each color',  from: '#ec8a1c', to: '#c9610c' },
+  { id: 'piano', icon: 'keys', title: 'Piano', sub: 'Play the keys',  from: '#8758ea', to: '#6539c9' },
+  { id: 'practice', icon: 'timer', title: 'Practice', sub: 'Timer & log',  from: '#ec6a2c', to: '#c84a12' },
+  // Two tools that go together share a tile, with tabs inside to switch
+  // (TOOL_GROUPS): it opens the one used last.
+  { id: 'scales', icon: 'scales', title: 'Scales & Hanon', sub: 'Fingering',  from: '#1a9aac', to: '#0b7283', group: 'technique' },
+  { id: 'noterush', icon: 'staff', title: 'Notes', sub: 'Note Rush',  from: '#2aa268', to: '#18804c', group: 'reading' },
+  { id: 'theory', icon: 'book', title: 'Theory', sub: 'Music signs',  from: '#e2507f', to: '#bb3461' },
 ];
+// Tools that share a home tile, and the tabs at the top of each.
+const TOOL_GROUPS = {
+  technique: [
+    { id: 'scales', label: 'Scales' },
+    { id: 'hanon', label: 'Hanon' },
+  ],
+  reading: [
+    { id: 'noterush', label: 'Note Rush' },
+    { id: 'notespeller', label: 'Notes' },
+  ],
+};
+const GROUP_OF = Object.fromEntries(Object.entries(TOOL_GROUPS).flatMap(([g, tabs]) => tabs.map((t) => [t.id, g])));
+const GROUP_KEY = 'pitchpop-tool-tab-v2';
+function lastInGroup(group) {
+  try {
+    const id = JSON.parse(localStorage.getItem(GROUP_KEY) || '{}')[group];
+    if (TOOL_GROUPS[group].some((t) => t.id === id)) return id;
+  } catch {
+    /* ignore */
+  }
+  return TOOL_GROUPS[group][0].id;
+}
+function rememberInGroup(id) {
+  const group = GROUP_OF[id];
+  if (!group) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(GROUP_KEY) || '{}');
+    all[group] = id;
+    localStorage.setItem(GROUP_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+}
+// In a tool that shares a home tile, a small link by Back to the other one
+// ("Hanon ›" in Scales, "Notes ›" in Note Rush), instead of another row of
+// tabs over the tool's own buttons.
+function ToolSwitch({ view, onPick }) {
+  const tabs = TOOL_GROUPS[GROUP_OF[view]];
+  const other = tabs?.find((tab) => tab.id !== view);
+  if (!other) return null;
+  return (
+    <button type="button" className="tool-switch" onClick={() => onPick(other.id)}>
+      {t(other.label)} <span aria-hidden="true">›</span>
+    </button>
+  );
+}
 const MELODY_SESSION_TAPS = 20;
 // The screen PitchPop was on when it last went into the background, to
 // reopen a piano tool (Scales, Hanon...) after the iPhone closed PitchPop
@@ -317,6 +363,7 @@ function AppHeader({
   onBack,
   showBack,
   hideProfile = false,
+  switchFrom = null,
 }) {
   const rowRef = useRef(null);
   const compact = useCompactLogo(rowRef);
@@ -368,6 +415,7 @@ function AppHeader({
           </button>
           <div className="nav-row-right">
             <SoundNotice />
+            {switchFrom && <ToolSwitch view={switchFrom} onPick={onOpenTool} />}
             {onOpenPractice && <PracticeBadge onOpen={onOpenPractice} />}
           </div>
         </div>
@@ -683,6 +731,8 @@ export default function App() {
   const [opening, setOpening] = useState(() => !!rememberedAccount());
   // Closet or Sticker book opened from Melo's World (closeTool goes back there).
   const [fromWorld, setFromWorld] = useState(false);
+  // Melo's Island opened by tapping Melo: the closet opens first.
+  const [islandDress, setIslandDress] = useState(false);
   useEffect(() => {
     if (!opening) return undefined;
     const started = performance.now();
@@ -770,6 +820,10 @@ export default function App() {
     };
   }, [cloudUser?.id]);
   setStatsInMenu(statsViewer);
+  // A new family's first visit (FirstVisit.jsx), once they've made their account.
+  const [firstVisit, setFirstVisit] = useState(() => loadFirstVisit().on);
+  // Melo's present put off with "Later", until PitchPop is next opened.
+  const [giftLater, setGiftLater] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem(WELCOME_KEY) !== '1');
 
   const [profile, setProfile] = useState(profiles[0].id);
@@ -814,6 +868,7 @@ export default function App() {
   const lastProfile = profiles.find((p) => p.id === lastActiveProfile) || profiles[0];
   // Without PitchPop Family, Pitch Practice plays the first few colors.
   const planOK = hasPlan(cloudUser);
+  setPlanInMenu(plansOn() && !hidePlans(cloudUser));
   // The voice speaks in whoever is playing's language.
   setSpeechLanguage(voiceLang(profile));
   // The screens too (i18n.js): English, or Japanese for this player.
@@ -835,7 +890,7 @@ export default function App() {
   // way, same as changeProfile's own reset only touches "play-" views.
   const profileMismatch = initialSession.profile !== undefined && initialSession.profile !== profiles[0].id;
   // A round saved when rounds had a different length starts over.
-  const lengthMismatch = initialSession.sessionQueue && initialSession.sessionQueue.length !== SESSION_ROUNDS;
+  const lengthMismatch = initialSession.sessionQueue && !ROUND_LENGTHS.includes(initialSession.sessionQueue.length);
   const resumableSession = profileMismatch || lengthMismatch ? {} : initialSession;
 
   // PitchPop always opens on the home page, which shows every part of the
@@ -865,8 +920,10 @@ export default function App() {
   const [preExploreView, setPreExploreView] = useState('home');
   const [preToolView, setPreToolView] = useState('home');
   const [sessionQueue, setSessionQueue] = useState(
-    () => resumableSession.sessionQueue || buildQueue(profileColorNames, SESSION_ROUNDS),
+    () => resumableSession.sessionQueue || buildQueue(profileColorNames, roundLength(profile, (loadRoundHistory()[profile] || []).length)),
   );
+  // Chords in this round: 20, or fewer for a new player's first few.
+  const roundTotal = sessionQueue.length || FULL_ROUND;
   const [roundIndex, setRoundIndex] = useState(resumableSession.roundIndex ?? 0);
   const [options, setOptions] = useState(() =>
     (resumableSession.optionNames || []).map((n) => COLORS.find((c) => c.name === n)).filter(Boolean),
@@ -1161,7 +1218,7 @@ export default function App() {
   // back to them some other way (e.g. Back from a tool after switching
   // players, which starts a fresh round) goes home instead of showing (and
   // saying) "0 correct and 20 wrong".
-  const roundFinished = Object.keys(roundOutcomes).length >= SESSION_ROUNDS;
+  const roundFinished = Object.keys(roundOutcomes).length >= roundTotal;
   useEffect(() => {
     if (view !== 'play-complete') return;
     if (!roundFinished) {
@@ -1170,7 +1227,7 @@ export default function App() {
     }
     const correct = Object.values(roundOutcomes).filter(Boolean).length;
     newSound();
-    speakResults(correct, SESSION_ROUNDS);
+    speakResults(correct, roundTotal);
   }, [view]);
 
   const currentColor = sessionQueue.length ? COLORS.find((c) => c.name === sessionQueue[roundIndex]) : null;
@@ -1296,10 +1353,12 @@ export default function App() {
   }
 
   // A new round's 20 chords: a smart round (more of the colors this
-  // player missed lately) unless they're switched to plain rounds.
+  // player missed lately). A new player's first rounds are shorter
+  // (firstVisit.js); the shortest are plain, with no room for the extras.
   function newRound(profileId, allColorNames) {
     const colorNames = hasPlan(cloudUser) ? allColorNames : allColorNames.slice(0, FREE_COLORS);
-    const round = buildSmartRound(profileId, colorNames, SESSION_ROUNDS, buildQueue);
+    const total = roundLength(profileId, (loadRoundHistory()[profileId] || []).length);
+    const round = total < 10 ? { queue: buildQueue(colorNames, total), focus: null } : buildSmartRound(profileId, colorNames, total, buildQueue);
     setSessionQueue(round.queue);
     setRoundFocus(round.focus);
   }
@@ -1321,8 +1380,8 @@ export default function App() {
     // round is saved, see saveSession) carries on at the first chord not
     // answered yet, with the same score.
     const answered = Object.keys(roundOutcomes).length;
-    if (answered > 0 && answered < SESSION_ROUNDS && sessionQueue.length === SESSION_ROUNDS) {
-      const at = roundIndex in roundOutcomes ? Math.min(roundIndex + 1, SESSION_ROUNDS - 1) : roundIndex;
+    if (answered > 0 && answered < sessionQueue.length) {
+      const at = roundIndex in roundOutcomes ? Math.min(roundIndex + 1, roundTotal - 1) : roundIndex;
       setRoundIndex(at);
       setTries(NO_TRIES);
       setView('play-listen');
@@ -1451,7 +1510,7 @@ export default function App() {
 
   function nextChord() {
     newSound();
-    if (roundIndex + 1 >= SESSION_ROUNDS) {
+    if (roundIndex + 1 >= roundTotal) {
       // Every finished round earns a sticker (picked on the "All done!"
       // screen).
       setStreakDays(recordStreakDay(streakDays, profile));
@@ -1461,8 +1520,14 @@ export default function App() {
         activity: inTinyTots(profile) ? 'tots' : 'color-test',
         lang: speechLanguage(),
         correct: Object.values(roundOutcomes).filter(Boolean).length,
-        total: SESSION_ROUNDS,
+        total: roundTotal,
       });
+      // A new player's short rounds end here: straight to the sticker.
+      if (roundTotal < FULL_ROUND) {
+        setPart2(null);
+        setView('play-complete');
+        return;
+      }
       // Part 2 for a player on Color Chords + Single Notes: single keys to
       // tap, right after the chords. The results come after it.
       if (inSingleNotes(profile) && !inTinyTots(profile)) {
@@ -1529,7 +1594,7 @@ export default function App() {
   // Piano, Practice Mode and Music Theory are side trips like Explore:
   // closing one goes back to wherever the player was (a quiz in progress
   // included) instead of restarting the color game.
-  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet', 'world'];
+  const TOOL_VIEWS = ['piano', 'practice', 'theory', 'method', 'scales', 'hanon', 'tinytots', 'singlenotes', 'twins', 'notetwins', 'progress', 'stickers', 'plan', 'closet', 'world', 'island'];
 
   // The header's practice pill, on every screen: back to the timer (in
   // Practice Mode itself, to its Timer tab).
@@ -1645,8 +1710,35 @@ export default function App() {
     setView(id);
   }
 
+  // Which of a shared tile's tools was used last, to open it next time.
+  useEffect(() => rememberInGroup(view), [view]);
+
+  // Given PitchPop free while the plan page is open: back to the app.
+  useEffect(() => {
+    if (view === 'plan' && hidePlans(cloudUser)) goHome();
+  });
+
+  // Back on the home page after this player's first round of the day: the
+  // free week, for a grown-up (TrialOffer.jsx).
+  const [trialOffer, setTrialOffer] = useState(false);
+  const playedToday = (loadRoundHistory()[profile] || []).slice(-1)[0]?.day === dayKey();
+  const trialDue = view === 'home' && !!cloudUser && playedToday && !planOK;
+  useEffect(() => {
+    if (!trialDue || trialOfferSeenToday()) return undefined;
+    let live = true;
+    canOfferTrial(cloudUser).then((yes) => live && setTrialOffer(yes));
+    return () => {
+      live = false;
+    };
+  }, [trialDue, cloudUser]);
+  function closeTrialOffer() {
+    markTrialOfferSeen();
+    setTrialOffer(false);
+  }
+
   // The PitchPop Family page, with what led there (a locked feature).
   function openPlan(reason = null) {
+    if (hidePlans(cloudUser)) return;
     setPlanReason(reason);
     if (!TOOL_VIEWS.includes(view)) setPreToolView(view);
     setView('plan');
@@ -1700,6 +1792,7 @@ export default function App() {
   const NEXT_LABELS = {
     'color-test': 'Pitch Practice',
     tots: 'Tiny Tots',
+    noterush: 'Note Rush',
     notespeller: 'NoteSpeller',
     'single-notes': 'Single Notes',
     'note-twins': 'Note twins',
@@ -1808,6 +1901,7 @@ export default function App() {
       // Signing out ends any practice that's on (saved if long enough).
       stopPractice();
       setCloudConnected(false);
+      endFirstVisit();
       // The account's players leave this phone with it.
       try {
         localStorage.removeItem(PROFILES_KEY);
@@ -1823,10 +1917,22 @@ export default function App() {
     // renamed "Player 1" for the family to rename - never players another
     // account left on this phone.
     const guests = loadGuestProfiles().map((p) => ({ ...p, name: 'Player 1' }));
-    const next = cloudProfiles.length ? cloudProfiles : guests;
+    const brandNew = !cloudProfiles.length;
+    // Its player starts with two colors and Melo's first visit; the next
+    // color is in a present for tomorrow.
+    if (brandNew) {
+      guests[0] = { ...guests[0], colors: FIRST_COLORS };
+      FIRST_COLORS.forEach((name) => markColorMet(guests[0].id, name));
+      saveNewPlayer(guests[0].id, { day: dayKey(), gift: GIFT_COLOR });
+      // Melo says hello instead of the welcome card.
+      dismissWelcome();
+      saveFirstVisit({ on: true, step: 'choose' });
+      setFirstVisit(true);
+    } else endFirstVisit();
+    const next = brandNew ? guests : cloudProfiles;
     showProfiles(next, 'account');
     setCloudConnected(true);
-    if (!cloudProfiles.length) next.forEach(saveCloudProfile);
+    if (brandNew) next.forEach(saveCloudProfile);
 
     // A fresh color test for the selected player (or the account's first
     // player). The app opening already signed in stays where it is (the
@@ -1841,6 +1947,25 @@ export default function App() {
     setRoundOutcomes({});
     setRoundMixups({});
     setView((v) => (v === 'account' ? 'home' : v.startsWith('play-') ? 'play-listen' : v));
+  }
+
+  function endFirstVisit() {
+    saveFirstVisit({ on: false });
+    setFirstVisit(false);
+  }
+
+  // Melo's present, opened: its color joins the player's, and is
+  // introduced the usual way (NewColor.jsx).
+  function openGift(color) {
+    newSound();
+    prewarmVoices();
+    saveNewPlayer(profile, { opened: true });
+    const player = { ...currentProfile, colors: [...currentProfile.colors, color] };
+    const next = profiles.map((p) => (p.id === profile ? player : p));
+    setProfiles(next);
+    setDraftProfiles(next);
+    if (cloudUser) saveCloudProfile(player);
+    setNewColorName(color);
   }
 
   // Deleting the account also wipes its players from this device, so the
@@ -1901,6 +2026,23 @@ export default function App() {
           <span />
         </span>
       </div>
+    );
+  }
+
+  // A brand-new family meets Melo first (FirstVisit.jsx).
+  if (cloudUser && !passwordRecovery && firstVisit && profileOwner === 'account') {
+    return (
+      <FirstVisit
+        engine={engineRef.current}
+        colors={COLORS}
+        wear={closetFor(profile).wear}
+        onPrize={(id) => giveGift(profile, id)}
+        onDone={(to) => {
+          endFirstVisit();
+          if (to === 'play') startPlay();
+          if (to === 'practice') openTool('practice');
+        }}
+      />
     );
   }
 
@@ -2051,6 +2193,7 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={goHome}
           />
           <NoteRush
@@ -2083,6 +2226,7 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={goHome}
           />
           <NoteSpeller
@@ -2105,6 +2249,24 @@ export default function App() {
     return <Piano engine={engineRef.current} onClose={closeTool} />;
   }
 
+  // Melo's Island: the whole screen is the island (tap Melo to dress them).
+  if (view === 'island') {
+    return (
+      <MeloIsland
+        key={profile}
+        playerId={profile}
+        playerColors={currentProfile.colors}
+        colors={COLORS}
+        engine={engineRef.current}
+        dressFirst={islandDress}
+        onBack={() => {
+          setIslandDress(false);
+          goHome();
+        }}
+      />
+    );
+  }
+
   if (view === 'practice' || view === 'theory' || view === 'method' || view === 'scales' || view === 'hanon' || view === 'tinytots' || view === 'singlenotes' || view === 'twins' || view === 'notetwins' || view === 'progress' || view === 'stickers' || view === 'plan' || view === 'closet' || view === 'world') {
     // Practice Mode fits on one screen (its tools are tabs); the Music
     // Theory glossary and the method explanation are reading pages and
@@ -2123,6 +2285,7 @@ export default function App() {
             onOpenTool={openTool}
             onOpenPractice={openPracticeFromBadge}
             showBack
+            switchFrom={view}
             onBack={closeTool}
           />
           {view === 'practice' ? (
@@ -2460,11 +2623,25 @@ export default function App() {
               <div className="home-hero-rainbow">
                 <Rainbow colors={COLORS} activeName={null} visible pretty />
               </div>
-              {/* Melo, dressed from the closet: tap to open Melo's World. */}
-              <button className="home-melo" onClick={() => openTool('world')} aria-label={t("Melo's World")}>
-                <Melo size={64} wear={closetFor(profile).wear} />
+              {/* Melo on Melo's Island: tap the island to build on it (the
+                  whole screen), tap Melo to change Melo's clothes there. */}
+              <div className="home-melo home-melo-island">
+                <HomeIsland
+                  playerId={profile}
+                  wear={closetFor(profile).wear}
+                  onOpen={() => {
+                    statHomeTap('island');
+                    setIslandDress(false);
+                    openTool('island');
+                  }}
+                  onMelo={() => {
+                    statHomeTap('island-melo');
+                    setIslandDress(true);
+                    openTool('island');
+                  }}
+                />
                 {newClosetItems(profile).length > 0 && <span className="home-melo-new">NEW</span>}
-              </button>
+              </div>
               <h2 className="home-hello">
                 {cloudUser ? t('Hi, {name}!', { name: currentProfile.name }) : t('Every chord has a color')}
               </h2>
@@ -2507,17 +2684,6 @@ export default function App() {
                     openPracticeFromBadge();
                   }}
                 />
-                {/* Melo's Closet and the Sticker book behind one button, so
-                    the home page stays simple (MeloWorld.jsx). */}
-                <button className="home-practice home-stickers" onClick={() => openTool('world')}>
-                  <span className="home-practice-icon" aria-hidden="true">
-                    <Icon name="gift" />
-                  </span>
-                  <span className="home-stickers-word">{t("Melo's World")}</span>
-                  {((cloudUser && pendingStickers(profile) > 0) || newClosetItems(profile).length > 0) && (
-                    <span className="home-stickers-badge">{t('NEW')}</span>
-                  )}
-                </button>
               </div>
             </section>
 
@@ -2545,6 +2711,26 @@ export default function App() {
             )}
 
 
+            {!newColorName && !showWelcome && !giftLater && cloudUser && giftReady(profile, currentProfile.colors) && (
+              <MeloGift
+                wear={closetFor(profile).wear}
+                onOpen={() => openGift(giftReady(profile, currentProfile.colors))}
+                onLater={() => setGiftLater(true)}
+              />
+            )}
+
+            {trialOffer && trialDue && !newColorName && !showWelcome && (giftLater || !giftReady(profile, currentProfile.colors)) && (
+              <TrialOffer
+                name={currentProfile.name}
+                wear={closetFor(profile).wear}
+                onTrial={() => {
+                  closeTrialOffer();
+                  openPlan();
+                }}
+                onLater={closeTrialOffer}
+              />
+            )}
+
             {/* A short list for today, made from this player's history. */}
             <TodayPlan
               key={profile}
@@ -2564,7 +2750,10 @@ export default function App() {
                   key={card.id}
                   className="home-tile"
                   style={{ '--card-from': card.from, '--card-to': card.to }}
-                  onClick={() => statHomeTap(card.id) || openTool(card.id)}
+                  onClick={() => {
+                    const id = card.group ? lastInGroup(card.group) : card.id;
+                    statHomeTap(id) || openTool(id);
+                  }}
                 >
                   {!planOK && PAID_VIEWS.includes(card.id) && (
                     <span className="home-card-lock" aria-label="PitchPop Family">
@@ -2574,7 +2763,8 @@ export default function App() {
                   <span className="home-tile-icon" aria-hidden="true">
                     <Icon name={card.icon} />
                   </span>
-                  <span className="home-tile-title">{t(card.title)}</span>
+                  <span className={`home-tile-title${t(card.title).length > 10 ? ' home-tile-title-long' : ''}`}>{t(card.title)}</span>
+                  <span className="home-tile-sub">{t(card.sub)}</span>
                 </button>
               ))}
             </div>
@@ -2643,7 +2833,7 @@ export default function App() {
               onBack={goHome}
             />
             <StreakBadge streak={streak} />
-            <ProgressDots current={roundIndex + 1} total={SESSION_ROUNDS} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
+            <ProgressDots current={roundIndex + 1} total={roundTotal} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
             <h2 className="screen-title">{t('Listen to the chord')}</h2>
             <p className="screen-sub">{t('Tap the rainbow to hear it')}</p>
             {roundIndex === 0 && roundFocus && <FocusTag focus={roundFocus} />}
@@ -2674,7 +2864,7 @@ export default function App() {
               showBack
               onBack={goHome}
             />
-            <ProgressDots current={roundIndex + 1} total={SESSION_ROUNDS} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
+            <ProgressDots current={roundIndex + 1} total={roundTotal} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
             <h2 className="screen-title">{t('Listen to the chord again?')}</h2>
             <button className="rainbow-play-wrap" onClick={relistenTap} aria-label="Replay chord">
               <Rainbow colors={COLORS} activeName={null} visible pretty />
@@ -2704,10 +2894,10 @@ export default function App() {
               onBack={goHome}
             />
             {/* "Part 1" when Twin practice (Part 2) follows this round. */}
-            {weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames).worst && (
+            {roundTotal >= FULL_ROUND && weekProgress(loadRoundHistory()[profile] || [], [], profileColorNames).worst && (
               <span className="sn-part part1-chip">{t("Part 1 · Pitch practice · then Part 2: Twin practice")}</span>
             )}
-            <ProgressDots current={roundIndex + 1} total={SESSION_ROUNDS} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
+            <ProgressDots current={roundIndex + 1} total={roundTotal} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
             <KindChip focus={roundFocus} index={roundIndex} name={currentColor.name} />
             <h2 className={`screen-title${tries.out.length ? ' question-retry' : ''}`} key={`${tries.out.length}${tries.reveal}`}>
               {tries.reveal
@@ -2770,7 +2960,7 @@ export default function App() {
               showBack
               onBack={goHome}
             />
-            <ProgressDots current={roundIndex + 1} total={SESSION_ROUNDS} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
+            <ProgressDots current={roundIndex + 1} total={roundTotal} kinds={roundFocus?.kinds} outcomes={roundOutcomes} />
             <div
               className={`feedback-icon-wrap${answerCorrect ? ' feedback-correct' : ' feedback-incorrect'}${answerCorrect && typesNotes(profile) ? ' feedback-icon-small' : ''}`}
             >
@@ -2806,7 +2996,7 @@ export default function App() {
                   color={currentColor}
                   engine={engineRef.current}
                   onNext={nextChord}
-                  nextLabel={t(roundIndex + 1 >= SESSION_ROUNDS ? 'Finish' : 'Next chord')}
+                  nextLabel={t(roundIndex + 1 >= roundTotal ? 'Finish' : 'Next chord')}
                 />
               </>
             ) : (
@@ -2823,7 +3013,7 @@ export default function App() {
                     <Icon name="speaker" /> Hear again
                   </button>
                   <button className="pill-btn-primary" onClick={nextChord}>
-                    {t(roundIndex + 1 >= SESSION_ROUNDS ? 'Finish' : 'Next chord')} →
+                    {t(roundIndex + 1 >= roundTotal ? 'Finish' : 'Next chord')} →
                   </button>
                 </>
               ) : (

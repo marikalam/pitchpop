@@ -74,7 +74,7 @@ function Ribbon({ id }) {
 }
 
 // Hats and glasses are drawn level, then tilted with the note head.
-function Hat({ id }) {
+export function Hat({ id }) {
   switch (id) {
     case 'party':
       return (
@@ -313,9 +313,377 @@ function Place({ id, square = false }) {
 // fit it. DARK_PLACES need light text on top.
 export const DARK_PLACES = ['stage', 'space', 'concert', 'sea'];
 export function PlaceBackdrop({ id }) {
+  if (id === 'beach') return <BeachBackdrop />;
+  if (id === 'stage') return <StageBackdrop />;
+  if (id === 'space') return <SpaceBackdrop />;
+  if (id === 'concert') return <ConcertBackdrop />;
+  if (id === 'sea') return <SeaBackdrop />;
   return (
     <svg className="place-backdrop" viewBox="-18 -43 146 191" preserveAspectRatio="none" aria-hidden="true">
       <Place id={id} square />
+    </svg>
+  );
+}
+
+// The home card's Hawaii beach, drawn wide with light and shade for depth:
+// a glowing sun, sky fading toward the sea, far-off island mountains,
+// waves with foam, shaded sand and a palm with its shadow. It is cut to
+// the card (not stretched), so the sun stays round.
+function BeachBackdrop() {
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="bb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4FB0F2" />
+          <stop offset="0.65" stopColor="#9FD8FF" />
+          <stop offset="1" stopColor="#D9F1FF" />
+        </linearGradient>
+        <radialGradient id="bb-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF6C4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FFF6C4" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="bb-sun" cx="0.38" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#FFF7B8" />
+          <stop offset="1" stopColor="#FFC531" />
+        </radialGradient>
+        <linearGradient id="bb-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5CC0EC" />
+          <stop offset="1" stopColor="#1C6FB8" />
+        </linearGradient>
+        <linearGradient id="bb-sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FCEBC0" />
+          <stop offset="1" stopColor="#E9C27C" />
+        </linearGradient>
+        <linearGradient id="bb-trunk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#5E3A22" />
+          <stop offset="0.45" stopColor="#9A6A45" />
+          <stop offset="1" stopColor="#5E3A22" />
+        </linearGradient>
+        <linearGradient id="bb-leaf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5FB86E" />
+          <stop offset="1" stopColor="#2F7A45" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#bb-sky)" />
+      <circle cx="322" cy="62" r="78" fill="url(#bb-glow)" />
+      <circle cx="322" cy="62" r="34" fill="url(#bb-sun)" />
+      {/* Far clouds */}
+      <g fill="#fff" opacity="0.75">
+        <ellipse cx="70" cy="70" rx="34" ry="9" />
+        <ellipse cx="92" cy="63" rx="20" ry="9" />
+        <ellipse cx="356" cy="108" rx="26" ry="6" />
+      </g>
+      {/* Island mountains far away, hazy */}
+      <path d="M0 152 L40 136 L70 142 L118 122 L160 142 L190 146 V154 H0Z" fill="#7FB4D6" opacity="0.75" />
+      <path d="M250 152 L292 130 L322 138 L360 126 L400 140 V154 H250Z" fill="#8DBEDD" opacity="0.7" />
+      {/* Sea, darker toward the front, with light on the waves. The
+          horizon is high, so Melo's island on the home card sits in it. */}
+      <rect y="150" width="400" height="210" fill="url(#bb-sea)" />
+      <path d="M0 150H400" stroke="#E6F7FF" strokeWidth="2" opacity="0.8" />
+      <g stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.4">
+        <path d="M24 164q8-3 16 0" />
+        <path d="M120 170q10-3 20 0" />
+        <path d="M268 162q8-3 16 0" />
+        <path d="M352 174q10-3 20 0" />
+      </g>
+      <g stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.55">
+        <path d="M30 252q12-5 24 0" />
+        <path d="M140 258q14-5 28 0" />
+        <path d="M262 250q12-5 24 0" />
+        <path d="M330 266q14-5 28 0" />
+        <path d="M80 276q14-6 28 0" />
+        <path d="M210 280q16-6 32 0" />
+      </g>
+      {/* Sand, with foam where the waves reach it */}
+      <path d="M0 304 Q110 286 210 296 T400 292 V360 H0Z" fill="#F2F9FF" opacity="0.85" />
+      <path d="M0 310 Q110 292 210 302 T400 298 V360 H0Z" fill="url(#bb-sand)" />
+      <path d="M0 336 Q120 326 240 336 T400 334 V360 H0Z" fill="#E2B870" opacity="0.45" />
+      <g fill="#D9A95E" opacity="0.6">
+        <circle cx="150" cy="326" r="1.8" />
+        <circle cx="290" cy="320" r="1.6" />
+        <circle cx="350" cy="340" r="2" />
+        <circle cx="230" cy="346" r="1.6" />
+      </g>
+      {/* Palm: its shadow on the sand, a rounded trunk, two-tone leaves */}
+      <ellipse cx="74" cy="330" rx="46" ry="7" fill="#9C7442" opacity="0.35" />
+      <path d="M36 330 C40 280 52 230 82 176 L94 182 C66 232 54 282 52 330Z" fill="url(#bb-trunk)" />
+      <g stroke="#4A2C18" strokeWidth="1.6" opacity="0.45">
+        <path d="M38 310h14M41 290h14M45 270h14M50 250h14M57 230h14M65 211h13M74 193h12" />
+      </g>
+      <g fill="url(#bb-leaf)">
+        <path d="M88 178 C60 160 30 164 8 186 C34 176 62 176 88 182Z" />
+        <path d="M88 178 C70 150 44 138 18 142 C44 152 66 164 86 184Z" />
+        <path d="M88 178 C96 146 120 130 150 132 C126 142 104 160 92 184Z" />
+        <path d="M88 178 C116 166 148 172 168 196 C142 184 116 182 90 184Z" />
+        <path d="M88 178 C84 150 92 126 110 110 C100 132 96 156 92 182Z" />
+      </g>
+      <g fill="none" stroke="#24603A" strokeWidth="1.4" opacity="0.6">
+        <path d="M86 181 C62 172 36 174 14 184" />
+        <path d="M90 181 C114 172 140 176 162 192" />
+      </g>
+      <circle cx="84" cy="184" r="5.5" fill="#6B4226" />
+      <circle cx="93" cy="186" r="5" fill="#7D5030" />
+    </svg>
+  );
+}
+
+// The spotlight stage: velvet curtains with folds, a light beam, a wooden
+// floor in perspective with a pool of light and glowing footlights.
+function StageBackdrop() {
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="st-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1A1236" />
+          <stop offset="1" stopColor="#3A2766" />
+        </linearGradient>
+        <linearGradient id="st-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF6CC" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#FFF6CC" stopOpacity="0.08" />
+        </linearGradient>
+        <linearGradient id="st-fold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#7A0E36" />
+          <stop offset="0.5" stopColor="#D2265E" />
+          <stop offset="1" stopColor="#7A0E36" />
+        </linearGradient>
+        <linearGradient id="st-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5A3520" />
+          <stop offset="1" stopColor="#9A6338" />
+        </linearGradient>
+        <radialGradient id="st-pool" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF3B8" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#FFF3B8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#st-back)" />
+      <path d="M170 -10h60l90 300H80z" fill="url(#st-beam)" />
+      {/* Floor */}
+      <path d="M0 262H400V360H0Z" fill="url(#st-floor)" />
+      <g stroke="#4A2A18" strokeWidth="1.5" opacity="0.5">
+        {[-160, -90, -30, 30, 90, 160].map((d) => (
+          <path key={d} d={`M${200 + d * 0.45} 262L${200 + d * 1.6} 360`} />
+        ))}
+        <path d="M0 290H400M0 324H400" />
+      </g>
+      <path d="M0 262H400" stroke="#C88A52" strokeWidth="3" />
+      <ellipse cx="200" cy="292" rx="130" ry="26" fill="url(#st-pool)" />
+      {/* Curtains, each made of folds */}
+      {[0, 22, 44, 66].map((x) => (
+        <path key={`l${x}`} d={`M${x} -10h26v${250 - x * 1.2}q-13 ${10 + x * 0.2} -26 0z`} fill="url(#st-fold)" />
+      ))}
+      {[0, 22, 44, 66].map((x) => (
+        <path key={`r${x}`} d={`M${400 - x} -10h-26v${250 - x * 1.2}q13 ${10 + x * 0.2} 26 0z`} fill="url(#st-fold)" />
+      ))}
+      <path d="M0 -10H400V26Q300 46 200 30T0 26Z" fill="url(#st-fold)" />
+      <path d="M0 26Q100 40 200 30T400 26" stroke="#F3C64B" strokeWidth="3" fill="none" />
+      {/* Footlights */}
+      {[70, 130, 200, 270, 330].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="266" r="9" fill="#FFE58A" opacity="0.25" />
+          <circle cx={x} cy="266" r="3.4" fill="#FFF3B8" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+// Outer space: a deep sky with soft nebula clouds, stars of every size, a
+// ringed planet in the light, a small moon, and moon ground in front.
+function SpaceBackdrop() {
+  const stars = [[30, 40, 1.6], [80, 110, 1], [130, 30, 1.3], [180, 160, 0.9], [240, 18, 1.2], [270, 140, 1], [370, 190, 1.4], [20, 200, 1.1], [110, 220, 0.8], [340, 120, 0.9], [300, 230, 1], [60, 160, 1.3], [205, 95, 0.8], [390, 60, 1]];
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#090722" />
+          <stop offset="1" stopColor="#2B1A5C" />
+        </linearGradient>
+        <radialGradient id="sp-neb1" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#B04DD9" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#B04DD9" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="sp-neb2" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#3C8DFF" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#3C8DFF" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="sp-planet" cx="0.32" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#FFD08A" />
+          <stop offset="0.6" stopColor="#F0884A" />
+          <stop offset="1" stopColor="#8A3A2A" />
+        </radialGradient>
+        <radialGradient id="sp-moon" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#E4F6FF" />
+          <stop offset="1" stopColor="#6FA6C8" />
+        </radialGradient>
+        <linearGradient id="sp-ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8E8AB0" />
+          <stop offset="1" stopColor="#4B4673" />
+        </linearGradient>
+        <clipPath id="sp-front">
+          <rect x="250" y="78" width="140" height="30" />
+        </clipPath>
+        <radialGradient id="sp-star" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#sp-sky)" />
+      <ellipse cx="110" cy="120" rx="150" ry="80" fill="url(#sp-neb1)" />
+      <ellipse cx="300" cy="200" rx="140" ry="70" fill="url(#sp-neb2)" />
+      {stars.map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity={0.6 + (i % 3) * 0.15} />
+      ))}
+      {[[60, 70], [350, 30], [160, 200]].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="9" fill="url(#sp-star)" />
+          <path d={`M${x - 8} ${y}h16M${x} ${y - 8}v16`} stroke="#fff" strokeWidth="1" opacity="0.8" />
+        </g>
+      ))}
+      {/* Ringed planet: the back of the ring, the planet, the front of the ring */}
+      <ellipse cx="318" cy="78" rx="62" ry="14" fill="none" stroke="#E8B47E" strokeWidth="5" transform="rotate(-14 318 78)" />
+      <circle cx="318" cy="78" r="36" fill="url(#sp-planet)" />
+      <path d="M288 66q30 8 60 0M286 86q32 8 64 0" stroke="#C9673A" strokeWidth="3" fill="none" opacity="0.5" />
+      <g transform="rotate(-14 318 78)">
+        <ellipse cx="318" cy="78" rx="62" ry="14" fill="none" stroke="#FBD9A8" strokeWidth="5" clipPath="url(#sp-front)" />
+      </g>
+      <circle cx="46" cy="232" r="14" fill="url(#sp-moon)" />
+      <circle cx="42" cy="228" r="3" fill="#8DB8D4" opacity="0.6" />
+      {/* Moon ground in front */}
+      <path d="M0 300Q120 270 220 288T400 280V360H0Z" fill="url(#sp-ground)" />
+      <g fill="#3C3862" opacity="0.55">
+        <ellipse cx="80" cy="318" rx="22" ry="5" />
+        <ellipse cx="300" cy="306" rx="16" ry="4" />
+        <ellipse cx="200" cy="340" rx="28" ry="6" />
+      </g>
+      <path d="M0 300Q120 270 220 288T400 280" stroke="#C3C0E0" strokeWidth="2" fill="none" opacity="0.7" />
+    </svg>
+  );
+}
+
+// The concert hall: warm wooden walls lit from above, gold-rimmed balcony
+// arches, a glowing chandelier, the stage's edge and rows of red seats.
+function ConcertBackdrop() {
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ch-wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3A1420" />
+          <stop offset="1" stopColor="#7A3A2A" />
+        </linearGradient>
+        <radialGradient id="ch-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFE3A3" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#FFE3A3" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="ch-arch" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1E0910" />
+          <stop offset="1" stopColor="#4A1A22" />
+        </linearGradient>
+        <linearGradient id="ch-stage" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#B87A45" />
+          <stop offset="1" stopColor="#6A4022" />
+        </linearGradient>
+        <linearGradient id="ch-seat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#D3324A" />
+          <stop offset="1" stopColor="#7A1426" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#ch-wall)" />
+      {/* Balcony arches with gold rims */}
+      {[20, 110, 230, 320].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 200V120a30 30 0 0 1 60 0V200z`} fill="url(#ch-arch)" />
+          <path d={`M${x} 200V120a30 30 0 0 1 60 0V200`} fill="none" stroke="#E0B24F" strokeWidth="3" />
+          <path d={`M${x - 6} 200h72`} stroke="#E0B24F" strokeWidth="5" />
+          {[0, 1, 2, 3].map((k) => (
+            <circle key={k} cx={x + 12 + k * 12} cy="194" r="4" fill="#2A0E14" />
+          ))}
+        </g>
+      ))}
+      <path d="M0 0H400V22Q200 50 0 22Z" fill="#5A1E2A" />
+      <path d="M0 22Q200 50 400 22" stroke="#E0B24F" strokeWidth="3" fill="none" />
+      {/* Chandelier and its light */}
+      <circle cx="200" cy="40" r="110" fill="url(#ch-glow)" />
+      <path d="M200 0V30" stroke="#E0B24F" strokeWidth="2" />
+      <path d="M172 40q28 18 56 0" stroke="#E0B24F" strokeWidth="3" fill="none" />
+      {[172, 186, 200, 214, 228].map((x, i) => (
+        <circle key={x} cx={x} cy={i === 2 ? 50 : 40 + Math.abs(2 - i) * -2 + 6} r="3.4" fill="#FFF1C2" />
+      ))}
+      {/* The stage's edge, then the seats, darker toward the front */}
+      <path d="M0 236H400V258H0Z" fill="url(#ch-stage)" />
+      <path d="M0 236H400" stroke="#E8B67A" strokeWidth="2" />
+      {[0, 1, 2].map((row) => (
+        <g key={row} opacity={1 - row * 0.12}>
+          {Array.from({ length: 9 + row }, (_, i) => {
+            const w = 400 / (9 + row);
+            return <rect key={i} x={i * w + 3} y={266 + row * 30} width={w - 6} height="26" rx="8" fill="url(#ch-seat)" />;
+          })}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+// Under the sea: light from the surface fading into deep blue, sun rays,
+// far-off rocks, bubbles with a shine, seaweed, coral, a fish and sand.
+function SeaBackdrop() {
+  return (
+    <svg className="place-backdrop" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="se-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#56C6F0" />
+          <stop offset="0.55" stopColor="#1E86C4" />
+          <stop offset="1" stopColor="#0D4F8A" />
+        </linearGradient>
+        <linearGradient id="se-ray" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="se-sand" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F3D9A0" />
+          <stop offset="1" stopColor="#C9A062" />
+        </linearGradient>
+        <linearGradient id="se-weed" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#2E9E6A" />
+          <stop offset="1" stopColor="#6FD39A" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#se-water)" />
+      <g fill="url(#se-ray)">
+        <path d="M60 -10h30L170 260h-40z" />
+        <path d="M180 -10h24L260 240h-30z" />
+        <path d="M290 -10h34L340 260h-50z" />
+      </g>
+      <path d="M0 290Q50 240 100 262T210 250T320 236T400 250V300H0Z" fill="#14608F" opacity="0.7" />
+      {[[40, 200, 6], [52, 170, 4], [46, 146, 3], [350, 150, 7], [362, 116, 4], [340, 90, 3], [300, 210, 3]].map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r} fill="#CFF0FF" fillOpacity="0.15" stroke="#E6F8FF" strokeWidth="1.4" />
+          <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.25} fill="#fff" opacity="0.8" />
+        </g>
+      ))}
+      {/* A fish */}
+      <g transform="translate(300 176)">
+        <ellipse cx="0" cy="0" rx="16" ry="10" fill="#FF9F43" />
+        <path d="M14 0l12-9v18z" fill="#F07A1F" />
+        <path d="M-4 -9v18" stroke="#fff" strokeWidth="3" opacity="0.8" />
+        <circle cx="-9" cy="-2" r="2.2" fill="#1d2140" />
+      </g>
+      {/* Sand */}
+      <path d="M0 304Q100 288 200 300T400 296V360H0Z" fill="url(#se-sand)" />
+      <g stroke="#D9B577" strokeWidth="2" fill="none" opacity="0.8" strokeLinecap="round">
+        <path d="M60 326q20-6 40 0M220 334q24-6 48 0M310 318q16-5 32 0" />
+      </g>
+      {/* Seaweed and coral */}
+      <g fill="url(#se-weed)">
+        <path d="M14 312C2 280 26 262 12 232C4 214 20 196 16 180C30 200 18 216 26 234C40 264 20 284 28 312Z" />
+        <path d="M30 312C26 288 44 276 38 252C50 270 44 290 42 312Z" />
+        <path d="M374 310C362 276 388 260 376 228C370 210 384 196 382 184C396 204 384 220 390 238C400 266 382 286 388 310Z" />
+      </g>
+      <g stroke="#FF7FA8" strokeWidth="6" strokeLinecap="round" fill="none">
+        <path d="M334 312V284M334 292l-12-14M334 288l12-16M322 278v-8M346 272v-8" />
+      </g>
+      <g stroke="#FFB067" strokeWidth="5" strokeLinecap="round" fill="none">
+        <path d="M70 314V294M70 300l-9-10M70 298l9-12" />
+      </g>
     </svg>
   );
 }
