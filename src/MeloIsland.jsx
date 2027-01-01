@@ -795,45 +795,26 @@ export function IslandMap({ tiles = {}, wear, onTile, onPip, onPipMove, pipAt = 
 // tap the island to build.
 
 // Practice Mode's friend: Melo on Melo's own island (in Melo's place),
-// playing a little piano along with the player. No goal and no countdown:
-// Melo just keeps playing for as long as the practice goes on.
-export function PracticeBuddy({ playerId, wear, status, minutes, name }) {
+// practicing along with the player. No goal and no countdown: Melo just
+// keeps going for as long as the practice does.
+export function PracticeBuddy({ playerId, wear, status }) {
   const me = readAll()[playerId] || {};
   const place = wear?.place;
-  const say =
-    status === 'running'
-      ? minutes >= 20
-        ? t('{n} minutes together. You sound great!', { n: minutes })
-        : minutes >= MIN_SAY
-          ? t('I love playing with you, {name}!', { name })
-          : t("Let's play together, {name}!", { name })
-      : status === 'paused'
-        ? t("Break time! I'll wait for you.")
-        : t('Ready to practice with me, {name}?', { name });
   return (
     <div className={`pbuddy pbuddy-${status}${place ? ` pbuddy-place pbuddy-${place}` : ''}`} aria-hidden="true">
       {place && <PlaceBackdrop id={place} />}
       <div className="pbuddy-island">
         <IslandMap tiles={me.tiles || {}} wear={wear} pipAt={me.pipAt ?? MELO_AT} bare pipSize={92} place={place} />
       </div>
-      <svg className="pbuddy-piano" viewBox="0 0 120 86">
-        <rect x="4" y="20" width="112" height="52" rx="8" fill="#1d2350" />
-        <rect x="12" y="72" width="6" height="12" fill="#1d2350" />
-        <rect x="102" y="72" width="6" height="12" fill="#1d2350" />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => <rect key={i} className={`pbuddy-key pbuddy-key-${i}`} x={10 + i * 14} y="28" width="12" height="36" rx="2" fill="#fff" />)}
-        {[0, 1, 3, 4, 5].map((i) => <rect key={i} x={19 + i * 14} y="28" width="8" height="20" rx="1.5" fill="#1d2350" />)}
-      </svg>
       {status === 'running' && (
         <span className="pbuddy-notes">
           {['♪', '♫', '♪', '♬'].map((n, i) => <span key={i} className={`pbuddy-note pbuddy-note-${i}`}>{n}</span>)}
         </span>
       )}
       {status === 'paused' && <span className="pbuddy-zz">z z</span>}
-      <div className="pbuddy-say">{say}</div>
     </div>
   );
 }
-const MIN_SAY = 5;
 
 export function HomeIsland({ playerId, wear, onOpen, onMelo }) {
   const me = readAll()[playerId] || {};
