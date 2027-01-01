@@ -109,6 +109,7 @@ const JA = {
   Glass: 'ガラス',
   Roof: 'やね',
   Door: 'ドア',
+  Window: 'まど',
   'A door goes at the bottom, on the ground. Then build on top of it!': 'ドアは いちばん したに おいてね。その うえに つみあげよう！',
   Path: 'みち',
   Flowers: 'はな',
