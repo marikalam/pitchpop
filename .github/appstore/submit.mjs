@@ -6,7 +6,7 @@
 // BUILD (a build number, or empty for the newest one of that version),
 // WHATS_NEW, RELEASE (AFTER_APPROVAL or MANUAL).
 import { createHash, createPrivateKey, sign } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const BUNDLE_ID = 'com.marikalam.pitchpop';
 const API = 'https://api.appstoreconnect.apple.com';
@@ -175,8 +175,56 @@ if (SCREENSHOTS === 'yes') {
       console.log(`Screenshots (${loc.attributes.locale}, ${dir}): ${files.length} uploaded`);
     }
   }
-  // Apple checks each upload before the version can be submitted.
-  await new Promise((r) => setTimeout(r, 30000));
+  // The App Preview video (appstore/previews/iphone.mp4, 886x1920, up to
+  // 30 seconds), for the big iPhones; the poster frame is Melo's Island.
+  // Optional: if it doesn't go up, the screenshots still do.
+  const video = new URL('../../appstore/previews/iphone.mp4', import.meta.url);
+  if (existsSync(video)) {
+    const bytes = readFileSync(video);
+    for (const loc of locs) {
+      for (const type of ['IPHONE_67', 'IPHONE_65']) {
+        try {
+          const sets = (await api('GET', `/v1/appStoreVersionLocalizations/${loc.id}/appPreviewSets?limit=50`)).data;
+          let set = sets.find((x) => x.attributes.previewType === type);
+          if (!set) {
+            set = (
+              await api('POST', '/v1/appPreviewSets', {
+                type: 'appPreviewSets',
+                attributes: { previewType: type },
+                relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } },
+              })
+            ).data;
+          }
+          for (const old of (await api('GET', `/v1/appPreviewSets/${set.id}/appPreviews?limit=10`)).data) {
+            await api('DELETE', `/v1/appPreviews/${old.id}`);
+          }
+          const preview = (
+            await api('POST', '/v1/appPreviews', {
+              type: 'appPreviews',
+              attributes: { fileName: 'iphone.mp4', fileSize: bytes.length, mimeType: 'video/mp4' },
+              relationships: { appPreviewSet: { data: { type: 'appPreviewSets', id: set.id } } },
+            })
+          ).data;
+          for (const op of preview.attributes.uploadOperations) {
+            const headers = Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value]));
+            const res = await fetch(op.url, { method: op.method, headers, body: bytes.subarray(op.offset, op.offset + op.length) });
+            if (!res.ok) throw new Error(`upload -> ${res.status}`);
+          }
+          await api('PATCH', `/v1/appPreviews/${preview.id}`, {
+            type: 'appPreviews',
+            id: preview.id,
+            attributes: { uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex'), previewFrameTimeCode: '00:00:02:00' },
+          });
+          console.log(`App Preview (${loc.attributes.locale}, ${type}) uploaded`);
+        } catch (err) {
+          console.log(`App Preview (${loc.attributes.locale}, ${type}) not uploaded: ${String(err).split('\n')[0]}`);
+        }
+      }
+    }
+  }
+  // Apple checks each upload before the version can be submitted (a video
+  // takes longer).
+  await new Promise((r) => setTimeout(r, existsSync(video) ? 90000 : 30000));
 }
 
 // App Review notes: how to find PitchPop Family (the in-app purchases).
